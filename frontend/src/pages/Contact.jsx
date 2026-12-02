@@ -232,7 +232,7 @@ export default function Contact() {
                     'Bridal Makeup Packages',
                     'Facial & Skin Care',
                     'Hair Smoothening / Spa',
-                    'Dukaan Ka Rasta'
+                    'Parlour Ka Rasta'
                   ].map((topic) => (
                     <button
                       key={topic}
@@ -316,7 +316,7 @@ export default function Contact() {
 
               <div>
                 <h2 className="text-lg font-serif font-bold text-stone-900">
-                  Dukaan Ka Rasta (Visit Us)
+                  Parlour Ka Rasta (Visit Us)
                 </h2>
                 <p className="text-xs text-stone-600 font-light mt-0.5">
                   Main market mein asani se milne wala landmark.
