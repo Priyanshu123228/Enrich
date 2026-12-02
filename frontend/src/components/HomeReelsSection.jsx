@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, Clock, Sparkles, Film, ArrowRight, Sparkle, ChevronDown, MessageCircle } from 'lucide-react';
-import { getVideoPosterUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
+import { getVideoPosterUrl, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
+import { HoverVideoLayer } from './gallery/HoverVideoPreview';
+import { useHoverVideoPreview } from '../hooks/useHoverVideoPreview';
 
 /**
  * Format video duration in seconds to MM:SS or Xs
@@ -60,21 +62,35 @@ const DEFAULT_FALLBACK_REELS = [
  * Individual Smartphone Reel Card
  * 
  * Renders a lightweight compressed poster image first.
- * The full video file is ONLY requested and played when a visitor taps Play.
+ * On desktop hover, plays a muted inline preview; full audio/modal loads on click/tap.
  */
-function HomeReelCard({ video, onSelectVideo, eager = false }) {
+function HomeReelCard({ video, onSelectVideo, eager = false, isPreviewDisabled = false }) {
   const posterSrc = getVideoPosterUrl(video, DEFAULT_SALON_PLACEHOLDER, { width: 540 });
+  const {
+    videoSrc,
+    shouldRenderVideo,
+    isPlaying,
+    setIsPlaying,
+    stopPreview,
+    hoverProps
+  } = useHoverVideoPreview({ video, disabled: isPreviewDisabled });
+
+  const handleActivate = () => {
+    stopPreview();
+    onSelectVideo(video);
+  };
 
   return (
     <div
       role="button"
       tabIndex={0}
       aria-label={`Watch reel: ${video.title || 'Salon transformation'}`}
-      onClick={() => onSelectVideo(video)}
+      {...hoverProps}
+      onClick={handleActivate}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onSelectVideo(video);
+          handleActivate();
         }
       }}
       className="group relative rounded-3xl overflow-hidden bg-stone-950 border border-stone-800/80 hover:border-rose-500 shadow-xl shadow-stone-900/10 hover:shadow-2xl hover:shadow-rose-950/25 hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between aspect-[9/16] cursor-pointer select-none active:scale-[0.98] ring-1 ring-black/5"
@@ -82,15 +98,16 @@ function HomeReelCard({ video, onSelectVideo, eager = false }) {
       {/* Smartphone Dynamic Island / Speaker Pill */}
       <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-white/25 z-20 pointer-events-none transition-opacity group-hover:bg-white/40" />
 
-      {/* Background Media Container: Compressed Poster Image ONLY until user taps play */}
+      {/* Background Media Container: Poster-first; silent video preview mounts only during desktop hover */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-stone-950">
-        <img
-          src={posterSrc}
+        <HoverVideoLayer
+          posterSrc={posterSrc}
           alt={video.title || 'Salon Reel Poster'}
+          videoSrc={videoSrc}
+          shouldPlay={shouldRenderVideo}
+          isPlaying={isPlaying}
+          onPlayingChange={setIsPlaying}
           loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-95"
-          onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
         />
 
         {/* Cinematic Vignettes: Keep video center clear while enhancing text legibility */}
@@ -119,8 +136,12 @@ function HomeReelCard({ video, onSelectVideo, eager = false }) {
         </div>
       </div>
 
-      {/* CENTER GLOWING PLAY BUTTON */}
-      <div className="relative flex items-center justify-center z-10 my-auto py-2">
+      {/* CENTER GLOWING PLAY BUTTON (Fades cleanly out while hover preview is playing) */}
+      <div
+        className={`relative flex items-center justify-center z-10 my-auto py-2 transition-all duration-300 pointer-events-none ${
+          isPlaying ? 'opacity-0 scale-75' : 'opacity-100 scale-100'
+        }`}
+      >
         <div className="relative flex items-center justify-center">
           <div className="absolute -inset-3.5 rounded-full bg-rose-600/35 blur-lg group-hover:scale-130 transition-transform duration-300" />
           <div className="relative w-13 h-13 sm:w-15 sm:h-15 rounded-full bg-rose-600/90 text-white border-2 border-white/90 flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 group-hover:bg-rose-500 backdrop-blur-md">
@@ -143,11 +164,12 @@ function HomeReelCard({ video, onSelectVideo, eager = false }) {
 
         <div className="flex items-center justify-between pt-1 text-[11px] text-rose-300 font-medium">
           <span className="inline-flex items-center gap-1 group-hover:text-white transition-colors">
-            <span>Tap to Play Reel</span>
+            <span>{isPlaying ? 'Click for Sound' : 'Tap to Play Reel'}</span>
             <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
           </span>
-          <span className="text-[10px] text-stone-400 font-mono tracking-wider">
-            HD STORY
+          <span className="text-[10px] text-stone-400 font-mono tracking-wider inline-flex items-center gap-1">
+            {isPlaying && <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />}
+            <span>{isPlaying ? 'PREVIEW' : 'HD STORY'}</span>
           </span>
         </div>
       </div>
@@ -159,11 +181,12 @@ function HomeReelCard({ video, onSelectVideo, eager = false }) {
  * HomeReelsSection
  * 
  * Luminous Atelier Homepage Section with Smartphone Video Reels.
- * Uses compressed poster images on initial load and loads video only on tap.
+ * Uses compressed poster images on initial load; plays muted preview on hover and full video on tap.
  */
 export default function HomeReelsSection({
   videos = [],
-  onSelectVideo = () => {}
+  onSelectVideo = () => {},
+  isPreviewDisabled = false
 }) {
   const [showMore, setShowMore] = useState(false);
 
@@ -227,6 +250,7 @@ export default function HomeReelsSection({
               video={reel}
               eager={idx < 4}
               onSelectVideo={onSelectVideo}
+              isPreviewDisabled={isPreviewDisabled}
             />
           ))}
         </div>

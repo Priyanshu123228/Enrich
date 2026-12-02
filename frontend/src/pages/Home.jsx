@@ -13,6 +13,8 @@ import PhotoLightbox from '../components/gallery/PhotoLightbox';
 import BridalPortfolioModal from '../components/gallery/BridalPortfolioModal';
 import VideoModal from '../components/gallery/VideoModal';
 import BeforeAfterSlider from '../components/gallery/BeforeAfterSlider';
+import { HoverVideoLayer } from '../components/gallery/HoverVideoPreview';
+import { useHoverVideoPreview } from '../hooks/useHoverVideoPreview';
 import SocialMediaSection from '../components/SocialMediaSection';
 import GoogleReviews from '../components/GoogleReviews';
 import HomeReelsSection from '../components/HomeReelsSection';
@@ -58,6 +60,118 @@ function WhatsAppIcon({ className = "w-5 h-5" }) {
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">
       <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.971.53 1.77.813 2.796.813h.005c3.179 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.773-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.693.075-2.09-.493-1.637-.665-2.73-2.317-2.813-2.427-.082-.11-1.002-1.332-1.002-2.54 0-1.209.636-1.803.86-2.048.225-.246.491-.307.655-.307.164 0 .328.003.47.01.15.008.351-.057.55.421.205.492.697 1.701.758 1.824.061.123.102.266.02.43-.082.163-.123.266-.246.409-.123.143-.258.32-.369.43-.123.122-.251.255-.108.5.144.246.638 1.053 1.37 1.705.942.84 1.737 1.1 1.983 1.223.246.123.389.102.533-.061.143-.164.614-.716.778-.962.164-.246.327-.205.55-.123.224.082 1.413.666 1.659.789.245.123.409.184.47.287.062.102.062.593-.082.998zM12 2C6.477 2 2 6.477 2 12c0 1.891.526 3.66 1.438 5.168L2 22l4.98-1.306A9.957 9.957 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/>
     </svg>
+  );
+}
+
+function HomeGalleryMediaCard({
+  item,
+  thumbUrl,
+  isVideo,
+  isPreviewDisabled,
+  onSelectVideo,
+  onOpenPhoto
+}) {
+  const posterSrc = isVideo
+    ? getVideoPosterUrl(item, DEFAULT_SALON_PLACEHOLDER, { width: 540 })
+    : getOptimizedImageUrl(thumbUrl, { width: 600 });
+
+  const {
+    videoSrc,
+    shouldRenderVideo,
+    isPlaying,
+    setIsPlaying,
+    stopPreview,
+    hoverProps
+  } = useHoverVideoPreview({
+    video: item,
+    enabled: isVideo,
+    disabled: isPreviewDisabled
+  });
+
+  const handleActivate = () => {
+    stopPreview();
+    if (isVideo) {
+      onSelectVideo(item);
+    } else {
+      onOpenPhoto(item);
+    }
+  };
+
+  return (
+    <div
+      className="group relative bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer"
+      {...(isVideo ? hoverProps : {})}
+      onClick={handleActivate}
+    >
+      {/* Media Thumbnail Container: Compressed poster images; silent video preview on desktop hover */}
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100">
+        {isVideo ? (
+          <HoverVideoLayer
+            posterSrc={posterSrc}
+            alt={item.title || 'Parlour gallery media'}
+            videoSrc={videoSrc}
+            shouldPlay={shouldRenderVideo}
+            isPlaying={isPlaying}
+            onPlayingChange={setIsPlaying}
+            loading="lazy"
+            imgClassName="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <img
+            src={posterSrc}
+            alt={item.title || 'Parlour gallery media'}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+            onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+        {/* Top Badges */}
+        <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10 pointer-events-none">
+          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/95 border border-stone-200 text-stone-800 backdrop-blur-xs shadow-xs">
+            {item.category || 'Studio'}
+          </span>
+
+          {isVideo && (
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white flex items-center shadow-xs">
+              <Video className="w-3 h-3 mr-1.5" />
+              {isPlaying ? 'Preview' : item.duration ? `${item.duration}s` : 'Video'}
+            </span>
+          )}
+        </div>
+
+        {/* Play or View Overlay Icon */}
+        <div
+          className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-all duration-300 ${
+            isVideo && isPlaying ? 'opacity-0 scale-75' : 'opacity-100 scale-100'
+          }`}
+        >
+          {isVideo ? (
+            <div className="w-14 h-14 rounded-full bg-rose-600/90 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-xl backdrop-blur-xs">
+              <Play className="w-6 h-6 fill-current ml-0.5" />
+            </div>
+          ) : (
+            <div className="w-12 h-12 rounded-full bg-white/95 text-stone-900 flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-all border border-stone-200 shadow-xl backdrop-blur-xs">
+              <Eye className="w-5 h-5 text-rose-600" />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Text Details */}
+      <div className="p-5 bg-white border-t border-stone-100/90 space-y-1 min-h-[72px] flex flex-col justify-center">
+        <h3 className="font-serif font-bold text-sm sm:text-base text-stone-900 group-hover:text-rose-700 transition-colors line-clamp-1">
+          {item.title || 'Studio Showcase'}
+        </h3>
+        {item.description && (
+          <p className="text-xs text-stone-500 line-clamp-1 font-light leading-relaxed">
+            {item.description}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -523,6 +637,7 @@ export default function Home() {
       <HomeReelsSection
         videos={mediaItems.videos || []}
         onSelectVideo={(video) => setActiveVideo(video)}
+        isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null || isBridalModalOpen}
       />
 
       {/* =========================================================================
@@ -598,74 +713,20 @@ export default function Home() {
                 }
 
                 return (
-                  <div
+                  <HomeGalleryMediaCard
                     key={item._id || idx}
-                    className="group relative bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer"
-                    onClick={() => {
-                      if (isVideo) {
-                        setActiveVideo(item);
-                      } else {
-                        const photoIndex = lightboxMediaList.findIndex(m => m._id === item._id || m.url === item.url);
-                        setLightboxIndex(photoIndex >= 0 ? photoIndex : 0);
-                      }
+                    item={item}
+                    thumbUrl={thumbUrl}
+                    isVideo={isVideo}
+                    isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null || isBridalModalOpen}
+                    onSelectVideo={(video) => setActiveVideo(video)}
+                    onOpenPhoto={(photoItem) => {
+                      const photoIndex = lightboxMediaList.findIndex(
+                        (m) => m._id === photoItem._id || m.url === photoItem.url
+                      );
+                      setLightboxIndex(photoIndex >= 0 ? photoIndex : 0);
                     }}
-                  >
-                    {/* Media Thumbnail Container: Compressed poster images only (videos load on tap) */}
-                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100">
-                      <img
-                        src={
-                          isVideo
-                            ? getVideoPosterUrl(item, DEFAULT_SALON_PLACEHOLDER, { width: 540 })
-                            : getOptimizedImageUrl(thumbUrl, { width: 600 })
-                        }
-                        alt={item.title || 'Parlour gallery media'}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                        onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                      {/* Top Badges */}
-                      <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
-                        <span className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/95 border border-stone-200 text-stone-800 backdrop-blur-xs shadow-xs">
-                          {item.category || 'Studio'}
-                        </span>
-
-                        {isVideo && (
-                          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white flex items-center shadow-xs">
-                            <Video className="w-3 h-3 mr-1.5" />
-                            {item.duration ? `${item.duration}s` : 'Video'}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Play or View Overlay Icon */}
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        {isVideo ? (
-                          <div className="w-14 h-14 rounded-full bg-rose-600/90 text-white flex items-center justify-center group-hover:scale-110 transition-transform shadow-xl backdrop-blur-xs">
-                            <Play className="w-6 h-6 fill-current ml-0.5" />
-                          </div>
-                        ) : (
-                          <div className="w-12 h-12 rounded-full bg-white/95 text-stone-900 flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-all border border-stone-200 shadow-xl backdrop-blur-xs">
-                            <Eye className="w-5 h-5 text-rose-600" />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Text Details */}
-                    <div className="p-5 bg-white border-t border-stone-100/90 space-y-1 min-h-[72px] flex flex-col justify-center">
-                      <h3 className="font-serif font-bold text-sm sm:text-base text-stone-900 group-hover:text-rose-700 transition-colors line-clamp-1">
-                        {item.title || 'Studio Showcase'}
-                      </h3>
-                      {item.description && (
-                        <p className="text-xs text-stone-500 line-clamp-1 font-light leading-relaxed">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  />
                 );
               })}
             </div>

@@ -9,7 +9,9 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { getVideoPosterUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+import { getVideoPosterUrl, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+import { HoverVideoLayer } from './HoverVideoPreview';
+import { useHoverVideoPreview } from '../../hooks/useHoverVideoPreview';
 
 // Predefined video categories for filtering
 export const VIDEO_CATEGORIES = [
@@ -35,40 +37,58 @@ export function formatVideoDuration(seconds) {
 }
 
 /**
- * 100% Full-Width Cinematic Featured Hero Card (Poster-first, loads video on tap)
+ * 100% Full-Width Cinematic Featured Hero Card
+ * Poster-first on initial load; plays muted inline preview on desktop hover; loads full modal on tap.
  */
-export function FeaturedHeroCard({ video, onSelectVideo }) {
+export function FeaturedHeroCard({ video, onSelectVideo, isPreviewDisabled = false }) {
+  const {
+    videoSrc,
+    shouldRenderVideo,
+    isPlaying,
+    setIsPlaying,
+    stopPreview,
+    hoverProps
+  } = useHoverVideoPreview({ video, disabled: isPreviewDisabled || !video });
+
   if (!video) return null;
   const posterSrc = getVideoPosterUrl(video, DEFAULT_SALON_PLACEHOLDER, { width: 960 });
+
+  const handleActivate = () => {
+    stopPreview();
+    onSelectVideo(video);
+  };
 
   return (
     <div
       className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-stone-950 border border-stone-800 shadow-2xl group cursor-pointer transition-all duration-300 hover:border-rose-700/60 min-h-[380px] sm:min-h-[440px] lg:min-h-[500px] flex flex-col justify-between active:scale-[0.99]"
-      onClick={() => onSelectVideo(video)}
+      {...hoverProps}
+      onClick={handleActivate}
       tabIndex={0}
       role="button"
       aria-label={'Watch cinematic experience: ' + (video.title || 'Studio Video')}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onSelectVideo(video);
+          handleActivate();
         }
       }}
     >
-      {/* 100% FULL-WIDTH BACKGROUND POSTER (loads video only on tap) */}
+      {/* 100% FULL-WIDTH BACKGROUND MEDIA: Poster-first; silent preview mounts on desktop hover */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-stone-950">
-        <img
-          src={posterSrc}
+        <HoverVideoLayer
+          posterSrc={posterSrc}
           alt={video.title || 'Featured Salon Video'}
+          videoSrc={videoSrc}
+          shouldPlay={shouldRenderVideo}
+          isPlaying={isPlaying}
+          onPlayingChange={setIsPlaying}
           loading="lazy"
-          decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-90"
-          onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+          imgClassName="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-90"
         />
 
         {/* Multi-tier Cinematic Dark Gradients for maximum overlay text legibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-stone-950/20" />
-        <div className="absolute inset-0 bg-radial-gradient from-transparent via-stone-950/30 to-stone-950/80" />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-stone-950/20 pointer-events-none" />
+        <div className="absolute inset-0 bg-radial-gradient from-transparent via-stone-950/30 to-stone-950/80 pointer-events-none" />
       </div>
 
       {/* TOP OVERLAY BAR: Badges & Duration */}
@@ -82,6 +102,13 @@ export function FeaturedHeroCard({ video, onSelectVideo }) {
           {video.category && (
             <span className="inline-flex items-center px-3 py-1 rounded-full bg-stone-900/80 text-stone-200 border border-stone-700/60 text-[10px] sm:text-xs font-medium backdrop-blur-md">
               {video.category}
+            </span>
+          )}
+
+          {isPlaying && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 text-rose-300 border border-rose-500/40 text-[10px] sm:text-xs font-mono backdrop-blur-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              <span>PREVIEW</span>
             </span>
           )}
         </div>
@@ -100,8 +127,12 @@ export function FeaturedHeroCard({ video, onSelectVideo }) {
         </div>
       </div>
 
-      {/* CENTER IMMERSIVE PLAY BUTTON */}
-      <div className="relative flex items-center justify-center z-10 py-6 my-auto">
+      {/* CENTER IMMERSIVE PLAY BUTTON (Fades cleanly out while preview plays) */}
+      <div
+        className={`relative flex items-center justify-center z-10 py-6 my-auto transition-all duration-300 pointer-events-none ${
+          isPlaying ? 'opacity-0 scale-75' : 'opacity-100 scale-100'
+        }`}
+      >
         <div className="relative flex items-center justify-center">
           <div className="absolute -inset-4 rounded-full bg-rose-600/30 blur-lg animate-pulse" />
           <div className="relative w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 rounded-full bg-stone-900/90 text-white border-2 border-rose-500/80 flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 group-hover:bg-rose-700 group-hover:border-white backdrop-blur-md">
@@ -130,7 +161,7 @@ export function FeaturedHeroCard({ video, onSelectVideo }) {
 
           <div className="shrink-0">
             <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold uppercase tracking-wider backdrop-blur-md border border-white/20 transition-all duration-200 group-hover:bg-rose-700 group-hover:border-rose-600 shadow-lg">
-              <span>Tap to Play</span>
+              <span>{isPlaying ? 'Click for Sound' : 'Tap to Play'}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
@@ -141,39 +172,57 @@ export function FeaturedHeroCard({ video, onSelectVideo }) {
 }
 
 /**
- * 9:16 Vertical Reel Card (Compressed poster, video loaded only on tap)
+ * 9:16 Vertical Reel Card
+ * Poster-first on initial load; plays muted inline preview on desktop hover; opens full modal on tap.
  */
-export function VideoReelCard({ video, onSelectVideo }) {
+export function VideoReelCard({ video, onSelectVideo, isPreviewDisabled = false }) {
+  const {
+    videoSrc,
+    shouldRenderVideo,
+    isPlaying,
+    setIsPlaying,
+    stopPreview,
+    hoverProps
+  } = useHoverVideoPreview({ video, disabled: isPreviewDisabled || !video });
+
   if (!video) return null;
   const posterSrc = getVideoPosterUrl(video, DEFAULT_SALON_PLACEHOLDER, { width: 540 });
+
+  const handleActivate = () => {
+    stopPreview();
+    onSelectVideo(video);
+  };
 
   return (
     <div
       className="relative group rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 shadow-md cursor-pointer transition-all duration-300 hover:shadow-xl hover:border-rose-600 hover:-translate-y-1 flex flex-col justify-between aspect-[9/15] sm:aspect-[9/15.5] w-[220px] sm:w-[260px] md:w-[280px] lg:w-[290px] shrink-0 snap-start active:scale-[0.98] select-none"
-      onClick={() => onSelectVideo(video)}
+      {...hoverProps}
+      onClick={handleActivate}
       tabIndex={0}
       role="button"
       aria-label={'Watch reel: ' + (video.title || 'Salon reel')}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          onSelectVideo(video);
+          handleActivate();
         }
       }}
     >
-      {/* Background Poster */}
+      {/* Background Media: Poster-first; silent preview mounts on desktop hover */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-stone-950">
-        <img
-          src={posterSrc}
+        <HoverVideoLayer
+          posterSrc={posterSrc}
           alt={video.title || 'Salon Reel'}
+          videoSrc={videoSrc}
+          shouldPlay={shouldRenderVideo}
+          isPlaying={isPlaying}
+          onPlayingChange={setIsPlaying}
           loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-90"
-          onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+          imgClassName="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-90"
         />
 
         {/* Gradient Overlay for Text Visibility */}
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-stone-950/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-stone-950/20 pointer-events-none" />
       </div>
 
       {/* Top Meta Bar: Category Pill & Duration */}
@@ -183,6 +232,12 @@ export function VideoReelCard({ video, onSelectVideo }) {
         </span>
 
         <div className="flex items-center gap-1.5">
+          {isPlaying && (
+            <span className="px-2 py-0.5 rounded-full bg-black/75 text-rose-300 text-[9px] font-mono border border-rose-500/40 inline-flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+              <span>PREVIEW</span>
+            </span>
+          )}
           {video.duration ? (
             <span className="px-2 py-0.5 rounded-full bg-black/75 text-stone-300 text-[9px] sm:text-[10px] font-mono backdrop-blur-xs flex items-center gap-1 border border-stone-800">
               <Clock className="w-2.5 h-2.5 text-rose-400" />
@@ -192,8 +247,12 @@ export function VideoReelCard({ video, onSelectVideo }) {
         </div>
       </div>
 
-      {/* Centered Minimal Play Icon */}
-      <div className="relative flex items-center justify-center z-10 my-auto pointer-events-none">
+      {/* Centered Minimal Play Icon (Fades out smoothly while preview is playing) */}
+      <div
+        className={`relative flex items-center justify-center z-10 my-auto pointer-events-none transition-all duration-300 ${
+          isPlaying ? 'opacity-0 scale-75' : 'opacity-100 scale-100'
+        }`}
+      >
         <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-stone-900/80 backdrop-blur-xs border border-stone-700 text-white flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:bg-rose-700 group-hover:border-rose-600">
           <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current ml-0.5" />
         </div>
@@ -212,7 +271,7 @@ export function VideoReelCard({ video, onSelectVideo }) {
         )}
 
         <div className="pt-0.5 flex items-center text-[9px] sm:text-[10px] text-rose-400 font-medium tracking-wide uppercase opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <span>Tap to play &rarr;</span>
+          <span>{isPlaying ? 'Click for sound' : 'Tap to play'} &rarr;</span>
         </div>
       </div>
     </div>
@@ -226,7 +285,8 @@ export function ReelsCarousel({
   videos = [],
   onSelectVideo = () => {},
   autoPlayInterval = 4200,
-  className = ''
+  className = '',
+  isPreviewDisabled = false
 }) {
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -382,6 +442,7 @@ export function ReelsCarousel({
             key={video._id || video.id || video.title}
             video={video}
             onSelectVideo={onSelectVideo}
+            isPreviewDisabled={isPreviewDisabled}
           />
         ))}
       </div>
@@ -415,7 +476,8 @@ export default function VideoReelsGallery({
   videos = [],
   selectedCategory = 'All',
   onCategoryChange = () => {},
-  onSelectVideo = () => {}
+  onSelectVideo = () => {},
+  isPreviewDisabled = false
 }) {
   // Filter videos based on category
   const filteredVideos = useMemo(() => {
@@ -495,6 +557,7 @@ export default function VideoReelsGallery({
             <FeaturedHeroCard
               video={featuredVideo}
               onSelectVideo={onSelectVideo}
+              isPreviewDisabled={isPreviewDisabled}
             />
           )}
 
@@ -513,6 +576,7 @@ export default function VideoReelsGallery({
               <ReelsCarousel
                 videos={secondaryVideos}
                 onSelectVideo={onSelectVideo}
+                isPreviewDisabled={isPreviewDisabled}
               />
             </div>
           )}

@@ -320,6 +320,7 @@ export default function Gallery() {
               <FeaturedHeroCard
                 video={featuredVideo}
                 onSelectVideo={(v) => setActiveVideo(v)}
+                isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null}
               />
             </section>
           )}
@@ -347,6 +348,7 @@ export default function Gallery() {
                 videos={secondaryReels}
                 onSelectVideo={(v) => setActiveVideo(v)}
                 autoPlayInterval={4500}
+                isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null}
               />
             </section>
           )}
