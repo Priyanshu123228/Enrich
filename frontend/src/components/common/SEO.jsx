@@ -10,7 +10,8 @@ export default function SEO({
   keywords = 'beauty parlour in sikar, best salon in sikar, bridal makeup in sikar, best bridal makeup artist in sikar, bridal hairstyle in sikar, wedding makeup near me in sikar, hair color in sikar, keratin treatment in sikar, anti ageing facial sikar, skin brightening treatment in sikar, party makeup near me in sikar, hydrafacial in sikar, body waxing, hair extensions, permanent makeup, eyelashes, manicure, pedicure, spa services, enrich ladies beauty parlor',
   image = DEFAULT_IMAGE,
   url = DEFAULT_URL,
-  type = 'website'
+  type = 'website',
+  noIndex = false
 }) {
   useEffect(() => {
     // 1. Set Title
@@ -31,6 +32,13 @@ export default function SEO({
     // 2. Standard Meta Tags
     setMetaTag('name', 'description', description);
     setMetaTag('name', 'keywords', keywords);
+    setMetaTag(
+      'name',
+      'robots',
+      noIndex
+        ? 'noindex, follow'
+        : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+    );
 
     // 3. Open Graph / Facebook / WhatsApp
     const absoluteUrl = url.startsWith('http') ? url : `${DEFAULT_URL}${url}`;
@@ -145,7 +153,7 @@ export default function SEO({
       document.head.appendChild(scriptElement);
     }
     scriptElement.textContent = JSON.stringify(schemaData);
-  }, [title, description, keywords, image, url, type]);
+  }, [title, description, keywords, image, url, type, noIndex]);
 
   return null;
 }

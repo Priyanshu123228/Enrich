@@ -4,7 +4,7 @@
  * Features: Offline Shell, Navigation Fallback, Web Push & 2-Hour Appointment Reminders
  */
 
-const CACHE_NAME = 'enrich-pwa-v2';
+const CACHE_NAME = 'enrich-pwa-v3';
 
 const STATIC_ASSETS = [
   '/',

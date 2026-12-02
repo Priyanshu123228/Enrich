@@ -140,13 +140,12 @@ const DEFAULT_GOOGLE_REVIEWS = [
 
 export default function GoogleReviews({ className = "" }) {
   const [googleData, setGoogleData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
 
     const fetchReviews = async () => {
-      setIsLoading(true);
       try {
         const response = await reviewService.getGoogleReviews();
         if (isMounted && response?.data) {
@@ -154,10 +153,6 @@ export default function GoogleReviews({ className = "" }) {
         }
       } catch (err) {
         console.warn('Google Places API notice:', err?.response?.data?.message || err?.message);
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
       }
     };
 

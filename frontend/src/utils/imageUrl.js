@@ -1,6 +1,75 @@
-export const DEFAULT_COSMETIC_PLACEHOLDER = 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=80';
-export const DEFAULT_SALON_PLACEHOLDER = 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80';
-export const DEFAULT_AVATAR_PLACEHOLDER = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80';
+export const DEFAULT_COSMETIC_PLACEHOLDER = 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=75';
+export const DEFAULT_SALON_PLACEHOLDER = 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75';
+export const DEFAULT_AVATAR_PLACEHOLDER = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=75';
+
+/**
+ * Optimizes Cloudinary / Unsplash image URLs for faster mobile loading
+ */
+export const getOptimizedImageUrl = (url, { width = 600, quality = 75 } = {}) => {
+  if (!url || typeof url !== 'string') return url;
+  const cleanUrl = url.trim();
+
+  if (cleanUrl.includes('res.cloudinary.com') && cleanUrl.includes('/image/upload/')) {
+    if (!cleanUrl.includes('/f_auto') && !cleanUrl.includes('/q_auto')) {
+      return cleanUrl.replace(
+        '/image/upload/',
+        `/image/upload/f_auto,q_auto:good,w_${width},c_limit/`
+      );
+    }
+  }
+
+  if (cleanUrl.includes('images.unsplash.com')) {
+    let next = cleanUrl;
+    next = next.includes('w=') ? next.replace(/w=\d+/, `w=${width}`) : `${next}${next.includes('?') ? '&' : '?'}w=${width}`;
+    next = next.includes('q=') ? next.replace(/q=\d+/, `q=${quality}`) : `${next}&q=${quality}`;
+    return next;
+  }
+
+  return cleanUrl;
+};
+
+/**
+ * Derives a compressed poster image URL for any video object or URL.
+ * Ensures mobile home & gallery pages never fetch video files or metadata before tap-to-play.
+ */
+export const getVideoPosterUrl = (video, fallback = DEFAULT_SALON_PLACEHOLDER, { width = 540 } = {}) => {
+  if (!video) return getOptimizedImageUrl(fallback, { width });
+
+  const isVideoFile = (str) => /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(str);
+  const thumb = typeof video.thumbnail === 'string' ? video.thumbnail.trim() : '';
+  const rawVideoUrl = typeof (video.url || video.videoUrl) === 'string'
+    ? (video.url || video.videoUrl).trim()
+    : '';
+
+  // 1. Explicit image thumbnail (not a video file)
+  if (thumb && !isVideoFile(thumb)) {
+    return getOptimizedImageUrl(resolveImageUrl(thumb, fallback), { width });
+  }
+
+  // 2. Cloudinary video URL -> extract compressed JPG/WebP frame poster at 1s
+  const cloudinaryVideo =
+    (rawVideoUrl.includes('res.cloudinary.com') && rawVideoUrl.includes('/video/upload/'))
+      ? rawVideoUrl
+      : (thumb.includes('res.cloudinary.com') && thumb.includes('/video/upload/'))
+        ? thumb
+        : '';
+
+  if (cloudinaryVideo) {
+    const transformed = /\/video\/upload\/(?:[^/]+\/)?v\d+\//.test(cloudinaryVideo)
+      ? cloudinaryVideo.replace(
+          /\/video\/upload\/(?:[^/]+\/)?(v\d+\/)/,
+          `/video/upload/so_1,f_auto,q_auto:good,w_${width},c_limit/$1`
+        )
+      : cloudinaryVideo.replace(
+          '/video/upload/',
+          `/video/upload/so_1,f_auto,q_auto:good,w_${width},c_limit/`
+        );
+    return transformed.replace(/\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i, '.jpg');
+  }
+
+  // 3. Safe compressed image fallback for local/untagged MP4s
+  return getOptimizedImageUrl(fallback, { width });
+};
 
 /**
  * Universal Image & Video URL resolver

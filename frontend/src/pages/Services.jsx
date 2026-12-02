@@ -7,9 +7,9 @@ import { CATEGORY_HINGLISH_GUIDE } from '../utils/hinglishSubtitles';
 import { Search, SlidersHorizontal, AlertCircle, Database, Phone, MessageCircle } from 'lucide-react';
 
 export default function Services() {
-  const [services, setServices] = useState([]);
+  const [services, setServices] = useState(() => SALON_CONFIG.defaultServices || []);
   const [categories, setCategories] = useState([
-    { name: 'All', count: 0 },
+    { name: 'All', count: SALON_CONFIG.defaultServices?.length || 0 },
     { name: 'Bridal', count: 0 },
     { name: 'Makeup', count: 0 },
     { name: 'Hair', count: 0 },
@@ -20,8 +20,7 @@ export default function Services() {
   ]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSeeding, setIsSeeding] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   // Fetch Categories
@@ -39,14 +38,13 @@ export default function Services() {
 
   // Fetch Services with query parameters
   const fetchServices = async () => {
-    setIsLoading(true);
     setErrorMsg('');
-    try {
-      const params = {
-        category: selectedCategory === 'All' ? undefined : selectedCategory,
-        search: searchQuery.trim() || undefined
-      };
+    const params = {
+      category: selectedCategory === 'All' ? undefined : selectedCategory,
+      search: searchQuery.trim() || undefined
+    };
 
+    try {
       const res = await serviceService.getServices(params);
       const apiServices = res?.data?.services || [];
       
@@ -62,12 +60,14 @@ export default function Services() {
       });
 
       const combined = [...apiServices, ...fallbackFiltered];
-      setServices(combined.length > 0 ? combined : (SALON_CONFIG.defaultServices || []));
+      setServices(combined);
     } catch (err) {
       // Graceful offline fallback
       const fallback = (SALON_CONFIG.defaultServices || []).filter(s => {
         const matchesCat = !params.category || s.category.toLowerCase() === params.category.toLowerCase();
-        const matchesQuery = !params.search || s.name.toLowerCase().includes(params.search.toLowerCase());
+        const matchesQuery = !params.search ||
+          s.name.toLowerCase().includes(params.search.toLowerCase()) ||
+          (s.description || '').toLowerCase().includes(params.search.toLowerCase());
         return matchesCat && matchesQuery;
       });
       setServices(fallback);
@@ -102,19 +102,19 @@ export default function Services() {
           Beauty & Salon Services
         </h1>
         <p className="text-xs sm:text-sm text-stone-600 font-light">
-          Har treatment ki aasan Hindi samjh ke sath. Kisi bhi service par <strong>Book on WhatsApp</strong> tap karein ya direct call milayein.
+          Har treatment ki aasan Hindi samjh aur typical duration ke sath. Kisi bhi service par <strong>Book on WhatsApp</strong> tap karein — salon aapka appointment slot chat mein confirm karta hai.
         </p>
 
         {/* 1-Tap Quick Action Row */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
           <a
-            href="https://wa.me/919667900313?text=Namaste%20Enrich%20Salon!%20Mujhe%20services%20aur%20rates%20ke%20bare%20mein%20puchna%20hai."
+            href={`https://wa.me/919667900313?text=${encodeURIComponent('Namaste Enrich Salon! Mujhe services ke duration, details aur available appointment slots ke bare mein puchna hai.\nPreferred Date: [Enter Date]')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
           >
             <MessageCircle className="w-3.5 h-3.5 fill-current" />
-            <span>Rate List on WhatsApp</span>
+            <span>Ask Packages &amp; Slots on WhatsApp</span>
           </a>
 
           <a

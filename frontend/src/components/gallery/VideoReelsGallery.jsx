@@ -3,18 +3,13 @@ import {
   Play,
   Clock,
   Sparkles,
-  ChevronDown,
   Sparkle,
   Film,
   ArrowRight,
   ChevronLeft,
-  ChevronRight,
-  Pause,
-  RotateCcw,
-  Volume2,
-  VolumeX
+  ChevronRight
 } from 'lucide-react';
-import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+import { getVideoPosterUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
 
 // Predefined video categories for filtering
 export const VIDEO_CATEGORIES = [
@@ -40,98 +35,15 @@ export function formatVideoDuration(seconds) {
 }
 
 /**
- * 100% Full-Width Cinematic Featured Hero Card (Mobile-Optimized Overlay Layout)
+ * 100% Full-Width Cinematic Featured Hero Card (Poster-first, loads video on tap)
  */
 export function FeaturedHeroCard({ video, onSelectVideo }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isMuted, setIsMuted] = useState(true); // Muted by default on mobile & desktop
-  const [isVisible, setIsVisible] = useState(false);
-  const videoPreviewRef = useRef(null);
-  const cardRef = useRef(null);
-  const hasVideoUrl = Boolean(video?.url || video?.videoUrl);
-  const videoSrc = resolveImageUrl(video?.url || video?.videoUrl);
-  const isImageThumb = video?.thumbnail && !video.thumbnail.includes('.mp4') && !video.thumbnail.includes('.webm') && video.thumbnail !== video?.url;
-  const videoId = video?._id || video?.id || '4k-studio-spotlight-hero';
-
-  // IntersectionObserver: Auto-pause & mute when scrolled out of view
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // When scrolled out of view, halt sound & playback immediately
-  useEffect(() => {
-    if (!isVisible && videoPreviewRef.current) {
-      videoPreviewRef.current.pause();
-      videoPreviewRef.current.muted = true;
-      setIsMuted(true);
-      setIsHovered(false);
-    }
-  }, [isVisible]);
-
-  // Global audio exclusivity: mute if another video starts audio
-  useEffect(() => {
-    const handleGlobalAudio = (e) => {
-      if (e.detail?.id !== videoId && videoPreviewRef.current) {
-        videoPreviewRef.current.muted = true;
-        setIsMuted(true);
-      }
-    };
-    window.addEventListener('enrich-audio-focus', handleGlobalAudio);
-    return () => window.removeEventListener('enrich-audio-focus', handleGlobalAudio);
-  }, [videoId]);
-
-  const toggleSound = (e) => {
-    e.stopPropagation();
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    if (videoPreviewRef.current) {
-      videoPreviewRef.current.muted = nextMuted;
-      if (!nextMuted) {
-        window.dispatchEvent(new CustomEvent('enrich-audio-focus', { detail: { id: videoId } }));
-        videoPreviewRef.current.play().catch(() => {});
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (!videoPreviewRef.current || !hasVideoUrl) return;
-    const shouldPlay = isHovered || isVisible;
-    if (shouldPlay) {
-      videoPreviewRef.current.muted = isMuted;
-      const playPromise = videoPreviewRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          if (videoPreviewRef.current) {
-            videoPreviewRef.current.muted = true;
-            setIsMuted(true);
-            videoPreviewRef.current.play().catch(() => {});
-          }
-        });
-      }
-    } else {
-      videoPreviewRef.current.pause();
-    }
-  }, [isHovered, isVisible, hasVideoUrl, isMuted]);
-
   if (!video) return null;
+  const posterSrc = getVideoPosterUrl(video, DEFAULT_SALON_PLACEHOLDER, { width: 960 });
 
   return (
     <div
-      ref={cardRef}
       className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-stone-950 border border-stone-800 shadow-2xl group cursor-pointer transition-all duration-300 hover:border-rose-700/60 min-h-[380px] sm:min-h-[440px] lg:min-h-[500px] flex flex-col justify-between active:scale-[0.99]"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       onClick={() => onSelectVideo(video)}
       tabIndex={0}
       role="button"
@@ -143,34 +55,16 @@ export function FeaturedHeroCard({ video, onSelectVideo }) {
         }
       }}
     >
-      {/* 100% FULL-WIDTH BACKGROUND MEDIA */}
+      {/* 100% FULL-WIDTH BACKGROUND POSTER (loads video only on tap) */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-stone-950">
-        {/* High-Res Static Poster Thumbnail */}
-        {isImageThumb ? (
-          <img
-            src={resolveImageUrl(video.thumbnail, DEFAULT_SALON_PLACEHOLDER)}
-            alt={video.title || 'Featured Salon Video'}
-            className={'absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 ' + (
-              isHovered ? 'scale-105 opacity-20' : 'scale-100 opacity-90'
-            )}
-            onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-          />
-        ) : null}
-
-        {/* Muted Smooth Video Preview on Desktop Hover */}
-        {hasVideoUrl ? (
-          <video
-            ref={videoPreviewRef}
-            src={videoSrc}
-            muted={isMuted}
-            playsInline
-            loop
-            preload="metadata"
-            className={'absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 ' + (
-              isHovered || !isImageThumb ? 'opacity-90' : 'opacity-0'
-            )}
-          />
-        ) : null}
+        <img
+          src={posterSrc}
+          alt={video.title || 'Featured Salon Video'}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-90"
+          onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+        />
 
         {/* Multi-tier Cinematic Dark Gradients for maximum overlay text legibility */}
         <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/60 to-stone-950/20" />
@@ -200,25 +94,8 @@ export function FeaturedHeroCard({ video, onSelectVideo }) {
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 text-stone-200 text-[10px] sm:text-xs font-mono backdrop-blur-md border border-stone-700/50">
-              <span>4K ULTRA HD</span>
+              <span>HD VIDEO</span>
             </span>
-          )}
-
-          {/* Audio / Music Toggle Button */}
-          {hasVideoUrl && (
-            <button
-              type="button"
-              onClick={toggleSound}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/75 hover:bg-stone-900 border border-stone-700/80 flex items-center justify-center text-white backdrop-blur-md transition-all active:scale-90 hover:scale-105 shadow-sm cursor-pointer pointer-events-auto"
-              title={isMuted ? 'Turn Sound ON' : 'Mute Sound'}
-              aria-label={isMuted ? 'Turn Sound ON' : 'Mute Sound'}
-            >
-              {isMuted ? (
-                <VolumeX className="w-3.5 h-3.5 text-stone-300" />
-              ) : (
-                <Volume2 className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
-              )}
-            </button>
           )}
         </div>
       </div>
@@ -253,7 +130,7 @@ export function FeaturedHeroCard({ video, onSelectVideo }) {
 
           <div className="shrink-0">
             <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold uppercase tracking-wider backdrop-blur-md border border-white/20 transition-all duration-200 group-hover:bg-rose-700 group-hover:border-rose-600 shadow-lg">
-              <span>Watch Experience</span>
+              <span>Tap to Play</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
@@ -264,98 +141,15 @@ export function FeaturedHeroCard({ video, onSelectVideo }) {
 }
 
 /**
- * 9:16 Vertical Reel Card
+ * 9:16 Vertical Reel Card (Compressed poster, video loaded only on tap)
  */
 export function VideoReelCard({ video, onSelectVideo }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isMuted, setIsMuted] = useState(true); // Muted by default
-  const [isVisible, setIsVisible] = useState(false);
-  const videoPreviewRef = useRef(null);
-  const cardRef = useRef(null);
-  const hasVideoUrl = Boolean(video?.url || video?.videoUrl);
-  const videoSrc = resolveImageUrl(video?.url || video?.videoUrl);
-  const isImageThumb = video?.thumbnail && !video.thumbnail.includes('.mp4') && !video.thumbnail.includes('.webm') && video.thumbnail !== video?.url;
-  const videoId = video?._id || video?.id || video?.title;
-
-  // IntersectionObserver: Auto-pause & mute when scrolled out of view
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // When scrolled out of view, halt sound & playback immediately
-  useEffect(() => {
-    if (!isVisible && videoPreviewRef.current) {
-      videoPreviewRef.current.pause();
-      videoPreviewRef.current.muted = true;
-      setIsMuted(true);
-      setIsHovered(false);
-    }
-  }, [isVisible]);
-
-  // Global audio exclusivity
-  useEffect(() => {
-    const handleGlobalAudio = (e) => {
-      if (e.detail?.id !== videoId && videoPreviewRef.current) {
-        videoPreviewRef.current.muted = true;
-        setIsMuted(true);
-      }
-    };
-    window.addEventListener('enrich-audio-focus', handleGlobalAudio);
-    return () => window.removeEventListener('enrich-audio-focus', handleGlobalAudio);
-  }, [videoId]);
-
-  const toggleSound = (e) => {
-    e.stopPropagation();
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    if (videoPreviewRef.current) {
-      videoPreviewRef.current.muted = nextMuted;
-      if (!nextMuted) {
-        window.dispatchEvent(new CustomEvent('enrich-audio-focus', { detail: { id: videoId } }));
-        videoPreviewRef.current.play().catch(() => {});
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (!videoPreviewRef.current || !hasVideoUrl) return;
-    const shouldPlay = isHovered || isVisible;
-    if (shouldPlay) {
-      videoPreviewRef.current.muted = isMuted;
-      const playPromise = videoPreviewRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          if (videoPreviewRef.current) {
-            videoPreviewRef.current.muted = true;
-            setIsMuted(true);
-            videoPreviewRef.current.play().catch(() => {});
-          }
-        });
-      }
-    } else {
-      videoPreviewRef.current.pause();
-    }
-  }, [isHovered, isVisible, hasVideoUrl, isMuted]);
-
   if (!video) return null;
+  const posterSrc = getVideoPosterUrl(video, DEFAULT_SALON_PLACEHOLDER, { width: 540 });
 
   return (
     <div
-      ref={cardRef}
       className="relative group rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 shadow-md cursor-pointer transition-all duration-300 hover:shadow-xl hover:border-rose-600 hover:-translate-y-1 flex flex-col justify-between aspect-[9/15] sm:aspect-[9/15.5] w-[220px] sm:w-[260px] md:w-[280px] lg:w-[290px] shrink-0 snap-start active:scale-[0.98] select-none"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       onClick={() => onSelectVideo(video)}
       tabIndex={0}
       role="button"
@@ -367,38 +161,22 @@ export function VideoReelCard({ video, onSelectVideo }) {
         }
       }}
     >
-      {/* Background Poster / Video Preview */}
+      {/* Background Poster */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-stone-950">
-        {isImageThumb ? (
-          <img
-            src={resolveImageUrl(video.thumbnail, DEFAULT_SALON_PLACEHOLDER)}
-            alt={video.title || 'Salon Reel'}
-            className={'w-full h-full object-cover object-top transition-transform duration-700 ' + (
-              isHovered ? 'scale-110 opacity-30' : 'scale-100 opacity-90'
-            )}
-            onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-          />
-        ) : null}
-
-        {hasVideoUrl ? (
-          <video
-            ref={videoPreviewRef}
-            src={videoSrc}
-            muted={isMuted}
-            playsInline
-            loop
-            preload="metadata"
-            className={'absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-300 ' + (
-              isHovered || !isImageThumb ? 'opacity-90' : 'opacity-0'
-            )}
-          />
-        ) : null}
+        <img
+          src={posterSrc}
+          alt={video.title || 'Salon Reel'}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-90"
+          onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+        />
 
         {/* Gradient Overlay for Text Visibility */}
         <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-stone-950/20" />
       </div>
 
-      {/* Top Meta Bar: Category Pill & Duration + Music/Audio Toggle (Default ON) */}
+      {/* Top Meta Bar: Category Pill & Duration */}
       <div className="relative p-3 sm:p-3.5 flex items-center justify-between z-10 gap-2 pointer-events-auto">
         <span className="px-2.5 py-0.5 rounded-full bg-stone-900/80 border border-stone-700/60 text-stone-200 text-[9px] sm:text-[10px] font-medium backdrop-blur-xs">
           {video.category || 'Reel'}
@@ -411,23 +189,6 @@ export function VideoReelCard({ video, onSelectVideo }) {
               <span>{formatVideoDuration(video.duration)}</span>
             </span>
           ) : null}
-
-          {/* Audio / Music Toggle Button */}
-          {hasVideoUrl && (
-            <button
-              type="button"
-              onClick={toggleSound}
-              className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black/75 hover:bg-stone-900 border border-stone-700/80 flex items-center justify-center text-white backdrop-blur-md transition-all active:scale-90 hover:scale-105 shadow-sm cursor-pointer"
-              title={isMuted ? 'Turn Sound ON' : 'Mute Sound'}
-              aria-label={isMuted ? 'Turn Sound ON' : 'Mute Sound'}
-            >
-              {isMuted ? (
-                <VolumeX className="w-3 h-3 text-stone-300" />
-              ) : (
-                <Volume2 className="w-3 h-3 text-rose-400 animate-pulse" />
-              )}
-            </button>
-          )}
         </div>
       </div>
 
@@ -451,7 +212,7 @@ export function VideoReelCard({ video, onSelectVideo }) {
         )}
 
         <div className="pt-0.5 flex items-center text-[9px] sm:text-[10px] text-rose-400 font-medium tracking-wide uppercase opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <span>Tap to watch &rarr;</span>
+          <span>Tap to play &rarr;</span>
         </div>
       </div>
     </div>

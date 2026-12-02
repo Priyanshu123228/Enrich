@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react';
 import { WifiOff, PhoneCall, RefreshCw, X } from 'lucide-react';
 
 export default function OfflineBanner() {
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [isOffline, setIsOffline] = useState(() =>
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
   const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {

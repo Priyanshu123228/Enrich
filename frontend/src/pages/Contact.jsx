@@ -218,7 +218,7 @@ export default function Contact() {
                   Chat on WhatsApp
                 </h2>
                 <p className="text-xs text-emerald-100 font-light mt-0.5">
-                  Sabse aasan tareeka! Photo bhejein, rate poochein aur booking karein.
+                  Sabse aasan tareeka! Look share karein, slot poochein aur WhatsApp chat par booking confirm karein.
                 </p>
               </div>
 
@@ -229,7 +229,7 @@ export default function Contact() {
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {[
-                    'Bridal Makeup Rates',
+                    'Bridal Makeup Packages',
                     'Facial & Skin Care',
                     'Hair Smoothening / Spa',
                     'Dukaan Ka Rasta'

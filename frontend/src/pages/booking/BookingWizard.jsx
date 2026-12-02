@@ -1,52 +1,68 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { serviceService } from '../../services/service.service';
-import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+import { resolveImageUrl, getOptimizedImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
 import { getHinglishSubtitle, CATEGORY_HINGLISH_GUIDE } from '../../utils/hinglishSubtitles';
-import { MessageCircle, Search, Phone, MapPin, Sparkles, AlertCircle, ArrowLeft } from 'lucide-react';
+import { MessageCircle, Search, Phone, MapPin, Clock, Check } from 'lucide-react';
 import SEO from '../../components/common/SEO';
-import { SALON_CONFIG } from '../../config/salonConfig';
+import { SALON_CONFIG, slugifyServiceName } from '../../config/salonConfig';
 
 /**
  * Simplified 1-Step Booking on WhatsApp
  * 
  * Local customer-first design for Sikar:
  * 1. 1-Tap WhatsApp & Call at top
- * 2. Hinglish subtitles explaining every treatment in simple words
- * 3. Transparent pricing
- * 4. Tap any service -> redirects immediately to WhatsApp with pre-filled message!
+ * 2. Hinglish subtitles & typical duration explaining every treatment clearly
+ * 3. Tap any service -> redirects immediately to WhatsApp with pre-filled message!
+ * 4. Salon confirms appointment slot directly in chat
  */
 export default function BookingWizard() {
   const [searchParams] = useSearchParams();
   const preSelectedServiceId = searchParams.get('serviceId') || searchParams.get('service');
   const promoCode = searchParams.get('promo');
 
-  const [services, setServices] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState(
-    preSelectedServiceId?.toLowerCase() === 'bridal' ? 'Bridal' : 'All'
-  );
+  const initialCategory = preSelectedServiceId?.toLowerCase() === 'bridal' ? 'Bridal' : 'All';
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [services, setServices] = useState(() => {
+    const all = SALON_CONFIG.defaultServices || [];
+    return initialCategory === 'Bridal' ? all.filter((s) => s.category === 'Bridal') : all;
+  });
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const categories = ['All', 'Hair', 'Skin', 'Makeup', 'Nails', 'Bridal'];
 
-  // Load services list
+  // Load live services list & merge with fallback catalog
   useEffect(() => {
     let isMounted = true;
     const fetchServices = async () => {
-      setIsLoading(true);
       setErrorMsg('');
+      const params = {
+        category: selectedCategory === 'All' ? undefined : selectedCategory,
+        search: searchQuery.trim() || undefined
+      };
       try {
-        const res = await serviceService.getServices({
-          category: selectedCategory === 'All' ? undefined : selectedCategory,
-          search: searchQuery.trim() || undefined
+        const res = await serviceService.getServices(params);
+        const apiServices = res?.data?.services || [];
+        const existingNames = new Set(apiServices.map((s) => (s.name || '').toLowerCase().trim()));
+        const fallbackFiltered = (SALON_CONFIG.defaultServices || []).filter((s) => {
+          const matchesCat = !params.category || s.category.toLowerCase() === params.category.toLowerCase();
+          const matchesQ = !params.search || s.name.toLowerCase().includes(params.search.toLowerCase());
+          return matchesCat && matchesQ && !existingNames.has(s.name.toLowerCase().trim());
         });
-        if (isMounted && res?.data?.services) {
-          setServices(res.data.services);
+        if (isMounted) {
+          setServices([...apiServices, ...fallbackFiltered]);
         }
       } catch (err) {
-        if (isMounted) setErrorMsg('Unable to load services. Please book directly on WhatsApp.');
+        if (isMounted) {
+          const fallback = (SALON_CONFIG.defaultServices || []).filter((s) => {
+            const matchesCat = !params.category || s.category.toLowerCase() === params.category.toLowerCase();
+            const matchesQ = !params.search || s.name.toLowerCase().includes(params.search.toLowerCase());
+            return matchesCat && matchesQ;
+          });
+          setServices(fallback);
+        }
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -64,20 +80,23 @@ export default function BookingWizard() {
     (s) => s._id === preSelectedServiceId || s.slug === preSelectedServiceId
   );
 
-  const getWhatsAppUrl = (serviceName) => {
+  const getWhatsAppUrl = (serviceName, category = '') => {
     let target = serviceName;
     if (!target && preSelectedServiceId?.toLowerCase() === 'bridal') {
       target = 'Bridal Makeup';
     }
-    let msg = `Namaste Enrich Salon! I would like to book an appointment`;
-    if (target) {
-      msg += ` for "${target}"`;
+    const isBridal = category.toLowerCase() === 'bridal' || (target || '').toLowerCase().includes('bridal');
+    const lines = [
+      `Namaste Enrich Salon! I would like to book an appointment${target ? ` for "${target}"` : ''}${promoCode ? ` (offer: ${promoCode})` : ''}.`
+    ];
+    if (isBridal) {
+      lines.push('Event Date: [Enter Wedding / Event Date]');
+      lines.push('Venue / Location: [Enter Venue or Salon Visit]');
+    } else {
+      lines.push('Preferred Date & Time: [Enter Date / Time]');
     }
-    if (promoCode) {
-      msg += ` using offer code: ${promoCode}`;
-    }
-    msg += `. Please let me know available time slots.`;
-    return `https://wa.me/919667900313?text=${encodeURIComponent(msg)}`;
+    lines.push('Please confirm available time slots in chat.');
+    return `https://wa.me/919667900313?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
   return (
@@ -98,7 +117,7 @@ export default function BookingWizard() {
           Book Your Appointment
         </h1>
         <p className="text-xs sm:text-sm text-stone-600 font-light max-w-xl mx-auto">
-          Kisi lambe form ki zaroorat nahi! Niche diye kisi bhi service par tap karke sidhe WhatsApp par book karein ya direct call milayein.
+          Kisi lambe form ki zaroorat nahi! Niche diye kisi bhi service par tap karke sidhe WhatsApp par book karein — salon aapka appointment slot chat mein confirm karta hai.
         </p>
 
         {/* 1-Tap Quick Action Bar */}
@@ -212,26 +231,27 @@ export default function BookingWizard() {
               (typeof service.images?.[0] === 'string' ? service.images[0] : '') ||
               service.image ||
               '';
-            const imageUrl = resolveImageUrl(rawImage, DEFAULT_SALON_PLACEHOLDER);
-            const waLink = getWhatsAppUrl(service.name);
+            const imageUrl = getOptimizedImageUrl(resolveImageUrl(rawImage, DEFAULT_SALON_PLACEHOLDER), { width: 520 });
+            const waLink = getWhatsAppUrl(service.name, service.category || '');
             const hinglishSub = getHinglishSubtitle(service);
+            const detailPath = `/services/${service.slug || slugifyServiceName(service.name) || service._id}`;
+            const durationMins = service.duration || 45;
 
             return (
               <div
                 key={service._id}
                 className="bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
               >
-                <a
-                  href={waLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to={detailPath}
                   className="block relative aspect-[4/3] w-full overflow-hidden bg-stone-100 cursor-pointer"
-                  title={`Book ${service.name} on WhatsApp`}
+                  title={`View ${service.name} details`}
                 >
                   <img
                     src={imageUrl}
                     alt={service.name}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                     onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
                   />
@@ -240,25 +260,22 @@ export default function BookingWizard() {
                       {service.category}
                     </span>
                   )}
-                  {service.price > 0 && (
-                    <span className="absolute top-2 right-2 px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/95 text-stone-900 shadow-xs backdrop-blur-xs">
-                      ₹{service.discountPrice && service.discountPrice < service.price ? service.discountPrice : service.price}
-                    </span>
-                  )}
-                </a>
+                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/95 text-stone-800 shadow-xs backdrop-blur-xs">
+                    <Clock className="w-3 h-3 text-rose-700" />
+                    <span>~{durationMins} mins</span>
+                  </span>
+                </Link>
 
                 <div className="p-3 flex-1 flex flex-col justify-between space-y-2">
                   <div className="space-y-1">
-                    <a
-                      href={waLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <Link
+                      to={detailPath}
                       className="block hover:text-rose-700 transition-colors"
                     >
                       <h3 className="text-xs sm:text-sm font-bold text-stone-900 line-clamp-1 leading-snug">
                         {service.name}
                       </h3>
-                    </a>
+                    </Link>
 
                     {/* Hinglish Explainer */}
                     {hinglishSub && (
@@ -267,23 +284,27 @@ export default function BookingWizard() {
                       </p>
                     )}
 
-                    {service.duration && (
-                      <p className="text-[10px] text-stone-400 font-normal">
-                        ⏱️ {service.duration} mins • Salon Visit
-                      </p>
-                    )}
+                    <p className="text-[10px] text-stone-600 font-medium flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-rose-600 shrink-0" />
+                      <span>Typical: {durationMins} mins • Salon Visit</span>
+                    </p>
                   </div>
 
                   {/* 1-Tap Action: Book on WhatsApp */}
-                  <a
-                    href={waLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-2xs transition-all active:scale-95 cursor-pointer"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
-                    <span className="truncate">Book on WhatsApp</span>
-                  </a>
+                  <div className="space-y-1">
+                    <a
+                      href={waLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-2xs transition-all active:scale-95 cursor-pointer"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
+                      <span className="truncate">Book on WhatsApp</span>
+                    </a>
+                    <p className="text-[10px] text-stone-500 text-center leading-tight">
+                      Salon confirms slot in chat
+                    </p>
+                  </div>
                 </div>
               </div>
             );

@@ -4,6 +4,9 @@ import { useParams, Link } from 'react-router-dom';
 import { serviceService } from '../services/service.service';
 import { useAuth } from '../context/AuthContext';
 import { customerService } from '../services/customer.service';
+import SEO from '../components/common/SEO';
+import { findServiceFallback, slugifyServiceName } from '../config/salonConfig';
+import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
 import {
   Clock,
   Phone,
@@ -26,32 +29,46 @@ export default function ServiceDetail() {
   const { isAuthenticated } = useAuth();
   const { id } = useParams();
 
-  const [service, setService] = useState(null);
-    const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const initialFallback = findServiceFallback(id);
+  const [service, setService] = useState(initialFallback);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [prepOpen, setPrepOpen] = useState(true);
   const [aftercareOpen, setAftercareOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!initialFallback);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    const fetchDetail = async () => {
+    let isMounted = true;
+    const fallback = findServiceFallback(id);
+    if (fallback) {
+      setService(fallback);
+      setIsLoading(false);
+    } else {
       setIsLoading(true);
+    }
+
+    const fetchDetail = async () => {
       setErrorMsg('');
       try {
         const res = await serviceService.getServiceById(id);
-        if (res?.data) {
+        if (isMounted && res?.data) {
           setService(res.data);
-        } else {
+        } else if (isMounted && !fallback) {
           setErrorMsg('Service not found');
         }
       } catch (err) {
-        setErrorMsg(err.message || 'Failed to fetch service details');
+        if (isMounted && !fallback) {
+          setErrorMsg(err.message || 'Failed to fetch service details');
+        }
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     };
 
     fetchDetail();
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   if (isLoading) {
@@ -66,30 +83,59 @@ export default function ServiceDetail() {
   if (errorMsg || !service) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
+        <SEO
+          title="Service Not Found | Enrich Ladies Beauty Parlor Sikar"
+          description="The requested beauty service could not be found. Browse our Services menu or contact Enrich Beauty Parlour in Sikar."
+          url={`/services/${id || ''}`}
+          noIndex={true}
+        />
         <div className="w-12 h-12 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center mx-auto">
           <AlertCircle className="w-6 h-6 text-rose-700" />
         </div>
-        <h2 className="text-2xl font-serif font-bold text-stone-900">Service Not Available</h2>
+        <h1 className="text-2xl font-serif font-bold text-stone-900">Service Not Available</h1>
         <p className="text-xs text-stone-600">{errorMsg || 'The requested service does not exist.'}</p>
-        <Link
-          to="/services"
-          className="inline-flex items-center px-5 py-2.5 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to All Services
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link
+            to="/services"
+            className="inline-flex items-center px-5 py-2.5 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to All Services
+          </Link>
+          <Link
+            to="/contact"
+            className="inline-flex items-center px-5 py-2.5 rounded-lg bg-white border border-stone-300 text-stone-800 text-xs font-semibold hover:bg-stone-50 transition-colors"
+          >
+            Contact Salon Desk
+          </Link>
+        </div>
       </div>
     );
   }
 
-  
+  const serviceSlug = service.slug || slugifyServiceName(service.name) || id;
   const hinglishText = getHinglishSubtitle(service);
   const images = service.images && service.images.length > 0
     ? service.images
-    : [{ url: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80' }];
+    : [{ url: service.image || DEFAULT_SALON_PLACEHOLDER }];
+  const isBridal = (service.category || '').toLowerCase() === 'bridal' || (service.name || '').toLowerCase().includes('bridal');
+  const waLines = [
+    `Namaste Enrich Salon, I would like to book an appointment for "${service.name}".`,
+    ...(isBridal
+      ? ['Event Date: [Enter Wedding / Event Date]', 'Venue / Location: [Enter Venue or Salon Visit]']
+      : ['Preferred Date & Time: [Enter Date / Time]']),
+    'Please confirm available slots in chat.'
+  ];
+  const whatsappUrl = `https://wa.me/919667900313?text=${encodeURIComponent(waLines.join('\n'))}`;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <SEO
+        title={`${service.name} | Enrich Ladies Beauty Parlor Sikar`}
+        description={`${service.description} Typical duration: ${service.duration || 60} mins at Enrich Ladies Beauty Parlor, Chandpol, Sikar. Book directly on WhatsApp.`}
+        url={`/services/${serviceSlug}`}
+        image={images[0]?.url || DEFAULT_SALON_PLACEHOLDER}
+      />
       
       {/* Breadcrumb Navigation */}
       <div className="flex items-center space-x-2 text-xs text-stone-500">
@@ -112,8 +158,9 @@ export default function ServiceDetail() {
           <div className="space-y-4">
             <div className="relative h-80 sm:h-96 w-full rounded-xl overflow-hidden bg-stone-100 shadow-sm border border-stone-200">
               <img
-                src={images[activeImageIndex]?.url}
+                src={resolveImageUrl(images[activeImageIndex]?.url || images[activeImageIndex], DEFAULT_SALON_PLACEHOLDER)}
                 alt={service.name}
+                onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
                 className="w-full h-full object-cover"
               />
               <div className="absolute top-4 left-4">
@@ -311,7 +358,7 @@ export default function ServiceDetail() {
             <div className="grid grid-cols-2 gap-3 py-3 border-y border-stone-100 text-xs text-stone-600">
               <div className="flex items-center">
                 <Users className="w-3.5 h-3.5 text-stone-400 mr-1.5" />
-                <span>Service: <strong className="capitalize text-stone-800">{service.gender}</strong></span>
+                <span>Service: <strong className="capitalize text-stone-800">{service.gender || 'ladies / all'}</strong></span>
               </div>
               <div className="flex items-center">
                 <Clock className="w-3.5 h-3.5 text-stone-400 mr-1.5" />
@@ -322,9 +369,7 @@ export default function ServiceDetail() {
             {/* Action CTA Buttons */}
             <div className="space-y-2.5 pt-2">
               <a
-                href={`https://wa.me/919667900313?text=${encodeURIComponent(
-                  `Namaste Enrich Salon, I would like to book an appointment for "${service.name}". Please let me know available slots.`
-                )}`}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs tracking-wide transition-all shadow-md cursor-pointer"
@@ -332,6 +377,9 @@ export default function ServiceDetail() {
                 <MessageCircle className="w-4 h-4 mr-2" />
                 Book on WhatsApp
               </a>
+              <p className="text-[11px] text-stone-500 text-center">
+                Our salon desk confirms your exact appointment slot in WhatsApp chat.
+              </p>
 
               <a
                 href="tel:+919667900313"

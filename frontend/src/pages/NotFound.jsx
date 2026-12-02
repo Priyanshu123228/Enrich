@@ -7,9 +7,10 @@ export default function NotFound() {
   return (
     <div className="min-h-[80vh] bg-stone-50 flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
       <SEO
-        title="404 - Page Not Found | Enrich Ladies Beauty Parlor"
-        description="The page you are looking for does not exist. Explore our salon services, bridal packages, or book an appointment at Enrich Ladies Beauty Parlor, Sikar."
+        title="404 - Page Not Found | Enrich Ladies Beauty Parlor Sikar"
+        description="The page you are looking for does not exist. Explore our salon services, bridal packages, or contact Enrich Ladies Beauty Parlor, Sikar."
         url="/404"
+        noIndex={true}
       />
 
       <div className="max-w-2xl w-full text-center space-y-8">

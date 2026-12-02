@@ -1,6 +1,6 @@
 import SEO from '../components/common/SEO';
 import BridalShowcase from '../components/bridal/BridalShowcase';
-import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER, DEFAULT_AVATAR_PLACEHOLDER } from '../utils/imageUrl';
+import { resolveImageUrl, getOptimizedImageUrl, getVideoPosterUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER, DEFAULT_AVATAR_PLACEHOLDER } from '../utils/imageUrl';
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
@@ -66,10 +66,14 @@ export default function Home() {
   const [isBridalDetailsOpen, setIsBridalDetailsOpen] = useState(false);
   const { isAuthenticated } = useAuth();
   // ---------------------------------------------------------------------------
-  // Data States
+  // Data States (Initialized from SALON_CONFIG for instant mobile FCP & SSR)
   // ---------------------------------------------------------------------------
-  const [services, setServices] = useState([]);
-  const [mediaItems, setMediaItems] = useState({ photos: [], videos: [], transformations: [], all: [] });
+  const [services, setServices] = useState(() => SALON_CONFIG.defaultServices || []);
+  const [mediaItems, setMediaItems] = useState(() => {
+    const def = SALON_CONFIG.defaultMedia || {};
+    const defAll = [...(def.photos || []), ...(def.videos || []), ...(def.transformations || [])];
+    return { ...def, all: defAll };
+  });
 
   // ---------------------------------------------------------------------------
   // UI & Filter States
@@ -81,7 +85,7 @@ export default function Home() {
   const [copiedCode, setCopiedCode] = useState(null);
   const [heroPhotoUrl, setHeroPhotoUrl] = useState('');
   const [ownerProfile, setOwnerProfile] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -104,7 +108,6 @@ export default function Home() {
 
     async function loadHomepageData() {
       try {
-        setIsLoading(true);
 
         const [
           servicesRes,
@@ -196,7 +199,6 @@ export default function Home() {
         console.error('Error fetching homepage dynamic resources:', err);
         if (isMounted) {
           setServices(SALON_CONFIG.defaultServices);
-          setOffers(SALON_CONFIG.defaultOffers);
           const defCatch = SALON_CONFIG.defaultMedia || {};
           const defCatchAll = [...(defCatch.photos || []), ...(defCatch.videos || []), ...(defCatch.transformations || [])];
           setMediaItems({ ...defCatch, all: defCatchAll });
@@ -433,11 +435,16 @@ export default function Home() {
                 {/* Visual Frame - Complete Image Uncropped */}
                 <div className="relative w-full rounded-3xl overflow-hidden border border-stone-200/90 shadow-2xl bg-stone-900/5 group flex items-center justify-center">
                   <img
-                    src={resolveImageUrl(
-                      heroPhotoUrl || SALON_CONFIG.hero?.imageUrl || mediaItems[1]?.url || SALON_CONFIG.defaultMedia.photos[1]?.url,
-                      'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=1200&q=80'
+                    src={getOptimizedImageUrl(
+                      resolveImageUrl(
+                        heroPhotoUrl || SALON_CONFIG.hero?.imageUrl || mediaItems.photos?.[1]?.url || SALON_CONFIG.defaultMedia.photos[1]?.url,
+                        'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=900&q=75'
+                      ),
+                      { width: 900 }
                     )}
                     alt="Enrich Beauty Parlour & Aesthetic Clinic Sikar"
+                    fetchPriority="high"
+                    decoding="async"
                     className="w-full h-auto block rounded-3xl object-contain group-hover:scale-[1.02] transition-transform duration-500"
                     onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
                   />
@@ -455,7 +462,7 @@ export default function Home() {
                   {/* 1-Tap Direct WhatsApp Category Chips */}
                   <div className="flex flex-wrap items-center justify-center gap-2">
                     {[
-                      { label: 'Royal Bridal', text: 'Hi Enrich Salon, I would like to book a Royal Bridal appointment.', icon: Sparkles },
+                      { label: 'Royal Bridal', text: 'Namaste Anu Saini! I would like to book a Royal Bridal appointment at Enrich Sikar.\nEvent Date: [Enter Wedding Date]\nVenue / Location: [Enter Venue or Salon Visit]\nPlease confirm availability in chat.', icon: Sparkles },
                       { label: 'Hydrafacial & Skin', text: 'Hi Enrich Salon, I would like to book a Skin/Hydrafacial appointment.', icon: Sparkle },
                       { label: 'Balayage & Hair', text: 'Hi Enrich Salon, I would like to book a Hair/Balayage appointment.', icon: Scissors },
                       { label: 'Nail Atelier', text: 'Hi Enrich Salon, I would like to book a Nail appointment.', icon: Star }
@@ -581,25 +588,20 @@ export default function Home() {
                       }
                     }}
                   >
-                    {/* Media Thumbnail Container */}
+                    {/* Media Thumbnail Container: Compressed poster images only (videos load on tap) */}
                     <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100">
-                      {isVideo && (!item.thumbnail || item.thumbnail.includes('.mp4') || item.thumbnail.includes('.webm') || item.thumbnail === item.url) ? (
-                        <video
-                          src={resolveImageUrl(item.url || item.videoUrl)}
-                          preload="metadata"
-                          muted
-                          playsInline
-                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 pointer-events-none"
-                        />
-                      ) : (
-                        <img
-                          src={thumbUrl}
-                          alt={item.title || 'Parlour gallery photo'}
-                          loading="lazy"
-                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                          onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-                        />
-                      )}
+                      <img
+                        src={
+                          isVideo
+                            ? getVideoPosterUrl(item, DEFAULT_SALON_PLACEHOLDER, { width: 540 })
+                            : getOptimizedImageUrl(thumbUrl, { width: 600 })
+                        }
+                        alt={item.title || 'Parlour gallery media'}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+                      />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
                       {/* Top Badges */}
@@ -671,8 +673,11 @@ export default function Home() {
               Treatment Catalog
             </span>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 tracking-tight">
-              Popular Services & Treatments
+              Popular Services &amp; Treatments
             </h2>
+            <p className="text-xs sm:text-sm text-stone-500 font-light">
+              Check typical durations and what&apos;s included, then tap Book on WhatsApp — our salon confirms appointments directly in chat.
+            </p>
           </div>
         </div>
 

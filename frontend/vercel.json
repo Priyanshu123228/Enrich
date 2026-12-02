@@ -1,4 +1,6 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
       "source": "/(.*)",
@@ -13,10 +15,27 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/login", "destination": "/_spa.html" },
+    { "source": "/signup", "destination": "/_spa.html" },
+    { "source": "/register", "destination": "/_spa.html" },
+    { "source": "/verify-email", "destination": "/_spa.html" },
+    { "source": "/verify-phone", "destination": "/_spa.html" },
+    { "source": "/forgot-password", "destination": "/_spa.html" },
+    { "source": "/reset-password", "destination": "/_spa.html" },
+    { "source": "/dashboard", "destination": "/_spa.html" },
+    { "source": "/my-appointments", "destination": "/_spa.html" },
+    { "source": "/profile", "destination": "/_spa.html" },
+    { "source": "/booking", "destination": "/_spa.html" },
+    { "source": "/offers", "destination": "/_spa.html" },
+    { "source": "/staff", "destination": "/_spa.html" },
+    { "source": "/staff/(.*)", "destination": "/_spa.html" },
+    { "source": "/privacy", "destination": "/_spa.html" },
+    { "source": "/terms", "destination": "/_spa.html" },
+    { "source": "/cosmetics/(.*)", "destination": "/_spa.html" },
+    { "source": "/products", "destination": "/_spa.html" },
+    { "source": "/products/(.*)", "destination": "/_spa.html" },
+    { "source": "/admin", "destination": "/_spa.html" },
+    { "source": "/admin/(.*)", "destination": "/_spa.html" }
   ],
   "headers": [
     {

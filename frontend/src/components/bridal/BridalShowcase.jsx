@@ -9,10 +9,57 @@ import {
   Maximize2,
   Eye,
   Phone,
-  Sparkle
+  Sparkle,
+  Check,
+  Clock
 } from 'lucide-react';
 import PhotoLightbox from '../gallery/PhotoLightbox';
-import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+import { resolveImageUrl, getOptimizedImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+
+const BRIDAL_PACKAGES = [
+  {
+    id: 'pkg_royal_rajasthani',
+    name: 'Royal Rajasthani Heritage Bridal',
+    badge: 'Most Requested',
+    duration: '~3 to 3.5 hrs',
+    subtitle: 'Traditional Shekhawati bridal glam with poshak & borla setting.',
+    included: [
+      'HD Waterproof Bridal Makeup Base',
+      'Royal Poshak / Double-Veil Dupatta Draping',
+      'Traditional Borla, Matha Patti & Jewelry Setting',
+      'Bridal Floral Hair Bun & Padding',
+      'Custom False Lashes & Touch-Up Kit'
+    ]
+  },
+  {
+    id: 'pkg_hd_airbrush',
+    name: 'HD Airbrush Luxury Bridal',
+    badge: '18-Hr Sweat-Proof',
+    duration: '~3 to 3.5 hrs',
+    subtitle: 'Weightless airbrush finish designed for 4K wedding photography.',
+    included: [
+      'Micro-Mist Airbrush Foundation Finish',
+      'Pre-Bridal Hydration & Glass-Skin Prep',
+      'Sculpted Eye & Velvet Lip Artistry',
+      'Complete Lehenga & Veil Pinning',
+      'Dedicated Private AC Bridal Suite Session'
+    ]
+  },
+  {
+    id: 'pkg_engagement_reception',
+    name: 'Engagement, Haldi & Reception',
+    badge: 'Event Glam',
+    duration: '~90 to 120 mins',
+    subtitle: 'Dewy, camera-ready occasion look tailored to your outfit.',
+    included: [
+      'Customized HD / Dewy Occasion Makeup',
+      'Soft Curls, Waves or Braided Hairstyle',
+      'Saree / Lehenga & Dupatta Pinning',
+      'Featherweight Eye Lashes Included',
+      'Long-Wear Setting Mist Finish'
+    ]
+  }
+];
 
 /**
  * 16 Real Bridal Photographs from Enrich Beauty Parlour & Cosmetic Clinic, Sikar
@@ -229,8 +276,14 @@ export default function BridalShowcase({ isEmbedded = false }) {
 
   const activeHeroPhoto = bridalPhotos[activeHeroIdx] || bridalPhotos[0];
 
-  const getWhatsAppUrl = (customText) => {
-    const text = customText || 'Hi Anu Saini, I want to book a Bridal Makeup appointment at Enrich Sikar. Please share available wedding dates.';
+  const getWhatsAppUrl = (packageOrLookTitle) => {
+    const label = packageOrLookTitle || 'Bridal Makeup';
+    const text = [
+      `Namaste Anu Saini! I would like to inquire & book "${label}" at Enrich Sikar.`,
+      `Event Date: [Enter Wedding / Event Date]`,
+      `Venue / Location: [Enter Venue or Salon Visit]`,
+      `Please confirm available time slots and details in chat.`
+    ].join('\n');
     return `https://wa.me/919667900313?text=${encodeURIComponent(text)}`;
   };
 
@@ -273,9 +326,15 @@ export default function BridalShowcase({ isEmbedded = false }) {
             <Sparkles className="w-3.5 h-3.5 text-rose-700" />
             <span>Sikar's Premier Bridal Studio • Directed by Anu Saini</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-stone-900 tracking-tight">
-            Bridal Makeup
-          </h2>
+          {isEmbedded ? (
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-stone-900 tracking-tight">
+              Bridal Makeup
+            </h2>
+          ) : (
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-stone-900 tracking-tight">
+              Bridal Makeup Studio in Sikar
+            </h1>
+          )}
           <p className="text-xs sm:text-base text-stone-600 font-light">
             Your special day, your perfect look. Royal Shekhawati poshak, HD airbrush, and couture bridal artistry.
           </p>
@@ -383,7 +442,7 @@ export default function BridalShowcase({ isEmbedded = false }) {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 max-w-2xl mx-auto">
               {/* 1. Book on WhatsApp */}
               <a
-                href={getWhatsAppUrl(`Hi Anu Saini, I am interested in booking the "${activeHeroPhoto.title}" bridal look for my wedding.`)}
+                href={getWhatsAppUrl(`${activeHeroPhoto.title} bridal look`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-12 inline-flex items-center justify-center gap-2 px-5 sm:px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-950/20 hover:shadow-lg transition-all cursor-pointer whitespace-nowrap active:scale-[0.98] group flex-1 sm:flex-initial"
@@ -430,14 +489,93 @@ export default function BridalShowcase({ isEmbedded = false }) {
                 </a>
               )}
             </div>
+            <p className="text-[11px] text-stone-500 text-center pt-2">
+              Our salon desk confirms your bridal date, slot &amp; package details directly in WhatsApp chat.
+            </p>
           </div>
+        </div>
+      </div>
+
+      {/* =========================================================================
+          BRIDAL PACKAGES: What's Included & Typical Duration (Zero Prices)
+          ========================================================================= */}
+      <div className="space-y-6 pt-2">
+        <div className="text-center max-w-2xl mx-auto space-y-1.5">
+          <span className="text-xs font-bold uppercase tracking-widest text-rose-700">
+            Bridal Packages • What&apos;s Included
+          </span>
+          <h3 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 tracking-tight">
+            Signature Wedding &amp; Event Packages
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-600 font-light">
+            Compare what is included in each bridal session before messaging. Tap Book on WhatsApp with your event date &amp; venue — our salon confirms appointments in chat.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          {BRIDAL_PACKAGES.map((pkg) => (
+            <div
+              key={pkg.id}
+              className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-6 shadow-xs hover:shadow-md hover:border-rose-200 transition-all flex flex-col justify-between space-y-5"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-800 border border-rose-200/80">
+                    {pkg.badge}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-600">
+                    <Clock className="w-3.5 h-3.5 text-rose-700" />
+                    <span>{pkg.duration}</span>
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="font-serif font-bold text-lg text-stone-900 leading-snug">
+                    {pkg.name}
+                  </h4>
+                  <p className="text-xs text-stone-500 font-light mt-1">
+                    {pkg.subtitle}
+                  </p>
+                </div>
+
+                <div className="pt-2 border-t border-stone-100 space-y-2">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-stone-700">
+                    Included in Package:
+                  </p>
+                  <ul className="space-y-1.5">
+                    {pkg.included.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2 text-xs text-stone-700">
+                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-2">
+                <a
+                  href={getWhatsAppUrl(`${pkg.name} package`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                  <span>Book on WhatsApp</span>
+                </a>
+                <p className="text-[10px] text-stone-500 text-center">
+                  Prompts for event date &amp; venue • Confirmed in chat
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
       {/* =========================================================================
           PHOTO GALLERY: 16 Real Photos Completely Visible with "Book on WhatsApp" on Every Card
           ========================================================================= */}
-      <div className="space-y-6 pt-4">
+      <div id="portfolio" className="space-y-6 pt-4 scroll-mt-20">
         <div className="border-b border-stone-200/80 pb-3">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 uppercase tracking-wider">
             <Camera className="w-3.5 h-3.5" />
@@ -483,8 +621,10 @@ export default function BridalShowcase({ isEmbedded = false }) {
                 className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100 cursor-pointer"
               >
                 <img
-                  src={resolveImageUrl(photo.url, DEFAULT_SALON_PLACEHOLDER)}
+                  src={getOptimizedImageUrl(resolveImageUrl(photo.url, DEFAULT_SALON_PLACEHOLDER), { width: 540 })}
                   alt={photo.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-top group-hover:scale-104 transition-transform duration-500"
                   onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
                 />
@@ -535,7 +675,7 @@ export default function BridalShowcase({ isEmbedded = false }) {
 
                 {/* Direct WhatsApp Booking Button */}
                 <a
-                  href={getWhatsAppUrl(`Hi Anu Saini, I saw the "${photo.title}" look in your bridal gallery and would like to book an appointment for my wedding.`)}
+                  href={getWhatsAppUrl(`${photo.title} bridal look`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold shadow-2xs transition-colors"

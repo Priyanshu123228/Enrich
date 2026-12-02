@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Clock, Sparkles, Film, ArrowRight, Sparkle, ChevronDown, ChevronUp, Volume2, VolumeX, MessageCircle } from 'lucide-react';
-import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
+import { Play, Clock, Sparkles, Film, ArrowRight, Sparkle, ChevronDown, MessageCircle } from 'lucide-react';
+import { getVideoPosterUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
 
 /**
  * Format video duration in seconds to MM:SS or Xs
@@ -23,7 +23,7 @@ const DEFAULT_FALLBACK_REELS = [
     title: 'Couture Bridal Hair & Veil Placement',
     category: 'Bridal Artistry',
     url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226953/enrich/direct_uploads/qkdiswgerwtf7heyyamp.mp4',
-    thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226953/enrich/direct_uploads/qkdiswgerwtf7heyyamp.mp4',
+    thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226953/enrich/direct_uploads/qkdiswgerwtf7heyyamp.jpg',
     duration: 45,
     description: 'Behind the scenes master styling for our royal bride featuring intricate crown braiding.'
   },
@@ -32,7 +32,7 @@ const DEFAULT_FALLBACK_REELS = [
     title: 'New Vibes, New Glow Studio Tour',
     category: 'Salon Tour',
     url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226758/enrich/direct_uploads/qafpuiy3hlluqdftavcv.mp4',
-    thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226758/enrich/direct_uploads/qafpuiy3hlluqdftavcv.mp4',
+    thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226758/enrich/direct_uploads/qafpuiy3hlluqdftavcv.jpg',
     duration: 36,
     description: 'Step inside the newly renovated Enrich Beauty Salon at Sharda Heights, Sikar.'
   },
@@ -41,7 +41,7 @@ const DEFAULT_FALLBACK_REELS = [
     title: 'Artisan Chrome Ombre Nail Process',
     category: 'Nail Atelier',
     url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226670/enrich/direct_uploads/y96ogvxcfdc6iqbqs35j.mp4',
-    thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226670/enrich/direct_uploads/y96ogvxcfdc6iqbqs35j.mp4',
+    thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226670/enrich/direct_uploads/y96ogvxcfdc6iqbqs35j.jpg',
     duration: 75,
     description: 'Watch master nail technician craft mirror-finish French ombre nails in 4K.'
   },
@@ -50,7 +50,7 @@ const DEFAULT_FALLBACK_REELS = [
     title: 'Client Experience & Joyful Glow',
     category: 'Transformations',
     url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226785/enrich/direct_uploads/vw13ercmaiu47gvomdxb.mp4',
-    thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226785/enrich/direct_uploads/vw13ercmaiu47gvomdxb.mp4',
+    thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226785/enrich/direct_uploads/vw13ercmaiu47gvomdxb.jpg',
     duration: 20,
     description: 'Real smiles, client love, and glowing transformation feedback at Enrich.'
   }
@@ -59,114 +59,14 @@ const DEFAULT_FALLBACK_REELS = [
 /**
  * Individual Smartphone Reel Card
  * 
- * Uses IntersectionObserver to auto-pause video + mute audio when card scrolls out of view.
- * This prevents audio bleed from one reel leaking into other reels on mobile scroll.
+ * Renders a lightweight compressed poster image first.
+ * The full video file is ONLY requested and played when a visitor taps Play.
  */
-function HomeReelCard({ video, onSelectVideo, activeAudioId, onRequestAudio }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isMuted, setIsMuted] = useState(true); // Start muted — required for mobile autoplay
-  const [isVisible, setIsVisible] = useState(false);
-  const videoPreviewRef = useRef(null);
-  const cardRef = useRef(null);
-
-  const videoId = video._id || video.id || video.title;
-
-  // ── IntersectionObserver: track visibility ──
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.3 } // Card must be at least 30% visible
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // ── Pause & mute when scrolled out of view ──
-  useEffect(() => {
-    if (!isVisible && videoPreviewRef.current) {
-      videoPreviewRef.current.pause();
-      videoPreviewRef.current.muted = true;
-      setIsMuted(true);
-    }
-  }, [isVisible]);
-
-  // ── If another reel takes audio focus, mute this one ──
-  useEffect(() => {
-    if (activeAudioId && activeAudioId !== videoId && videoPreviewRef.current) {
-      videoPreviewRef.current.muted = true;
-      setIsMuted(true);
-    }
-  }, [activeAudioId, videoId]);
-
-  // ── Global audio exclusivity across all pages & spotlight hero ──
-  useEffect(() => {
-    const handleGlobalAudio = (e) => {
-      if (e.detail?.id !== videoId && videoPreviewRef.current) {
-        videoPreviewRef.current.muted = true;
-        setIsMuted(true);
-      }
-    };
-    window.addEventListener('enrich-audio-focus', handleGlobalAudio);
-    return () => window.removeEventListener('enrich-audio-focus', handleGlobalAudio);
-  }, [videoId]);
-
-  const handleToggleMute = (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    if (!videoPreviewRef.current) return;
-    const nextMuted = !isMuted;
-    videoPreviewRef.current.muted = nextMuted;
-    setIsMuted(nextMuted);
-    if (!nextMuted) {
-      // This reel is now unmuted — tell parent and global bus to mute all others
-      onRequestAudio(videoId);
-      window.dispatchEvent(new CustomEvent('enrich-audio-focus', { detail: { id: videoId } }));
-      videoPreviewRef.current.play().catch(() => {});
-    }
-  };
-
-  const videoSrc = resolveImageUrl(video?.url || video?.videoUrl);
-  const hasVideoUrl = Boolean(video?.url || video?.videoUrl);
-  const isImageThumb =
-    video?.thumbnail &&
-    !video.thumbnail.includes('.mp4') &&
-    !video.thumbnail.includes('.webm') &&
-    video.thumbnail !== video?.url;
-
-  // ── Play/pause on hover (desktop) or visibility (mobile) ──
-  useEffect(() => {
-    if (!videoPreviewRef.current || !hasVideoUrl) return;
-    const shouldPlay = isHovered || isVisible;
-
-    if (shouldPlay) {
-      videoPreviewRef.current.currentTime = 0;
-      videoPreviewRef.current.muted = isMuted;
-      const playPromise = videoPreviewRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // If unmuted autoplay is blocked by browser policy before user interaction,
-          // fallback gracefully to muted playback
-          if (videoPreviewRef.current) {
-            videoPreviewRef.current.muted = true;
-            setIsMuted(true);
-            videoPreviewRef.current.play().catch(() => {});
-          }
-        });
-      }
-    } else {
-      videoPreviewRef.current.pause();
-    }
-  }, [isHovered, isVisible, hasVideoUrl, isMuted]);
+function HomeReelCard({ video, onSelectVideo }) {
+  const posterSrc = getVideoPosterUrl(video, DEFAULT_SALON_PLACEHOLDER, { width: 540 });
 
   return (
     <div
-      ref={cardRef}
       role="button"
       tabIndex={0}
       aria-label={`Watch reel: ${video.title || 'Salon transformation'}`}
@@ -177,42 +77,21 @@ function HomeReelCard({ video, onSelectVideo, activeAudioId, onRequestAudio }) {
           onSelectVideo(video);
         }
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       className="group relative rounded-3xl overflow-hidden bg-stone-950 border border-stone-800/80 hover:border-rose-500 shadow-xl shadow-stone-900/10 hover:shadow-2xl hover:shadow-rose-950/25 hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between aspect-[9/16] cursor-pointer select-none active:scale-[0.98] ring-1 ring-black/5"
     >
       {/* Smartphone Dynamic Island / Speaker Pill */}
       <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-white/25 z-20 pointer-events-none transition-opacity group-hover:bg-white/40" />
 
-      {/* Background Media Container */}
+      {/* Background Media Container: Compressed Poster Image ONLY until user taps play */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-stone-950">
-        {/* High-Res Static Poster Thumbnail */}
-        {isImageThumb ? (
-          <img
-            src={resolveImageUrl(video.thumbnail, DEFAULT_SALON_PLACEHOLDER)}
-            alt={video.title || 'Salon Reel Poster'}
-            loading="lazy"
-            className={`w-full h-full object-cover object-top transition-transform duration-700 ${
-              isHovered ? 'scale-108 opacity-40' : 'scale-100 opacity-95'
-            }`}
-            onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-          />
-        ) : null}
-
-        {/* Smooth Muted Video Preview on Desktop Hover */}
-        {hasVideoUrl ? (
-          <video
-            ref={videoPreviewRef}
-            src={videoSrc}
-            muted={isMuted}
-            playsInline
-            loop
-            preload="metadata"
-            className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-300 ${
-              isHovered || !isImageThumb ? 'opacity-95' : 'opacity-0'
-            }`}
-          />
-        ) : null}
+        <img
+          src={posterSrc}
+          alt={video.title || 'Salon Reel Poster'}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-95"
+          onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+        />
 
         {/* Cinematic Vignettes: Keep video center clear while enhancing text legibility */}
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-stone-950/80 via-stone-950/30 to-transparent pointer-events-none z-10" />
@@ -234,24 +113,8 @@ function HomeReelCard({ video, onSelectVideo, activeAudioId, onRequestAudio }) {
             </span>
           ) : (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-950/80 text-rose-300 text-[10px] font-mono border border-rose-800/60">
-              4K
+              HD
             </span>
-          )}
-
-          {hasVideoUrl && (
-            <button
-              type="button"
-              onClick={handleToggleMute}
-              className="p-1.5 rounded-full bg-black/65 hover:bg-black/90 text-stone-200 hover:text-white border border-white/20 backdrop-blur-md transition-all shadow-xs cursor-pointer hover:scale-110 active:scale-95"
-              title={isMuted ? 'Unmute reel sound' : 'Mute reel sound'}
-              aria-label={isMuted ? 'Unmute reel' : 'Mute reel'}
-            >
-              {isMuted ? (
-                <VolumeX className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-stone-300" />
-              ) : (
-                <Volume2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-rose-400 animate-pulse" />
-              )}
-            </button>
           )}
         </div>
       </div>
@@ -280,7 +143,7 @@ function HomeReelCard({ video, onSelectVideo, activeAudioId, onRequestAudio }) {
 
         <div className="flex items-center justify-between pt-1 text-[11px] text-rose-300 font-medium">
           <span className="inline-flex items-center gap-1 group-hover:text-white transition-colors">
-            <span>Watch Full Reel</span>
+            <span>Tap to Play Reel</span>
             <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
           </span>
           <span className="text-[10px] text-stone-400 font-mono tracking-wider">
@@ -296,21 +159,13 @@ function HomeReelCard({ video, onSelectVideo, activeAudioId, onRequestAudio }) {
  * HomeReelsSection
  * 
  * Luminous Atelier Homepage Section with Smartphone Video Reels.
- * Features tight, comfortable section spacing and interactive "More Reels" toggle.
- * 
- * Audio management: Only one reel can play audio at a time.
- * When a reel scrolls out of view, it is paused and muted automatically.
+ * Uses compressed poster images on initial load and loads video only on tap.
  */
 export default function HomeReelsSection({
   videos = [],
   onSelectVideo = () => {}
 }) {
   const [showMore, setShowMore] = useState(false);
-  const [activeAudioId, setActiveAudioId] = useState(null);
-
-  const handleRequestAudio = useCallback((videoId) => {
-    setActiveAudioId(videoId);
-  }, []);
 
   // Normalize full list of reels
   const allAvailableReels = useMemo(() => {
@@ -371,8 +226,6 @@ export default function HomeReelsSection({
               key={reel._id || reel.id || reel.title}
               video={reel}
               onSelectVideo={onSelectVideo}
-              activeAudioId={activeAudioId}
-              onRequestAudio={handleRequestAudio}
             />
           ))}
         </div>

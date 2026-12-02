@@ -6,6 +6,15 @@
  * about stats, standards, and default data fallbacks live here.
  */
 
+export function slugifyServiceName(name = '') {
+  return String(name)
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export const SALON_CONFIG = {
   // Hero Section Visual
   hero: {
@@ -172,61 +181,66 @@ export const SALON_CONFIG = {
     // --- BRIDAL & WEDDING ---
     {
       _id: 'srv_bridal_signature',
+      slug: 'bridal-makeup-in-sikar',
       name: 'Bridal Makeup In Sikar',
       category: 'Bridal',
-      duration: 150,
+      duration: 180,
       price: 6999,
       discountPrice: 5999,
       description: 'Signature bridal makeover with luxury HD waterproof cosmetics, matching jewelry setting, dupatta draping, and customized lash extensions.',
-      image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['HD Waterproof Makeup', 'Dupatta & Jewelry Draping', 'Premium Eyelashes', 'Hair Styling Included']
     },
     {
       _id: 'srv_bridal_artist',
+      slug: 'best-bridal-makeup-artist-in-sikar',
       name: 'Best Bridal Makeup Artist In Sikar',
       category: 'Bridal',
       duration: 180,
       price: 9999,
       discountPrice: 8499,
-      description: 'Airbrush & HD royal bridal package by our master cosmetologist. Longest-wearing flawless glow for wedding photography.',
-      image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80',
+      description: 'Airbrush & HD royal bridal package by our master cosmetologist Anu Saini. Longest-wearing flawless glow for wedding photography.',
+      image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Airbrush Makeup Finish', 'Pre-Bridal Skin Prep', 'Complete Bridal Accessories Setting']
     },
     {
       _id: 'srv_bridal_hairstyle',
+      slug: 'bridal-hairstyle-in-sikar',
       name: 'Bridal Hairstyle In Sikar',
       category: 'Bridal',
       duration: 60,
       price: 1999,
       discountPrice: 1699,
       description: 'Traditional rose bun, contemporary textured braids, or Hollywood waves crafted with real hair florals and accessories.',
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Floral Setting', 'Hair Padding & Volume', 'Long-Lasting Hold']
     },
     {
       _id: 'srv_wedding_event_prep',
+      slug: 'wedding-and-event-preparation',
       name: 'Wedding and event preparation',
       category: 'Bridal',
       duration: 120,
       price: 3499,
       discountPrice: 2999,
       description: 'Full pre-wedding grooming package: custom D-tan, radiant facial clean-up, full waxing, and nail care for the bride and family.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Pre-Event Glow', 'Full Body Prep', 'Complete Family Grooming']
     },
     {
       _id: 'srv_mobile_salon',
+      slug: 'mobile-salon-service',
       name: 'Mobile salon service',
       category: 'Bridal',
       duration: 120,
       price: 2999,
       discountPrice: 2499,
       description: 'Doorstep bridal makeup, family hair styling, and event dressing at your home or wedding venue in Sikar.',
-      image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['At-Home Service', 'Full Professional Kit', 'Wedding Venue Visits']
     },
@@ -234,49 +248,53 @@ export const SALON_CONFIG = {
     // --- MAKEUP & OCCASION ---
     {
       _id: 'srv_party_makeup',
+      slug: 'party-makeup-near-me-in-sikar',
       name: 'Party Makeup Near me in Sikar',
       category: 'Makeup',
       duration: 60,
       price: 1499,
       discountPrice: 1299,
       description: 'HD glowing party makeup for weddings, sangeet, reception, or anniversary functions with smudge-proof eye makeup.',
-      image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['HD Foundation Finish', 'Smokey or Shimmer Eyes', 'Hairstyling Included']
     },
     {
       _id: 'srv_eyebrow_beautification',
+      slug: 'eyebrow-beautification',
       name: 'Eyebrow beautification',
       category: 'Makeup',
       duration: 20,
       price: 99,
       discountPrice: 79,
       description: 'Hygienic threading, brow shaping, mapping, and tinted brow definition for crisp, elegant arches.',
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Precise Shaping', 'Painless Threading', 'Brow Calming Gel']
     },
     {
       _id: 'srv_eyelashes',
+      slug: 'eyelashes',
       name: 'Eyelashes',
       category: 'Makeup',
       duration: 45,
       price: 999,
       discountPrice: 799,
       description: 'Individual cluster lashes or classic volume lash extensions for naturally dense, long, and dramatic eyes.',
-      image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Weightless Feel', 'Waterproof Adhesive', 'Up to 3 Weeks Hold']
     },
     {
       _id: 'srv_permanent_makeup',
+      slug: 'permanent-makeup',
       name: 'Permanent makeup',
       category: 'Makeup',
       duration: 90,
       price: 3999,
       discountPrice: 3499,
       description: 'Semi-permanent microblading, ombre powder brows, and natural lip blush pigments for effortless daily beauty.',
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Certified Pigments', 'Smudge-Proof', 'Lasts 1–2 Years']
     },
@@ -284,99 +302,120 @@ export const SALON_CONFIG = {
     // --- HAIR CARE & CHEMICAL TREATMENTS ---
     {
       _id: 'srv_keratin_treatment',
+      slug: 'keratin-treatment-in-sikar',
       name: 'Keratin Treatment In Sikar',
       category: 'Hair',
       duration: 150,
       price: 2999,
       discountPrice: 2499,
       description: 'Formaldehyde-free intensive keratin smoothing therapy. Eliminates 95% frizz and leaves hair mirror-shiny and manageable.',
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Frizz-Free Silk Finish', 'Lasts 3–5 Months', 'Deep Protein Infusion']
     },
     {
       _id: 'srv_hair_color',
+      slug: 'hair-color-in-sikar',
       name: 'Hair Color In Sikar',
       category: 'Hair',
       duration: 120,
       price: 2499,
       discountPrice: 1999,
       description: 'Ammonia-free global hair color, fashion balayage, honey blonde streaks, or gray root coverage with gloss toner.',
-      image: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Ammonia-Free', 'Bond Protection Shield', 'Vibrant Shine']
     },
     {
       _id: 'srv_hair_extensions',
+      slug: 'hair-extensions',
       name: 'Hair extensions',
       category: 'Hair',
       duration: 90,
       price: 4999,
       discountPrice: 3999,
       description: '100% human remy hair extensions: clip-on, micro-ring, or tape-in extensions for instant length, thickness, and volume.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['100% Remy Human Hair', 'Heat-Stylable', 'Seamless Color Blend']
     },
     {
       _id: 'srv_haircut_styling',
+      slug: 'haircut',
       name: 'Haircut',
       category: 'Hair',
       duration: 45,
       price: 399,
       discountPrice: 299,
       description: 'Precision layered cut, feather cut, blunt bob, or split-ends trim finished with a high-volume bouncy blowdry.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Personalized Consultation', 'Scalp Wash', 'Thermal Blowdry Finish']
     },
     {
       _id: 'srv_shampoo_conditioning',
+      slug: 'shampoo-conditioning',
       name: 'Shampoo & conditioning',
       category: 'Hair',
       duration: 30,
       price: 299,
       discountPrice: 199,
       description: 'Therapeutic scalp wash with sulfate-free salon shampoo, followed by deep conditioning hair mask and blast dry.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Relaxing Scalp Wash', 'Hydrating Hair Mask', 'Fresh Blowdry']
     },
 
     // --- SKIN CARE & CLINICAL FACIALS ---
     {
+      _id: 'srv_hydrafacial',
+      slug: 'hydrafacial-in-sikar',
+      name: 'Hydrafacial in Sikar',
+      category: 'Skin',
+      duration: 60,
+      price: 1999,
+      discountPrice: 1699,
+      description: 'Clinical vortex deep-pore cleansing, painless blackhead extraction, hyaluronic serum infusion, and instant glass-skin hydration.',
+      image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=75',
+      isActive: true,
+      features: ['Deep Pore Extraction', 'Hyaluronic Serum Infusion', 'Instant Glass-Skin Glow']
+    },
+    {
       _id: 'srv_skin_brightening',
+      slug: 'skin-brightening-treatment-in-sikar',
       name: 'Skin Brightening Treatment In Sikar',
       category: 'Skin',
       duration: 60,
       price: 1499,
       discountPrice: 1199,
       description: 'D-tan exfoliation, vitamin C serum infusion, ultrasonic brightening peel, and whitening mask for a clean, fair radiant tone.',
-      image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Instant Tan Removal', 'Vitamin C Infusion', 'Long-Lasting Radiance']
     },
     {
       _id: 'srv_anti_ageing_facial',
+      slug: 'anti-ageing-facial-sikar',
       name: 'Anti Ageing Facial Sikar',
       category: 'Skin',
       duration: 75,
       price: 1899,
       discountPrice: 1599,
       description: 'Collagen-boosting microcurrent lift, hyaluronic peptide infusion, and firming mask targeting fine lines and loose skin.',
-      image: 'https://images.unsplash.com/photo-1512290900672-1f5be6f9e0eb?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1512290900672-1f5be6f9e0eb?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Collagen Lift Mask', 'Skin Tightening', 'Wrinkle Softening']
     },
     {
       _id: 'srv_facials_cleanse',
+      slug: 'facials',
       name: 'Facials',
       category: 'Skin',
       duration: 60,
       price: 999,
       discountPrice: 799,
       description: 'Gold, Diamond, O3+, or Fruit facials with herbal steam, deep pore blackhead removal, face massage, and glow mask.',
-      image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Customized Skin Choice', 'Herbal Face Massage', 'Blackhead Removal']
     },
@@ -384,25 +423,27 @@ export const SALON_CONFIG = {
     // --- WAXING & GROOMING ---
     {
       _id: 'srv_body_waxing',
+      slug: 'body-waxing',
       name: 'Body waxing',
       category: 'Waxing',
       duration: 60,
       price: 1199,
       discountPrice: 999,
       description: 'Full arms, full legs, underarms, and stomach waxing using premium painless Rica Italian wax or organic honey wax.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Gentle Rica Wax', 'Tan-Free Smooth Skin', 'Post-Wax Soothing Lotion']
     },
     {
       _id: 'srv_shaving_grooming',
+      slug: 'shaving',
       name: 'Shaving',
       category: 'Waxing',
       duration: 20,
       price: 199,
       discountPrice: 149,
       description: 'Hygienic single-use dermaplaning facial razor or grooming for smooth peach-fuzz free foundation base.',
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Sterilized Single-Use Blade', 'Soothing Aloe Vera', 'Flawless Base Prep']
     },
@@ -410,25 +451,27 @@ export const SALON_CONFIG = {
     // --- NAILS, HANDS & FEET ---
     {
       _id: 'srv_manicure',
+      slug: 'manicure',
       name: 'Manicure',
       category: 'Nails',
       duration: 40,
       price: 499,
       discountPrice: 399,
       description: 'Hand soak, nail trimming, cuticle treatment, exfoliating walnut scrub, relaxing hand massage, and long-lasting polish.',
-      image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Deep Cuticle Care', 'Aromatherapy Hand Massage', 'Glossy Polish']
     },
     {
       _id: 'srv_pedicure',
+      slug: 'pedicure',
       name: 'Pedicure',
       category: 'Nails',
       duration: 50,
       price: 699,
       discountPrice: 599,
       description: 'Warm foot spa with dead skin heel filing, callus softening scrub, cooling peppermint pack, and foot reflexology massage.',
-      image: 'https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Heel Crack Softening', 'Dead Skin Filing', 'Foot Massage']
     },
@@ -436,13 +479,14 @@ export const SALON_CONFIG = {
     // --- SPA & MASSAGE ---
     {
       _id: 'srv_spa_massage',
+      slug: 'massage-spa-services',
       name: 'Massage & Spa services',
       category: 'Spa',
       duration: 60,
       price: 1499,
       discountPrice: 1299,
       description: 'Full body Swedish oil massage, head champi, and hot towel wipe down for total muscle relief and peaceful relaxation.',
-      image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=80',
+      image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Ayurvedic & Essential Oils', 'Head & Back Relief', 'Private Cozy Cabin']
     }
@@ -562,7 +606,7 @@ export const SALON_CONFIG = {
         title: 'Couture Bridal Hair & Veil Placement',
         category: 'Bridal',
         url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226953/enrich/direct_uploads/qkdiswgerwtf7heyyamp.mp4',
-        thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226953/enrich/direct_uploads/qkdiswgerwtf7heyyamp.mp4',
+        thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226953/enrich/direct_uploads/qkdiswgerwtf7heyyamp.jpg',
         duration: 45,
         description: 'Behind the scenes master styling for our royal bride featuring intricate crown braiding.',
         mediaType: 'video',
@@ -572,7 +616,7 @@ export const SALON_CONFIG = {
         title: 'Artisan Chrome Ombre Nail Process',
         category: 'Nails',
         url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226670/enrich/direct_uploads/y96ogvxcfdc6iqbqs35j.mp4',
-        thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226670/enrich/direct_uploads/y96ogvxcfdc6iqbqs35j.mp4',
+        thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226670/enrich/direct_uploads/y96ogvxcfdc6iqbqs35j.jpg',
         duration: 75,
         description: 'Watch master nail technician craft mirror-finish French ombre nails in 4K.',
         mediaType: 'video',
@@ -646,3 +690,20 @@ export const SALON_CONFIG = {
     ],
   },
 };
+
+export function findServiceFallback(idOrSlug) {
+  if (!idOrSlug) return null;
+  const target = String(idOrSlug).toLowerCase().trim();
+  const normalizedTarget = slugifyServiceName(target);
+  return (
+    SALON_CONFIG.defaultServices.find((s) => {
+      const sSlug = (s.slug || slugifyServiceName(s.name)).toLowerCase();
+      return (
+        s._id === idOrSlug ||
+        sSlug === target ||
+        sSlug === normalizedTarget ||
+        slugifyServiceName(s.name) === normalizedTarget
+      );
+    }) || null
+  );
+}

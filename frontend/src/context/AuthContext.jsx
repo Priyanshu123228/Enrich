@@ -5,7 +5,9 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('token') || null);
+  const [token, setToken] = useState(() =>
+    typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('token') || null : null
+  );
   const [isLoading, setIsLoading] = useState(true);
 
   // Initialize auth state by verifying saved token

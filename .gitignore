@@ -8,6 +8,7 @@
 
 # Build output
 **/dist/
+**/dist-ssr/
 **/build/
 
 # Logs

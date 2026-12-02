@@ -19,7 +19,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+import { resolveImageUrl, getVideoPosterUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
 
 /**
  * Format duration in seconds to MM:SS
@@ -101,7 +101,7 @@ export default function VideoModal({
   const totalLikes = baseLikes + (likeCountOffset[currentVideoId] || 0);
 
   const videoSrc = resolveImageUrl(currentVideo?.url || currentVideo?.videoUrl);
-  const posterSrc = resolveImageUrl(currentVideo?.thumbnail, DEFAULT_SALON_PLACEHOLDER);
+  const posterSrc = getVideoPosterUrl(currentVideo, DEFAULT_SALON_PLACEHOLDER, { width: 720 });
 
   // Navigate to Next Reel
   const handleNextReel = useCallback(() => {
