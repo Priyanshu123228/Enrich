@@ -103,35 +103,48 @@ export default function VideoModal({
   const videoSrc = resolveImageUrl(currentVideo?.url || currentVideo?.videoUrl);
   const posterSrc = getVideoPosterUrl(currentVideo, DEFAULT_SALON_PLACEHOLDER, { width: 720 });
 
+  const playlistRef = useRef(playlist);
+  const currentIndexRef = useRef(currentIndex);
+  const onSelectVideoRef = useRef(onSelectVideo);
+  useEffect(() => {
+    playlistRef.current = playlist;
+  }, [playlist]);
+  useEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
+  useEffect(() => {
+    onSelectVideoRef.current = onSelectVideo;
+  }, [onSelectVideo]);
+
   // Navigate to Next Reel
-  const handleNextReel = useCallback(() => {
-    if (playlist.length <= 1) return;
+  const handleNextReel = useCallback((e) => {
+    e?.stopPropagation?.();
+    const list = playlistRef.current;
+    if (!list || list.length <= 1) return;
+    const nextIdx = (currentIndexRef.current + 1) % list.length;
     setSlideDirection('up');
     setCurrentTime(0);
     setIsPlaying(true);
     setCaptionExpanded(false);
-    setCurrentIndex((prev) => {
-      const nextIdx = (prev + 1) % playlist.length;
-      onSelectVideo(playlist[nextIdx]);
-      return nextIdx;
-    });
+    setCurrentIndex(nextIdx);
+    onSelectVideoRef.current?.(list[nextIdx]);
     setTimeout(() => setSlideDirection('none'), 350);
-  }, [playlist, onSelectVideo]);
+  }, []);
 
   // Navigate to Previous Reel
-  const handlePrevReel = useCallback(() => {
-    if (playlist.length <= 1) return;
+  const handlePrevReel = useCallback((e) => {
+    e?.stopPropagation?.();
+    const list = playlistRef.current;
+    if (!list || list.length <= 1) return;
+    const prevIdx = (currentIndexRef.current - 1 + list.length) % list.length;
     setSlideDirection('down');
     setCurrentTime(0);
     setIsPlaying(true);
     setCaptionExpanded(false);
-    setCurrentIndex((prev) => {
-      const prevIdx = (prev - 1 + playlist.length) % playlist.length;
-      onSelectVideo(playlist[prevIdx]);
-      return prevIdx;
-    });
+    setCurrentIndex(prevIdx);
+    onSelectVideoRef.current?.(list[prevIdx]);
     setTimeout(() => setSlideDirection('none'), 350);
-  }, [playlist, onSelectVideo]);
+  }, []);
 
   // Play / Pause Toggle
   const togglePlay = () => {
@@ -379,7 +392,9 @@ export default function VideoModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/95 backdrop-blur-md select-none transition-opacity duration-300"
-      onClick={handleCloseRequest}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleCloseRequest();
+      }}
       onWheel={handleWheel}
       role="dialog"
       aria-modal="true"
@@ -432,7 +447,10 @@ export default function VideoModal({
           </button>
 
           <button
-            onClick={handleCloseRequest}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCloseRequest();
+            }}
             aria-label="Close Reels Player"
             className="p-2 sm:p-2.5 rounded-full bg-stone-900/90 hover:bg-rose-900 text-white transition-all cursor-pointer border border-stone-700/80 hover:border-rose-600 shadow-md active:scale-95"
             title="Close (Esc)"
@@ -652,8 +670,12 @@ export default function VideoModal({
       </div>
 
       {/* DESKTOP FLOATING SIDE NEXT / PREV BUTTONS */}
-      <div className="hidden lg:flex flex-col gap-3 absolute right-10 top-1/2 -translate-y-1/2 z-30">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="hidden lg:flex flex-col gap-3 absolute right-10 top-1/2 -translate-y-1/2 z-30"
+      >
         <button
+          type="button"
           onClick={handlePrevReel}
           aria-label="Previous Reel"
           title="Previous Reel (↑ or K)"
@@ -664,6 +686,7 @@ export default function VideoModal({
         </button>
 
         <button
+          type="button"
           onClick={handleNextReel}
           aria-label="Next Reel"
           title="Next Reel (↓ or J)"
