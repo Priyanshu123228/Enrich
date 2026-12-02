@@ -83,7 +83,6 @@ export default function MobileQuickActionBar() {
       id: 'bridal',
       label: 'Bridal',
       icon: Sparkles,
-  PhoneCall,
       to: pathname === '/' ? '#bridal' : '/bridal',
       onClick: handleBridalClick,
       isActive: pathname.startsWith('/bridal') || (pathname === '/' && hash === '#bridal')

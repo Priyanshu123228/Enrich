@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { mediaService } from '../../services/media.service';
 import PhotoLightbox from './PhotoLightbox';
 import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+import { trackContactAction } from '../../utils/analytics';
 
 const CURATED_BRIDAL_FALLBACK = [
   {
@@ -224,9 +225,10 @@ export default function BridalPortfolioModal({ isOpen, onClose }) {
   }, [photos, selectedSubcategory]);
 
   const handleWhatsAppInquiry = (photo) => {
+    trackContactAction('whatsapp', '/bridal-portfolio-modal');
     const title = photo?.title || 'Royal Bridal Look';
     const message = encodeURIComponent(
-      `Hi Anu Saini, I am viewing the "${title}" in the Enrich Royal Bridal Portfolio and would like to inquire about wedding dates, packages, and trial appointments.`
+      `Hi Anu Saini, I am viewing the "${title}" in the Enrich Royal Bridal Portfolio and would like to inquire about packages & trials.\nEvent Date: [Enter Date]\nVenue / Location: [Enter Venue]`
     );
     window.open(`https://wa.me/919667900313?text=${message}`, '_blank', 'noopener,noreferrer');
   };

@@ -1,5 +1,6 @@
 import { SALON_CONFIG } from '../config/salonConfig';
 import SEO from '../components/common/SEO';
+import { trackContactAction } from '../utils/analytics';
 import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
 import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
@@ -170,10 +171,11 @@ export default function Gallery() {
   };
 
   const handleWhatsAppChat = () => {
+    trackContactAction('whatsapp', '/gallery');
     const message = encodeURIComponent(
       selectedType === 'bridal'
-        ? 'Hi Anu Saini, I am viewing your Royal Bridal Portfolio and would like to inquire about bridal dates, packages, and trials.'
-        : 'Hi Enrich Beauty Parlour, I am browsing your portfolio and would like to book an appointment.'
+        ? 'Hi Anu Saini, I am viewing your Royal Bridal Portfolio and would like to inquire about bridal packages.\nEvent Date: [Enter Date]\nVenue / Location: [Enter Venue]'
+        : 'Hi Enrich Beauty Parlour, I am browsing your portfolio and would like to book an appointment.\nPreferred Date & Time: [Enter Date / Time]'
     );
     window.open('https://wa.me/919667900313?text=' + message, '_blank', 'noopener,noreferrer');
   };

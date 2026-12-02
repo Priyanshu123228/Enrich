@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { MessageCircle, X, Send, Sparkles, Calendar, HeartHandshake, PhoneCall } from 'lucide-react';
-import { SALON_CONFIG } from '../../config/salonConfig';
+import { X, Send, Sparkles, Calendar, HeartHandshake } from 'lucide-react';
 import { trackContactAction } from '../../utils/analytics';
 
 function WhatsAppIcon({ className = "w-6 h-6" }) {
@@ -21,7 +20,6 @@ export default function WhatsAppWidget() {
     return null;
   }
 
-  const isBookingPage = location.pathname.startsWith('/book');
   const phoneNumber = '919667900313'; // Enrich official WhatsApp number
 
   const quickMessages = [
@@ -29,19 +27,19 @@ export default function WhatsAppWidget() {
       id: 'book',
       label: 'Book an Appointment',
       icon: Calendar,
-      text: 'Hi Enrich Beauty Parlour, I would like to book a salon appointment.'
+      text: 'Hi Enrich Beauty Parlour, I would like to book a salon appointment.\nPreferred Date & Time: [Enter Date / Time]'
     },
     {
       id: 'bridal',
       label: 'Bridal Makeup Inquiries',
       icon: Sparkles,
-      text: 'Hi Enrich, I want to inquire about HD bridal makeup packages and dates.'
+      text: 'Hi Enrich, I want to inquire about HD bridal makeup packages.\nEvent Date: [Enter Date]\nVenue / Location: [Enter Venue]'
     },
     {
       id: 'hydra',
       label: 'Skin & Hair Treatments',
       icon: HeartHandshake,
-      text: 'Hi, I would like to know about hydrafacials and hair keratin pricing.'
+      text: 'Hi Enrich, I want details and available appointment slots for hydrafacial and hair keratin treatments.'
     }
   ];
 
