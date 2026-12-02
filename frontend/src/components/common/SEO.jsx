@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const DEFAULT_IMAGE = 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&h=630&q=80';
+const DEFAULT_IMAGE = 'https://res.cloudinary.com/dzahy6r3o/image/upload/f_auto,q_auto:good,w_1200,h_630,c_fill,g_face/v1792325848/enrich/direct_uploads/rwtxitnjispxjnyy2hqs.jpg';
 const DEFAULT_URL = 'https://www.enrichbeautysikar.in';
 const BRAND_SUFFIX = ' | Enrich Ladies Beauty Parlor Sikar';
 

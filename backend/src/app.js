@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
@@ -55,6 +55,7 @@ const defaultDevOrigins = [
 ];
 
 const allowedOrigins = Array.from(new Set([...configuredClientUrls, ...defaultDevOrigins]));
+const explicitPreviewOrigin = process.env.ALLOWED_PREVIEW_ORIGIN?.trim().replace(/\/$/, '');
 
 app.use(
   cors({
@@ -74,9 +75,8 @@ app.use(
 
       if (
         allowedOrigins.includes(cleanOrigin) ||
-        /\.vercel\.app$/.test(cleanOrigin) ||
-        /\.onrender\.com$/.test(cleanOrigin) ||
-        /(^https?:\/\/([^.]+\.)?enrichbeautysikar\.in$)/.test(cleanOrigin)
+        (explicitPreviewOrigin && cleanOrigin === explicitPreviewOrigin) ||
+        /^https?:\/\/([^.]+\.)?enrichbeautysikar\.in$/.test(cleanOrigin)
       ) {
         return callback(null, true);
       }

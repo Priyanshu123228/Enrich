@@ -39,8 +39,6 @@ services:
       - key: EMAIL_PASS
         sync: false
       - key: EMAIL_FROM_NAME
-        value: LuxeParlour Salon & Spa
+        value: Enrich Beauty Parlour & Cosmetic Clinic
       - key: EMAIL_FROM_ADDRESS
         sync: false
-      - key: SMS_PROVIDER
-        value: simulated

@@ -1,5 +1,5 @@
 {
-  "name": "Enrich Ladies Beauty Parlor & Aesthetic Clinic",
+  "name": "Enrich Ladies Beauty Parlor & Cosmetic Clinic",
   "short_name": "Enrich Parlour",
   "description": "Book bridal makeup, hair styling, skin treatments, and clinical cosmetics in Sikar, Rajasthan.",
   "start_url": "/",
@@ -66,10 +66,10 @@
       ]
     },
     {
-      "name": "WhatsApp Concierge",
-      "short_name": "WhatsApp",
-      "description": "Direct desk chat on WhatsApp",
-      "url": "https://wa.me/919667900313",
+      "name": "Contact & Directions",
+      "short_name": "Contact",
+      "description": "Call or visit Enrich Salon in Chandpol, Sikar",
+      "url": "/contact",
       "icons": [
         {
           "src": "/icons/icon-192x192.png",

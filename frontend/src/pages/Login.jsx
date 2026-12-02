@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Lock, Mail, Eye, EyeOff, ArrowRight, ShieldAlert } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import LoadingButton from '../components/auth/LoadingButton';
 import AlertMessage from '../components/auth/AlertMessage';
 import GoogleAuthButton from '../components/auth/GoogleAuthButton';
@@ -14,7 +14,6 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState([]);
-  const [unverifiedState, setUnverifiedState] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const identifierInputRef = useRef(null);
@@ -29,7 +28,6 @@ export default function Login() {
     e.preventDefault();
     setErrorMsg('');
     setFieldErrors([]);
-    setUnverifiedState(null);
 
     const cleanIdentifier = formData.email.trim();
     if (!cleanIdentifier) {
@@ -56,12 +54,6 @@ export default function Login() {
       setErrorMsg(result.message || 'Invalid credentials. Please verify and try again.');
       if (result.errors?.length) {
         setFieldErrors(result.errors);
-      }
-      if (result.statusCode === 403 && (result.message?.includes('verify') || result.data?.isEmailVerified === false)) {
-        setUnverifiedState({
-          email: result.data?.email || cleanIdentifier,
-          userId: result.data?.userId
-        });
       }
       setIsSubmitting(false);
     }
@@ -103,25 +95,6 @@ export default function Login() {
 
         {/* Alerts */}
         <AlertMessage type="error" message={errorMsg} errors={fieldErrors} />
-
-        {unverifiedState && (
-          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm space-y-2">
-            <div className="flex items-center space-x-2 font-semibold">
-              <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>Email verification required</span>
-            </div>
-            <p className="text-xs text-amber-800">
-              A verification code has been dispatched to your email. Please verify to activate your account.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate('/verify-email', { state: { email: unverifiedState.email, userId: unverifiedState.userId } })}
-              className="w-full mt-1 py-2 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-xs transition-colors cursor-pointer"
-            >
-              Verify Email Code Now
-            </button>
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>

@@ -707,60 +707,22 @@ export const getAppointmentReminderHtml = ({
 };
 
 /**
- * 7. Account Email Verification OTP Template
+ * 7. Password Reset Link Email Template
  */
-export const getVerificationOTPEmailHtml = ({ name, otp, expiryMinutes = 5 }) => {
+export const getPasswordResetLinkEmailHtml = ({ name, resetUrl, expiryMinutes = 30 }) => {
   const content = `
-    <div class="eyebrow-badge">Account Security</div>
-    <h2 class="heading">Verify Your Salon Account</h2>
-    <p class="intro-text">
-      Hello ${name ? name.split(' ')[0] : 'Valued Client'}, welcome to <strong>${SALON_CONSTANTS.name}</strong>. Please enter the 6-digit verification code below to activate your account:
-    </p>
-
-    <div style="text-align: center; margin: 32px 0 24px;">
-      <div style="display: inline-block; background: #FAF7F2; border: 2px dashed #BE123C; border-radius: 14px; padding: 18px 36px; box-shadow: 0 4px 12px rgba(46,24,34,0.05);">
-        <span style="font-family: 'Courier New', Courier, monospace; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #1C1917; margin-left: 10px;">
-          ${otp}
-        </span>
-      </div>
-      <p style="font-size: 12px; color: #78716C; margin-top: 12px; font-weight: 500;">
-        ⏱️ This security code will expire in <strong>${expiryMinutes} minutes</strong>.
-      </p>
-    </div>
-
-    <div class="info-card" style="border-left: 4px solid #3B82F6; background-color: #F8FAFC;">
-      <p style="margin: 0; font-size: 12px; color: #475569; line-height: 1.5;">
-        <strong>Security Notice:</strong> Never share this code with anyone. Our concierge will never ask for your verification code.
-      </p>
-    </div>
-  `;
-
-  return renderBaseLayout({
-    title: 'Verify Your Parlour Account',
-    preheader: `Your verification code is ${otp}. Valid for ${expiryMinutes} minutes.`,
-    content
-  });
-};
-
-/**
- * 8. Password Reset OTP Template
- */
-export const getPasswordResetOTPEmailHtml = ({ name, otp, expiryMinutes = 5 }) => {
-  const content = `
-    <div class="eyebrow-badge" style="background-color: #FEF2F2; color: #991B1B; border-color: #FEE2E2;">Security Alert</div>
+    <div class="eyebrow-badge" style="background-color: #FEF2F2; color: #991B1B; border-color: #FEE2E2;">Account Security</div>
     <h2 class="heading" style="color: #991B1B;">Reset Your Password</h2>
     <p class="intro-text">
-      Hello ${name ? name.split(' ')[0] : 'Valued Client'}, we received a request to reset your password for <strong>${SALON_CONSTANTS.name}</strong>. Use the 6-digit security code below to proceed:
+      Hello ${name ? name.split(' ')[0] : 'Valued Client'}, we received a request to reset your password for <strong>${SALON_CONSTANTS.name}</strong>. Click the button below to choose a new password:
     </p>
 
-    <div style="text-align: center; margin: 32px 0 24px;">
-      <div style="display: inline-block; background: #FAF7F2; border: 2px dashed #BE123C; border-radius: 14px; padding: 18px 36px; box-shadow: 0 4px 12px rgba(46,24,34,0.05);">
-        <span style="font-family: 'Courier New', Courier, monospace; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #BE123C; margin-left: 10px;">
-          ${otp}
-        </span>
-      </div>
+    <div style="text-align: center; margin: 30px 0 24px;">
+      <a href="${resetUrl}" style="display: inline-block; background-color: #BE123C; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; padding: 14px 28px; border-radius: 12px;">
+        Reset Password
+      </a>
       <p style="font-size: 12px; color: #78716C; margin-top: 12px; font-weight: 500;">
-        ⏱️ This security code will expire in <strong>${expiryMinutes} minutes</strong>.
+        This reset link expires in <strong>${expiryMinutes} minutes</strong>.
       </p>
     </div>
 
@@ -773,7 +735,7 @@ export const getPasswordResetOTPEmailHtml = ({ name, otp, expiryMinutes = 5 }) =
 
   return renderBaseLayout({
     title: 'Reset Your Parlour Password',
-    preheader: `Your password reset code is ${otp}. Valid for ${expiryMinutes} minutes.`,
+    preheader: `Reset your Enrich Beauty Parlour password (valid for ${expiryMinutes} minutes).`,
     content
   });
 };

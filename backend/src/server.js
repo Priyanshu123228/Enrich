@@ -1,5 +1,7 @@
-import { checkAndSend2HourReminders } from './controllers/notification.controller.js';
-﻿import dns from 'dns';
+import dns from 'dns';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // Force all DNS lookups across the entire server to resolve IPv4 addresses first
 try {
@@ -8,15 +10,10 @@ try {
   // Safe fallback
 }
 
-import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load .env reliably from backend directory or CWD
-// Load .env reliably from backend directory or CWD
+// Load .env reliably from backend directory or CWD before app modules initialize
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 dotenv.config();
 
@@ -31,9 +28,11 @@ const validateEnvironment = () => {
   }
 };
 validateEnvironment();
-import app from './app.js';
-import { connectDB } from './config/db.js';
-import { verifyEmailTransporter } from './config/nodemailer.js';
+
+const { default: app } = await import('./app.js');
+const { connectDB } = await import('./config/db.js');
+const { verifyEmailTransporter } = await import('./config/nodemailer.js');
+const { checkAndSend2HourReminders } = await import('./controllers/notification.controller.js');
 
 const PORT = process.env.PORT || 5000;
 
@@ -42,14 +41,11 @@ const PORT = process.env.PORT || 5000;
  */
 const startServer = async () => {
   try {
-    // Attempt DB connection
     await connectDB();
 
-    // Start HTTP Server
-    const server = app.listen(PORT, () => {
+    app.listen(PORT, () => {
       console.log(`🚀 Server running in [${process.env.NODE_ENV || 'development'}] mode on port ${PORT}`);
       console.log(`📡 Health check available at: http://localhost:${PORT}/api/v1/health`);
-
 
       // Start Automated 2-Hour Appointment Reminder Interval (Checks every 5 minutes)
       console.log('🔔 [ReminderScheduler] Initialized: 2-hour appointment reminder monitor active');
@@ -59,18 +55,17 @@ const startServer = async () => {
           console.warn('[ReminderScheduler Notice]:', err.message);
         });
       }, 5 * 60 * 1000);
+
       // Verify email transporter non-blockingly
       verifyEmailTransporter().catch((err) => {
         console.warn(`Email check warning: ${err.message}`);
       });
     });
 
-    // Handle Unhandled Promise Rejections gracefully
-    process.on('unhandledRejection', (reason, promise) => {
+    process.on('unhandledRejection', (reason) => {
       console.error('⚠️ [Server Warning] Unhandled Promise Rejection:', reason);
     });
 
-    // Handle Uncaught Exceptions
     process.on('uncaughtException', (err) => {
       console.error('💥 [Server Critical] Uncaught Exception:', err);
     });

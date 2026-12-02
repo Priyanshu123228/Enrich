@@ -74,13 +74,7 @@ export default function Signup() {
     setIsSubmitting(false);
 
     if (result.success) {
-      navigate('/verify-email', {
-        state: {
-          email: cleanEmail,
-          userId: result.data?.userId,
-          message: 'Account created! Please enter the 6-digit verification code sent to your email.'
-        }
-      });
+      navigate('/', { replace: true });
     } else {
       setErrorMsg(result.message || 'Signup failed. Please verify your details.');
       if (result.errors?.length) {

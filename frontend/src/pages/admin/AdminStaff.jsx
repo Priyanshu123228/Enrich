@@ -484,7 +484,7 @@ export default function AdminStaff() {
                         required
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="elena@luxeparlour.com"
+                        placeholder="stylist@enrichbeautysikar.in"
                         className="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-xs focus:outline-stone-500"
                       />
                     </div>

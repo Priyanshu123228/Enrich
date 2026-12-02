@@ -44,17 +44,6 @@ export const bookingLimiter = rateLimit({
   handler: rateLimitHandler('Too many booking/payment requests. Please try again after 15 minutes.')
 });
 
-// OTP Limiter: Max 15 OTP requests/verifications per 15 minutes per IP
-
-export const otpLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: () => process.env.NODE_ENV === 'test',
-  handler: rateLimitHandler('Too many verification requests from this IP. Please try again after 15 minutes.')
-});
-
 // Password Reset Limiter: Max 10 attempts per 15 minutes per IP
 
 export const passwordResetLimiter = rateLimit({

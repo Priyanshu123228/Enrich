@@ -1,4 +1,4 @@
-﻿import { transporter } from '../config/nodemailer.js';
+import { transporter } from '../config/nodemailer.js';
 import {
   getWelcomeEmailHtml,
   getAppointmentConfirmationHtml,
@@ -6,8 +6,7 @@ import {
   getAppointmentRescheduledHtml,
   getPaymentReceiptHtml,
   getAppointmentReminderHtml,
-  getVerificationOTPEmailHtml,
-  getPasswordResetOTPEmailHtml,
+  getPasswordResetLinkEmailHtml,
   getInquiryAdminNotificationHtml,
   getInquiryAcknowledgmentHtml
 } from '../templates/emailTemplates.js';
@@ -212,52 +211,14 @@ const sendMailSafe = async ({ to, subject, html, text, emailType }) => {
 
 export const emailService = {
   /**
-   * 1. Account Email Verification OTP Email
+   * 1. Password Reset Link Email
    */
-  sendVerificationOTPEmail: async (user, otp, expiryMinutes = 5) => {
+  sendPasswordResetLinkEmail: async (user, resetUrl, expiryMinutes = 30) => {
     if (!user?.email) return { success: false, reason: 'No email' };
 
-    console.log(
-      `\n======================================================\n` +
-      `📧 [EMAIL OTP DISPATCH]\n` +
-      `Recipient: ${user.email}\n` +
-      `6-Digit Verification Code: ${otp}\n` +
-      `Expires in: ${expiryMinutes} minutes\n` +
-      `======================================================\n`
-    );
-
-    const html = getVerificationOTPEmailHtml({
+    const html = getPasswordResetLinkEmailHtml({
       name: user.name || 'Valued Client',
-      otp,
-      expiryMinutes
-    });
-
-    return await sendMailSafe({
-      to: user.email,
-      subject: 'Verify Your Account - Enrich Beauty Parlour & Cosmetic Clinic',
-      html,
-      emailType: 'Email Verification OTP'
-    });
-  },
-
-  /**
-   * 2. Password Reset OTP Email
-   */
-  sendPasswordResetOTPEmail: async (user, otp, expiryMinutes = 5) => {
-    if (!user?.email) return { success: false, reason: 'No email' };
-
-    console.log(
-      `\n======================================================\n` +
-      `🔑 [PASSWORD RESET OTP DISPATCH]\n` +
-      `Recipient: ${user.email}\n` +
-      `6-Digit Code: ${otp}\n` +
-      `Expires in: ${expiryMinutes} minutes\n` +
-      `======================================================\n`
-    );
-
-    const html = getPasswordResetOTPEmailHtml({
-      name: user.name || 'Valued Client',
-      otp,
+      resetUrl,
       expiryMinutes
     });
 
@@ -265,7 +226,7 @@ export const emailService = {
       to: user.email,
       subject: 'Reset Your Password - Enrich Beauty Parlour & Cosmetic Clinic',
       html,
-      emailType: 'Password Reset OTP'
+      emailType: 'Password Reset Link'
     });
   },
 

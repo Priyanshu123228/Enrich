@@ -5,8 +5,8 @@ export default function Bridal() {
   return (
     <div className="pt-2 sm:pt-4">
       <SEO
-        title="Royal Bridal Makeup Studio Sikar | Enrich Beauty Parlour"
-        description="Experience luxury bridal transformations by Lead Cosmetologist Anu Saini at Enrich Sikar. HD Airbrush, Traditional Rajasthani poshak draping, 18-hr waterproof makeup. Book on WhatsApp."
+        title="Royal Bridal Makeup Studio Sikar | Enrich Ladies Beauty Parlor"
+        description="Luxury Rajasthani bridal makeup, HD airbrush bridal packages, poshak draping, and jewelry setting by Lead Cosmetologist Anu Saini at Enrich Sikar."
         url="/bridal"
       />
       <BridalShowcase isEmbedded={false} />

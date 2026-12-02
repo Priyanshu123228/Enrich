@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { authService } from '../services/auth.service';
 import { KeyRound, Mail, ArrowRight } from 'lucide-react';
 import LoadingButton from '../components/auth/LoadingButton';
@@ -11,7 +11,6 @@ export default function ForgotPassword() {
   const [fieldErrors, setFieldErrors] = useState([]);
   const [successMsg, setSuccessMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,10 +21,9 @@ export default function ForgotPassword() {
 
     try {
       const res = await authService.forgotPassword({ email: email.trim() });
-      setSuccessMsg(res.message || 'If an account exists, a 6-digit password reset code has been sent.');
-      setTimeout(() => {
-        navigate('/reset-password', { state: { email: email.trim() } });
-      }, 1500);
+      setSuccessMsg(
+        res.message || 'If an account exists with this email address, a password reset link has been sent.'
+      );
     } catch (error) {
       setErrorMsg(error.message || 'Unable to process password reset request.');
       if (error.errors?.length) {
@@ -39,7 +37,6 @@ export default function ForgotPassword() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-2xl border border-stone-200 shadow-sm space-y-7">
-        
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="w-13 h-13 rounded-2xl bg-stone-100 text-stone-800 flex items-center justify-center mx-auto mb-2 border border-stone-200/60 shadow-2xs">
@@ -49,7 +46,7 @@ export default function ForgotPassword() {
             Forgot Password?
           </h1>
           <p className="text-xs sm:text-sm text-stone-500">
-            Enter your registered email and we will send a 6-digit password reset code.
+            Enter your registered email and we will send you a password reset link.
           </p>
         </div>
 
@@ -80,10 +77,10 @@ export default function ForgotPassword() {
           <LoadingButton
             type="submit"
             loading={isSubmitting}
-            loadingText="Sending Reset Code..."
+            loadingText="Sending Reset Link..."
             className="h-11 bg-stone-900 hover:bg-stone-800 text-white rounded-xl shadow-xs"
           >
-            Send Reset Code <ArrowRight className="w-4 h-4 ml-1.5" />
+            Send Reset Link <ArrowRight className="w-4 h-4 ml-1.5" />
           </LoadingButton>
         </form>
 
@@ -91,11 +88,10 @@ export default function ForgotPassword() {
           <Link to="/login" className="text-stone-900 font-semibold hover:underline">
             Back to Sign In
           </Link>
-          <Link to="/reset-password" className="text-rose-600 font-semibold hover:underline">
-            Already have a code?
+          <Link to="/contact" className="text-rose-700 font-semibold hover:underline">
+            Need help signing in?
           </Link>
         </div>
-
       </div>
     </div>
   );

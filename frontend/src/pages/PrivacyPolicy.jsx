@@ -57,7 +57,7 @@ export default function PrivacyPolicy() {
             </h2>
             <p>We collect information necessary to provide professional beauty treatments, appointment reservations, and client care:</p>
             <ul className="list-disc pl-5 space-y-1.5 text-stone-600">
-              <li><strong>Personal Identifiers:</strong> Name, phone number, email address for booking confirmations and OTP authentication.</li>
+              <li><strong>Personal Identifiers:</strong> Name, phone number, and email address for booking confirmations and account access.</li>
               <li><strong>Appointment Details:</strong> Selected services, preferred stylists, scheduled dates, and service notes.</li>
               <li><strong>Payment Information:</strong> Online transactions are processed securely through PCI-DSS compliant payment gateways (Razorpay). We do not store raw credit/debit card numbers or UPI PINs on our servers.</li>
               <li><strong>Technical Data:</strong> IP address, device type, browser settings, and cookie identifiers to enhance website performance.</li>
@@ -71,7 +71,7 @@ export default function PrivacyPolicy() {
             <p>Your data is used exclusively to:</p>
             <ul className="list-disc pl-5 space-y-1.5 text-stone-600">
               <li>Confirm, reschedule, or manage your salon and clinic appointments.</li>
-              <li>Send transaction receipts, appointment reminders, and account security OTP codes.</li>
+              <li>Send transaction receipts, appointment reminders, and account security notifications.</li>
               <li>Customize your aesthetic treatment consultations and client history records.</li>
               <li>Maintain website security, fraud prevention, and regulatory compliance.</li>
             </ul>

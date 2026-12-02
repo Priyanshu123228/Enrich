@@ -13,14 +13,11 @@ const ServiceDetail = lazy(() => import('../pages/ServiceDetail'));
 const Cosmetics = lazy(() => import('../pages/Cosmetics'));
 const ProductDetail = lazy(() => import('../pages/ProductDetail'));
 const Gallery = lazy(() => import('../pages/Gallery'));
-const Offers = lazy(() => import('../pages/Offers'));
 const About = lazy(() => import('../pages/About'));
 const Bridal = lazy(() => import('../pages/Bridal'));
 const Contact = lazy(() => import('../pages/Contact'));
 const Login = lazy(() => import('../pages/Login'));
 const Signup = lazy(() => import('../pages/Signup'));
-const VerifyEmail = lazy(() => import('../pages/VerifyEmail'));
-const VerifyPhone = lazy(() => import('../pages/VerifyPhone'));
 const ForgotPassword = lazy(() => import('../pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('../pages/ResetPassword'));
 const PrivacyPolicy = lazy(() => import('../pages/PrivacyPolicy'));
@@ -88,17 +85,8 @@ export default function AppRoutes() {
           <Route path="login" element={<Login />} />
           <Route path="signup" element={<Signup />} />
           <Route path="register" element={<Signup />} />
-          <Route path="verify-email" element={<VerifyEmail />} />
           <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="reset-password" element={<ResetPassword />} />
-          <Route
-            path="verify-phone"
-            element={
-              <ProtectedRoute>
-                <VerifyPhone />
-              </ProtectedRoute>
-            }
-          />
 
           {/* Protected Customer Routes */}
           <Route

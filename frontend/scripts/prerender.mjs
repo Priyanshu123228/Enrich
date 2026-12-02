@@ -12,7 +12,7 @@ const PUBLIC_DIR = path.join(FRONTEND_DIR, 'public');
 
 const SITE_URL = 'https://www.enrichbeautysikar.in';
 const DEFAULT_OG_IMAGE =
-  'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&h=630&q=80';
+  'https://res.cloudinary.com/dzahy6r3o/image/upload/f_auto,q_auto:good,w_1200,h_630,c_fill,g_face/v1792325848/enrich/direct_uploads/rwtxitnjispxjnyy2hqs.jpg';
 
 function escapeHtmlAttr(str = '') {
   return String(str)
@@ -191,7 +191,7 @@ async function fetchLiveServicesSafe() {
     : `${cleanBase}/api/v1/services?limit=100`;
 
   try {
-    const res = await fetch(endpoint, { signal: AbortSignal.timeout(2500) });
+    const res = await fetch(endpoint, { signal: AbortSignal.timeout(12000) });
     if (!res.ok) return [];
     const json = await res.json();
     return json?.data?.services || [];
@@ -218,8 +218,14 @@ async function prerender() {
   }
   const templateHtml = fs.readFileSync(templatePath, 'utf-8');
 
-  // Preserve clean SPA shell for dynamic/auth/admin routes
-  fs.writeFileSync(path.join(DIST_DIR, '_spa.html'), templateHtml, 'utf-8');
+  // Preserve clean noindex SPA shell for dynamic/auth/admin routes
+  const spaShellHtml = templateHtml
+    .replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+      '<meta name="robots" content="noindex, nofollow" />'
+    )
+    .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '');
+  fs.writeFileSync(path.join(DIST_DIR, '_spa.html'), spaShellHtml, 'utf-8');
 
   // Locate compiled SSR entry
   const ssrFiles = fs.readdirSync(SSR_OUT_DIR);
@@ -250,10 +256,12 @@ async function prerender() {
     fs.writeFileSync(outFile, finalHtml, 'utf-8');
   }
 
-  // Generate updated sitemap.xml with individual service pages
+  // Generate updated sitemap.xml with individual service pages (preserve public/sitemap.xml if live API was unreachable)
   const sitemapXml = buildSitemapXml(routes);
   fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
+  if (liveServices.length > 0) {
+    fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
+  }
 
   // Cleanup temporary SSR build folder
   fs.rmSync(SSR_OUT_DIR, { recursive: true, force: true });

@@ -32,16 +32,7 @@ export const createAppointment = asyncHandler(async (req, res) => {
   const { serviceId, staffId, date, startTime, notes, promoCode } = req.body;
   const customerId = req.user._id;
 
-  // 0. Verify customer mobile / account verification status (Frictionless phone booking)
-  if (!req.user.isPhoneVerified && !req.user.isEmailVerified) {
-    throw new ApiError(
-      403,
-      'Mobile number verification is required before confirming your reservation. Please verify your phone number.',
-      { requiresPhoneVerification: true }
-    );
-  }
-
-    // 1. Validate Date & Time (Prevent past bookings in Salon Timezone)
+  // 1. Validate Date & Time (Prevent past bookings in Salon Timezone)
   const { todayStr, minutesFromMidnight } = getSalonNow();
 
   if (date < todayStr) {

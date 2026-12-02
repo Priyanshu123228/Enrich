@@ -1,7 +1,6 @@
 import { PushSubscription } from '../models/PushSubscription.js';
 import { Appointment } from '../models/Appointment.js';
 import { emailService } from '../services/email.service.js';
-import { smsService } from '../services/sms.service.js';
 import { getSalonNow, timeToMinutes } from '../services/slot.service.js';
 import { ApiError } from '../utils/apiError.js';
 import { ApiResponse } from '../utils/apiResponse.js';

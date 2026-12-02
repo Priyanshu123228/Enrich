@@ -1,5 +1,4 @@
-import notificationRoutes from './notification.routes.js';
-﻿import { Router } from 'express';
+import { Router } from 'express';
 import healthRoutes from './health.routes.js';
 import authRoutes from './auth.routes.js';
 import serviceRoutes from './service.routes.js';
@@ -17,6 +16,7 @@ import socialRoutes from './social.routes.js';
 import inquiryRoutes from './inquiry.routes.js';
 import productRoutes from './product.routes.js';
 import googleReviewsRoutes from './googleReviews.routes.js';
+import notificationRoutes from './notification.routes.js';
 
 const router = Router();
 

@@ -183,14 +183,15 @@ export default function Gallery() {
       <SEO
         title={
           selectedType === 'bridal'
-            ? 'Royal Bridal Artistry Portfolio | Enrich Sikar by Anu Saini'
-            : 'Artistry & Transformations Portfolio | Enrich Beauty Salon'
+            ? 'Royal Bridal Artistry Portfolio | Enrich Ladies Beauty Parlor Sikar'
+            : 'Portfolio, Bridal Looks & Reels Gallery | Enrich Beauty Salon Sikar'
         }
         description={
           selectedType === 'bridal'
             ? 'Exclusive royal bridal makeovers in Sikar. HD airbrush bridal makeup, traditional Rajasthani poshak draping, and jewelry styling by Anu Saini.'
-            : 'Explore our high-end portfolio of bridal looks, hair transformations, salon tours, skin treatments, and before-and-after results at Enrich Beauty.'
+            : 'Explore real bride transformations, salon walkthrough reels, hair balayage, nail artistry, and before-and-after results at Enrich Sikar.'
         }
+        url="/gallery"
         keywords="bridal makeup sikar, bridal portfolio, enrich beauty bridal, hd airbrush makeup, rajasthani bridal look, anu saini bridal"
       />
 

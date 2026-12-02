@@ -80,12 +80,12 @@ const userSchema = new mongoose.Schema(
         values: ['pending_verification', 'active', 'suspended'],
         message: '{VALUE} is not a valid account status'
       },
-      default: 'pending_verification',
+      default: 'active',
       index: true
     },
     isEmailVerified: {
       type: Boolean,
-      default: false,
+      default: true,
       index: true
     },
     isPhoneVerified: {
@@ -99,7 +99,15 @@ const userSchema = new mongoose.Schema(
     },
     isVerified: {
       type: Boolean,
-      default: false
+      default: true
+    },
+    passwordResetTokenHash: {
+      type: String,
+      select: false
+    },
+    passwordResetExpiresAt: {
+      type: Date,
+      select: false
     }
   },
   {

@@ -15,27 +15,25 @@
     }
   ],
   "rewrites": [
-    { "source": "/login", "destination": "/_spa.html" },
-    { "source": "/signup", "destination": "/_spa.html" },
-    { "source": "/register", "destination": "/_spa.html" },
-    { "source": "/verify-email", "destination": "/_spa.html" },
-    { "source": "/verify-phone", "destination": "/_spa.html" },
-    { "source": "/forgot-password", "destination": "/_spa.html" },
-    { "source": "/reset-password", "destination": "/_spa.html" },
-    { "source": "/dashboard", "destination": "/_spa.html" },
-    { "source": "/my-appointments", "destination": "/_spa.html" },
-    { "source": "/profile", "destination": "/_spa.html" },
-    { "source": "/booking", "destination": "/_spa.html" },
-    { "source": "/offers", "destination": "/_spa.html" },
-    { "source": "/staff", "destination": "/_spa.html" },
-    { "source": "/staff/(.*)", "destination": "/_spa.html" },
-    { "source": "/privacy", "destination": "/_spa.html" },
-    { "source": "/terms", "destination": "/_spa.html" },
-    { "source": "/cosmetics/(.*)", "destination": "/_spa.html" },
-    { "source": "/products", "destination": "/_spa.html" },
-    { "source": "/products/(.*)", "destination": "/_spa.html" },
-    { "source": "/admin", "destination": "/_spa.html" },
-    { "source": "/admin/(.*)", "destination": "/_spa.html" }
+    { "source": "/login", "destination": "/_spa" },
+    { "source": "/signup", "destination": "/_spa" },
+    { "source": "/register", "destination": "/_spa" },
+    { "source": "/forgot-password", "destination": "/_spa" },
+    { "source": "/reset-password", "destination": "/_spa" },
+    { "source": "/dashboard", "destination": "/_spa" },
+    { "source": "/my-appointments", "destination": "/_spa" },
+    { "source": "/profile", "destination": "/_spa" },
+    { "source": "/booking", "destination": "/_spa" },
+    { "source": "/offers", "destination": "/_spa" },
+    { "source": "/staff", "destination": "/_spa" },
+    { "source": "/staff/(.*)", "destination": "/_spa" },
+    { "source": "/privacy", "destination": "/_spa" },
+    { "source": "/terms", "destination": "/_spa" },
+    { "source": "/cosmetics/(.*)", "destination": "/_spa" },
+    { "source": "/products", "destination": "/_spa" },
+    { "source": "/products/(.*)", "destination": "/_spa" },
+    { "source": "/admin", "destination": "/_spa" },
+    { "source": "/admin/(.*)", "destination": "/_spa" }
   ],
   "headers": [
     {
@@ -56,6 +54,15 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },

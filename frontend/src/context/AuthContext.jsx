@@ -90,15 +90,20 @@ export const AuthProvider = ({ children }) => {
   };
 
   /**
-   * Register a new user (Dispatches Email OTP, does not auto-login)
+   * Register a new user and establish session directly
    */
   const signup = async (userData) => {
     setIsLoading(true);
     try {
       const res = await authService.signup(userData);
+      if (res?.data?.token) {
+        localStorage.setItem('token', res.data.token);
+        setToken(res.data.token);
+        setUser(res.data.user);
+      }
       return {
         success: true,
-        message: res.message || 'Registration successful. Verification code sent.',
+        message: res.message || 'Account created successfully!',
         data: res.data
       };
     } catch (error) {
@@ -109,97 +114,6 @@ export const AuthProvider = ({ children }) => {
       };
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  /**
-   * Verify email OTP and establish session
-   */
-  const verifyEmail = async (verifyData) => {
-    setIsLoading(true);
-    try {
-      const res = await authService.verifyEmail(verifyData);
-      if (res?.data?.token) {
-        localStorage.setItem('token', res.data.token);
-        setToken(res.data.token);
-        setUser(res.data.user);
-      }
-      return {
-        success: true,
-        message: res.message || 'Email verified successfully!',
-        data: res.data
-      };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message || 'Email verification failed',
-        errors: error.errors || []
-      };
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  /**
-   * Resend Email OTP
-   */
-  const resendEmailOTP = async (data) => {
-    try {
-      const res = await authService.resendEmailOTP(data);
-      return { success: true, message: res.message || 'Verification code resent successfully' };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message || 'Failed to resend verification code'
-      };
-    }
-  };
-
-  /**
-   * Send Phone Verification OTP
-   */
-  const sendPhoneOTP = async (data = {}) => {
-    try {
-      const res = await authService.sendPhoneOTP(data);
-      return { success: true, message: res.message || 'Phone OTP sent successfully' };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message || 'Failed to send phone OTP'
-      };
-    }
-  };
-
-  /**
-   * Verify Phone OTP
-   */
-  const verifyPhoneOTP = async (data) => {
-    try {
-      const res = await authService.verifyPhoneOTP(data);
-      if (res?.data?.user) {
-        setUser(res.data.user);
-      }
-      return { success: true, message: res.message || 'Phone number verified successfully' };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message || 'Failed to verify phone number'
-      };
-    }
-  };
-
-  /**
-   * Resend Phone OTP
-   */
-  const resendPhoneOTP = async (data = {}) => {
-    try {
-      const res = await authService.resendPhoneOTP(data);
-      return { success: true, message: res.message || 'Phone OTP resent successfully' };
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message || 'Failed to resend phone OTP'
-      };
     }
   };
 
@@ -267,18 +181,11 @@ export const AuthProvider = ({ children }) => {
     user,
     token,
     role: user?.role || null,
-    isEmailVerified: !!user?.isEmailVerified,
-    isPhoneVerified: !!user?.isPhoneVerified,
     isAuthenticated: !!user && !!token,
     isLoading,
     login,
     googleLogin,
     signup,
-    verifyEmail,
-    resendEmailOTP,
-    sendPhoneOTP,
-    verifyPhoneOTP,
-    resendPhoneOTP,
     logout,
     updateUserProfile,
     changeUserPassword,

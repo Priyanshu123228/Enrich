@@ -186,10 +186,10 @@ export default function Contact() {
             <span>⚡ 1-Tap Turant Sampark (Direct Contact)</span>
           </span>
           <h1 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
-            Baat Karein Ya Sidhe Aayein
+            Contact &amp; Visit Enrich Beauty Parlour, Sikar
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
-            Kisi lambe form ko bharne ki zaroorat nahi hai! Niche diye 1-tap buttons se turant WhatsApp par baat karein ya direct phone milayein.
+            Baat karein ya sidhe aayein — First Floor, Sharda Heights, Chandpol. Kisi lambe form ko bharne ki zaroorat nahi hai; niche 1-tap WhatsApp ya call se turant sampark karein.
           </p>
         </div>
 

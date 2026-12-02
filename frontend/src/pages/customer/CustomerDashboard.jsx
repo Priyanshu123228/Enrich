@@ -410,29 +410,6 @@ export default function CustomerDashboard() {
         </Link>
       </div>
 
-      {/* Phone Verification Warning Banner if not verified */}
-      {!user?.isPhoneVerified && (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm shadow-xs">
-          <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center text-amber-700 shrink-0">
-              <Phone className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="font-semibold text-amber-950">Phone Number Not Verified</p>
-              <p className="text-xs text-amber-800">
-                Please verify your phone number with a 6-digit SMS code to unlock instant appointment booking.
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/verify-phone"
-            className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors shrink-0"
-          >
-            Verify Phone Number
-          </Link>
-        </div>
-      )}
-
       {/* Global Notification Banner */}
       {feedback.message && (
         <div

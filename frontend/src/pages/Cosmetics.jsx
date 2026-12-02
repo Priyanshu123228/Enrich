@@ -413,8 +413,8 @@ export default function Cosmetics() {
   return (
     <div className="bg-stone-50/60 min-h-screen pb-20">
       <SEO
-        title="Cosmetics & Clinical Beauty Retail | Enrich Sikar"
-        description="Shop genuine salon cosmetics, professional skin serums, and clinical hair care products at Enrich Ladies Beauty Parlor, Sikar."
+        title="Cosmetics & Clinical Beauty Retail | Enrich Ladies Beauty Parlor Sikar"
+        description="Shop authentic salon-grade skincare serums, Moroccan argan hair elixirs, bridal lip pigments, and clinical formulations at Enrich Sikar."
         url="/cosmetics"
       />
 
