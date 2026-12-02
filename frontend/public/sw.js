@@ -4,7 +4,7 @@
  * Features: Offline Shell, Navigation Fallback, Web Push & 2-Hour Appointment Reminders
  */
 
-const CACHE_NAME = 'enrich-pwa-v3';
+const CACHE_NAME = 'enrich-pwa-v4';
 
 const STATIC_ASSETS = [
   '/',
@@ -41,17 +41,22 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Fetch Event - Network first for navigation with offline.html fallback
+// Fetch Event - Never intercept cross-origin media, range requests, or API calls
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests and API requests
-  if (request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+  // Skip non-GET, cross-origin (Cloudinary, Unsplash, Render API, Google), /api/, or video Range requests
+  if (
+    request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api/') ||
+    request.headers.has('range')
+  ) {
     return;
   }
 
-  // 1. Navigation requests (HTML pages)
+  // 1. Navigation requests (HTML pages) - Network first with offline fallback
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -71,15 +76,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Static assets (CSS, JS, Fonts, Images)
+  // 2. Same-origin static assets (JS, CSS, Icons, Local Images)
   if (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
-    url.hostname.includes('fonts.googleapis.com') ||
-    url.hostname.includes('fonts.gstatic.com') ||
+    url.pathname.startsWith('/images/') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.svg') ||
-    url.pathname.endsWith('.webp')
+    url.pathname.endsWith('.webp') ||
+    url.pathname.endsWith('.jpg')
   ) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -90,18 +95,10 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
           return response;
-        }).catch(() => cached);
+        });
       })
     );
-    return;
   }
-
-  // Default fetch
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      return cached || fetch(request).catch(() => caches.match('/offline.html'));
-    })
-  );
 });
 
 // ==========================================

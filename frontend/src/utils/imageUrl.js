@@ -120,6 +120,10 @@ export const resolveImageUrl = (input, fallback = DEFAULT_SALON_PLACEHOLDER) => 
     if (cleanUrl.includes('localhost:5000') && serverHost && !serverHost.includes('localhost:5000')) {
       return cleanUrl.replace('http://localhost:5000', serverHost);
     }
+    // Replace known dead Unsplash stock photo IDs stored in legacy DB records
+    if (cleanUrl.includes('photo-1512290900672-1f4a434b971a') || cleanUrl.includes('photo-1512290900672-1f5be6f9e0eb')) {
+      return fallback;
+    }
     return cleanUrl;
   }
 

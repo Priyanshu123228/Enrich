@@ -62,7 +62,7 @@ const DEFAULT_FALLBACK_REELS = [
  * Renders a lightweight compressed poster image first.
  * The full video file is ONLY requested and played when a visitor taps Play.
  */
-function HomeReelCard({ video, onSelectVideo }) {
+function HomeReelCard({ video, onSelectVideo, eager = false }) {
   const posterSrc = getVideoPosterUrl(video, DEFAULT_SALON_PLACEHOLDER, { width: 540 });
 
   return (
@@ -87,7 +87,7 @@ function HomeReelCard({ video, onSelectVideo }) {
         <img
           src={posterSrc}
           alt={video.title || 'Salon Reel Poster'}
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105 opacity-95"
           onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
@@ -221,10 +221,11 @@ export default function HomeReelsSection({
 
         {/* REELS GRID (4 or Expanded All Reels) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 animate-in fade-in duration-300">
-          {displayReels.map((reel) => (
+          {displayReels.map((reel, idx) => (
             <HomeReelCard
               key={reel._id || reel.id || reel.title}
               video={reel}
+              eager={idx < 4}
               onSelectVideo={onSelectVideo}
             />
           ))}

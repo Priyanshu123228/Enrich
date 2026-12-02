@@ -42,8 +42,26 @@ export default function Gallery() {
     return 'all';
   });
 
-  const [mediaList, setMediaList] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const getFallbackMediaForType = (type) => {
+    const def = SALON_CONFIG.defaultMedia || {};
+    const combined = [
+      ...(def.photos || []),
+      ...(def.videos || []),
+      ...(def.transformations || [])
+    ];
+    if (type === 'bridal') {
+      return combined.filter((m) => m.category === 'Bridal' && m.type === 'photo');
+    }
+    if (type === 'photo') return combined.filter((m) => m.type === 'photo');
+    if (type === 'video') return combined.filter((m) => m.type === 'video');
+    if (type === 'before-after') {
+      return combined.filter((m) => m.category === 'Before & After' || m.beforeAfter?.beforeUrl);
+    }
+    return combined;
+  };
+
+  const [mediaList, setMediaList] = useState(() => getFallbackMediaForType(selectedType));
+  const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   // Lightbox & Modal States
@@ -59,7 +77,6 @@ export default function Gallery() {
 
   // Fetch gallery media based on selected type/category filter
   const fetchData = async () => {
-    setIsLoading(true);
     setErrorMsg('');
     try {
       const params = {};
@@ -73,16 +90,18 @@ export default function Gallery() {
 
       let res = await mediaService.getGalleryMedia(params);
 
-      if (res?.data?.media && Array.isArray(res.data.media)) {
-        setMediaList(res.data.media);
-      } else if (Array.isArray(res?.data)) {
-        setMediaList(res.data);
+      const apiItems = (res?.data?.media && Array.isArray(res.data.media))
+        ? res.data.media
+        : (Array.isArray(res?.data) ? res.data : []);
+
+      if (apiItems.length > 0) {
+        setMediaList(apiItems);
       } else {
-        setMediaList([]);
+        setMediaList(getFallbackMediaForType(selectedType));
       }
     } catch (err) {
-      console.error('Error fetching gallery:', err);
-      setErrorMsg(err.message || 'Unable to load gallery items. Please check your connection.');
+      console.warn('Gallery live fetch notice, keeping curated fallback:', err.message);
+      setMediaList(getFallbackMediaForType(selectedType));
     } finally {
       setIsLoading(false);
     }

@@ -166,7 +166,14 @@ export default function Home() {
           const featVideos = data.videos || (Array.isArray(data.media) ? data.media.filter(m => m.type === 'video') : []);
           const videos = fullVideoReels.length > 0 ? fullVideoReels : featVideos;
           const transformations = data.transformations || data.beforeAfters || (Array.isArray(data.media) ? data.media.filter(m => m.category === 'Before & After') : []);
-          const all = (Array.isArray(data.media) && data.media.length > 0) ? data.media : [...photos, ...videos, ...transformations];
+          const rawAll = (Array.isArray(data.media) && data.media.length > 0) ? data.media : [...photos, ...videos, ...transformations];
+          const seenMediaIds = new Set();
+          const all = rawAll.filter((item) => {
+            const key = item._id || item.url || item.title;
+            if (!key || seenMediaIds.has(key)) return false;
+            seenMediaIds.add(key);
+            return true;
+          });
 
           if (all.length > 0) {
             loadedMedia = { photos, videos, transformations, all };
@@ -264,7 +271,14 @@ export default function Home() {
     }
     if (activeGalleryCategory === 'Photos') {
       return all.filter(
-        m => (m.type === 'photo' || m.mediaType === 'photo' || (!m.duration && !m.videoUrl && !m.beforeAfter && !m.beforeImage)) && !m.duration
+        (m) =>
+          m.type !== 'video' &&
+          m.mediaType !== 'video' &&
+          !m.duration &&
+          !m.videoUrl &&
+          m.category !== 'Before & After' &&
+          !m.beforeAfter?.beforeUrl &&
+          !m.beforeImage
       );
     }
     if (activeGalleryCategory === 'Videos') {
@@ -292,7 +306,15 @@ export default function Home() {
 
   const lightboxMediaList = useMemo(() => {
     return filteredGalleryMedia.filter(
-      m => m.mediaType === 'photo' || (!m.mediaType && !m.videoUrl && !m.beforeImage)
+      (m) =>
+        (m.type === 'photo' || m.mediaType === 'photo' || (!m.type && !m.mediaType)) &&
+        m.type !== 'video' &&
+        m.mediaType !== 'video' &&
+        !m.duration &&
+        !m.videoUrl &&
+        m.category !== 'Before & After' &&
+        !m.beforeImage &&
+        !m.beforeAfter?.beforeUrl
     );
   }, [filteredGalleryMedia]);
 
