@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Home, Scissors, Sparkles, Phone, ArrowLeft, Search, MessageCircle } from 'lucide-react';
+import { Home, Scissors, Sparkles, Phone, MessageCircle } from 'lucide-react';
 import { SALON_CONFIG } from '../config/salonConfig';
 import SEO from '../components/common/SEO';
 

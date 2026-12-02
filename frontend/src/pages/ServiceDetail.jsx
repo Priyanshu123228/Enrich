@@ -2,8 +2,6 @@ import { getHinglishSubtitle } from '../utils/hinglishSubtitles';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { serviceService } from '../services/service.service';
-import { useAuth } from '../context/AuthContext';
-import { customerService } from '../services/customer.service';
 import SEO from '../components/common/SEO';
 import { findServiceFallback, slugifyServiceName } from '../config/salonConfig';
 import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
@@ -26,42 +24,30 @@ import {
 } from 'lucide-react';
 
 export default function ServiceDetail() {
-  const { isAuthenticated } = useAuth();
   const { id } = useParams();
 
-  const initialFallback = findServiceFallback(id);
-  const [service, setService] = useState(initialFallback);
+  const fallback = findServiceFallback(id);
+  const [liveState, setLiveState] = useState({ id: null, service: null, error: '', done: false });
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [prepOpen, setPrepOpen] = useState(true);
   const [aftercareOpen, setAftercareOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(!initialFallback);
-  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
     let isMounted = true;
-    const fallback = findServiceFallback(id);
-    if (fallback) {
-      setService(fallback);
-      setIsLoading(false);
-    } else {
-      setIsLoading(true);
-    }
 
     const fetchDetail = async () => {
-      setErrorMsg('');
       try {
         const res = await serviceService.getServiceById(id);
-        if (isMounted && res?.data) {
-          setService(res.data);
-        } else if (isMounted && !fallback) {
-          setErrorMsg('Service not found');
+        if (!isMounted) return;
+        if (res?.data) {
+          setLiveState({ id, service: res.data, error: '', done: true });
+          setActiveImageIndex(0);
+        } else {
+          setLiveState({ id, service: null, error: 'Service not found', done: true });
         }
       } catch (err) {
-        if (isMounted && !fallback) {
-          setErrorMsg(err.message || 'Failed to fetch service details');
-        }
-      } finally {
-        if (isMounted) setIsLoading(false);
+        if (!isMounted) return;
+        setLiveState({ id, service: null, error: err.message || 'Failed to fetch service details', done: true });
       }
     };
 
@@ -70,6 +56,10 @@ export default function ServiceDetail() {
       isMounted = false;
     };
   }, [id]);
+
+  const service = liveState.id === id && liveState.service ? liveState.service : fallback;
+  const isLoading = !service && !(liveState.id === id && liveState.done);
+  const errorMsg = service ? '' : liveState.id === id ? liveState.error : '';
 
   if (isLoading) {
     return (
@@ -134,7 +124,7 @@ export default function ServiceDetail() {
         title={`${service.name} | Enrich Ladies Beauty Parlor Sikar`}
         description={`${service.description} Typical duration: ${service.duration || 60} mins at Enrich Ladies Beauty Parlor, Chandpol, Sikar. Book directly on WhatsApp.`}
         url={`/services/${serviceSlug}`}
-        image={images[0]?.url || DEFAULT_SALON_PLACEHOLDER}
+        image={resolveImageUrl(images[0]?.url, DEFAULT_SALON_PLACEHOLDER)}
       />
       
       {/* Breadcrumb Navigation */}

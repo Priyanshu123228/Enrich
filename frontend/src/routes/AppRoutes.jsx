@@ -34,10 +34,8 @@ const AdminAppointments = lazy(() => import('../pages/admin/AdminAppointments'))
 const AdminProducts = lazy(() => import('../pages/admin/AdminProducts'));
 const AdminInquiries = lazy(() => import('../pages/admin/AdminInquiries'));
 const AdminCustomers = lazy(() => import('../pages/admin/AdminCustomers'));
-const AdminStaff = lazy(() => import('../pages/admin/AdminStaff'));
 const AdminServices = lazy(() => import('../pages/admin/AdminServices'));
 const AdminCategories = lazy(() => import('../pages/admin/AdminCategories'));
-const AdminOffers = lazy(() => import('../pages/admin/AdminOffers'));
 const AdminReviews = lazy(() => import('../pages/admin/AdminReviews'));
 const AdminGallery = lazy(() => import('../pages/admin/AdminGallery'));
 const AdminSocialMedia = lazy(() => import('../pages/admin/AdminSocialMedia'));

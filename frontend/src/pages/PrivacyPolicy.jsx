@@ -1,5 +1,5 @@
 import SEO from '../components/common/SEO';
-import { Shield, Lock, Eye, FileText, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Shield, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SALON_CONFIG } from '../config/salonConfig';
 

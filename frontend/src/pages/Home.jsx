@@ -2,10 +2,8 @@ import SEO from '../components/common/SEO';
 import BridalShowcase from '../components/bridal/BridalShowcase';
 import { resolveImageUrl, getOptimizedImageUrl, getVideoPosterUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER, DEFAULT_AVATAR_PLACEHOLDER } from '../utils/imageUrl';
 import { useState, useEffect, useMemo } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
 import { serviceService } from '../services/service.service';
-import { reviewService } from '../services/review.service';
 import { mediaService } from '../services/media.service';
 import { SALON_CONFIG } from '../config/salonConfig';
 import ServiceCard from '../components/services/ServiceCard';
@@ -20,40 +18,23 @@ import GoogleReviews from '../components/GoogleReviews';
 import HomeReelsSection from '../components/HomeReelsSection';
 import { CardSkeleton } from '../components/common/SkeletonLoader';
 import {
-  Lock,
-  ShieldCheck,
-  CheckCircle,
   ArrowRight,
   Play,
   Camera,
   Video,
   Eye,
-  Clock,
   MapPin,
   Sparkles,
   Phone,
   MessageCircle,
-  Copy,
-  Check,
   Star,
   Compass,
   Car,
   Train,
   Award,
-  HeartHandshake,
   Scissors,
   Sparkle
 } from 'lucide-react';
-
-const ICON_MAP = {
-  ShieldCheck,
-  CheckCircle,
-  Sparkles,
-  Clock,
-  Award,
-  HeartHandshake,
-  MapPin
-};
 
 function WhatsAppIcon({ className = "w-5 h-5" }) {
   return (
@@ -177,8 +158,6 @@ function HomeGalleryMediaCard({
 
 export default function Home() {
   const [isBridalModalOpen, setIsBridalModalOpen] = useState(false);
-  const [isBridalDetailsOpen, setIsBridalDetailsOpen] = useState(false);
-  const { isAuthenticated } = useAuth();
   // ---------------------------------------------------------------------------
   // Data States (Initialized from SALON_CONFIG for instant mobile FCP & SSR)
   // ---------------------------------------------------------------------------
@@ -196,7 +175,6 @@ export default function Home() {
   const [activeGalleryCategory, setActiveGalleryCategory] = useState('All');
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
-  const [copiedCode, setCopiedCode] = useState(null);
   const [heroPhotoUrl, setHeroPhotoUrl] = useState('');
   const [ownerProfile, setOwnerProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -358,10 +336,6 @@ export default function Home() {
     );
   }, [services, activeServiceCategory]);
 
-  const heroFeaturedServices = useMemo(() => {
-    return services.slice(0, 3);
-  }, [services]);
-
   const galleryCategories = [
     'All',
     'Photos',
@@ -431,14 +405,6 @@ export default function Home() {
         !m.beforeAfter?.beforeUrl
     );
   }, [filteredGalleryMedia]);
-
-  const handleCopyCode = (code) => {
-    navigator.clipboard.writeText(code);
-    setCopiedCode(code);
-    setTimeout(() => {
-      setCopiedCode(null);
-    }, 2500);
-  };
 
   return (
     <div className="pb-20 bg-stone-50/50 text-stone-900 font-sans">

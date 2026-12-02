@@ -3,7 +3,7 @@ import SEO from '../components/common/SEO';
 import { trackContactAction } from '../utils/analytics';
 import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
 import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { mediaService } from '../services/media.service';
 import PhotoLightbox from '../components/gallery/PhotoLightbox';
 import VideoModal from '../components/gallery/VideoModal';
@@ -17,18 +17,10 @@ import {
   Video,
   Layers,
   Eye,
-  Sparkle,
   Sparkles,
-  Star,
-  ArrowRight,
   MessageCircle,
   Phone,
-  Image as ImageIcon,
-  CheckCircle2,
-  ExternalLink,
-  Crown,
-  ShieldCheck,
-  Heart
+  Image as ImageIcon
 } from 'lucide-react';
 
 export default function Gallery() {

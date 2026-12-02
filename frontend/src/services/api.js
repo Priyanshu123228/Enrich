@@ -133,7 +133,7 @@ export const extractErrorMessage = (error) => {
 
   // Filter out any technical backend URLs from message if present
   if (message && message.includes('http')) {
-    message = message.replace(/https?:\/\/[^\s\)]+/g, '').replace(/\(\s*\)/g, '').trim();
+    message = message.replace(/https?:\/\/[^\s)]+/g, '').replace(/\(\s*\)/g, '').trim();
     if (!message) {
       message = 'Unable to connect to the salon service right now. Please try again in a few moments.';
     }
