@@ -317,10 +317,7 @@ export default function ServiceDetail() {
               {hinglishText && (
                 <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs font-medium flex items-start gap-2">
                   <Sparkles className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold block text-[11px] uppercase tracking-wider text-rose-900">Aasan Hindi Me:</span>
-                    <span>{hinglishText}</span>
-                  </div>
+                  <span>{hinglishText}</span>
                 </div>
               )}
 
