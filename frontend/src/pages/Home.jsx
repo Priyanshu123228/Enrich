@@ -26,11 +26,9 @@ import {
   Sparkles,
   Phone,
   MessageCircle,
-  Star,
   Clock,
   Check,
   X,
-  ShieldCheck,
   Car,
   Compass
 } from 'lucide-react';
@@ -375,19 +373,34 @@ export default function Home() {
       />
 
       {/* =====================================================================
-          1. HERO SECTION (Bridal photography & CTA above the fold on mobile)
+          1. HERO SECTION (Full 3:4 Bridal Spotlight on Mobile + Split-Screen Desktop)
           ===================================================================== */}
-      <section className="bg-[#F8F4ED] py-4 sm:py-10 lg:py-16 border-b border-stone-200/80">
+      <section className="bg-[#F8F4ED] pt-3 pb-6 sm:py-10 lg:py-16 border-b border-stone-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-center">
+            {/* Hero Bridal Portrait: First & full-height on mobile, right column on desktop */}
+            <div className="lg:col-span-5 order-1 lg:order-2 w-full">
+              <div className="relative w-full max-w-md mx-auto lg:max-w-none rounded-2xl overflow-hidden border border-[#C6A76A]/35 shadow-xl bg-stone-100 aspect-[3/4]">
+                <img
+                  src={getOptimizedImageUrl(resolveImageUrl(effectiveHeroUrl, DEFAULT_SALON_PLACEHOLDER), { width: 900 })}
+                  alt="Enrich Ladies Beauty Parlor & Cosmetic Clinic Bridal Artistry in Sikar"
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
+                  className="w-full h-full object-cover object-top"
+                  onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+                />
+              </div>
+            </div>
+
             {/* Hero Copy & CTAs */}
-            <div className="lg:col-span-7 space-y-2.5 sm:space-y-5 text-center lg:text-left">
+            <div className="lg:col-span-7 order-2 lg:order-1 space-y-3 sm:space-y-5 text-center lg:text-left">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-stone-700">
                 <MapPin className="w-3.5 h-3.5 text-[#900C3F] shrink-0" />
                 <span>Sharda Heights, Chandpol, Sikar</span>
               </div>
 
-              <h1 className="text-[34px] sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-[#1C1917] leading-[1.06]">
+              <h1 className="text-[32px] sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-[#1C1917] leading-[1.08]">
                 Your Beauty,{' '}
                 <span className="font-normal font-serif text-[#900C3F] italic">
                   Our Artistry
@@ -397,19 +410,6 @@ export default function Home() {
               <p className="text-sm sm:text-base lg:text-lg text-stone-600 max-w-xl mx-auto lg:mx-0 leading-snug sm:leading-relaxed">
                 Bridal makeup, custom hairstyling, and clinical skincare crafted in Chandpol, Sikar.
               </p>
-
-              {/* Mobile-First Visual Guarantee: Taller Bridal Portrait & Optimized Framing */}
-              <div className="lg:hidden relative aspect-[4/3] max-h-[240px] sm:max-h-[320px] w-full max-w-md mx-auto rounded-2xl overflow-hidden shadow-md border border-[#C6A76A]/35 bg-stone-100">
-                <img
-                  src={getOptimizedImageUrl(resolveImageUrl(effectiveHeroUrl, DEFAULT_SALON_PLACEHOLDER), { width: 720 })}
-                  alt="Enrich Ladies Beauty Parlor Bridal Artistry in Sikar"
-                  fetchPriority="high"
-                  loading="eager"
-                  decoding="async"
-                  className="w-full h-full object-cover object-[50%_18%]"
-                  onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-                />
-              </div>
 
               {/* Primary & Secondary CTAs */}
               <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
@@ -459,21 +459,6 @@ export default function Home() {
                 </span>
               </div>
             </div>
-
-            {/* Desktop Split-Screen Editorial Bridal Photo */}
-            <div className="hidden lg:block lg:col-span-5 w-full">
-              <div className="relative rounded-2xl overflow-hidden border border-[#C6A76A]/35 shadow-xl bg-stone-100 aspect-[3/4]">
-                <img
-                  src={getOptimizedImageUrl(resolveImageUrl(effectiveHeroUrl, DEFAULT_SALON_PLACEHOLDER), { width: 900 })}
-                  alt="Enrich Ladies Beauty Parlor & Cosmetic Clinic Bridal Artistry in Sikar"
-                  fetchPriority="high"
-                  loading="eager"
-                  decoding="async"
-                  className="w-full h-full object-cover object-[50%_18%]"
-                  onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-                />
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -486,55 +471,6 @@ export default function Home() {
         onSelectVideo={(video) => setActiveVideo(video)}
         isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null || Boolean(selectedService)}
       />
-
-      {/* =====================================================================
-          3. TRUST INDICATORS (Retains verified Google rating & salon highlights)
-          ===================================================================== */}
-      <section aria-label="Salon Highlights" className="bg-[#F8F4ED] border-b border-stone-200/80 py-6 sm:py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#C6A76A]/25 shadow-2xs">
-              <div className="w-9 h-9 rounded-lg bg-[#F8F4ED] border border-[#C6A76A]/30 flex items-center justify-center shrink-0">
-                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-xs sm:text-sm text-[#1C1917] leading-tight">4.9 ★ Google Rated</p>
-                <p className="text-[11px] sm:text-xs text-stone-600 mt-0.5 leading-tight">512 Google reviews</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#C6A76A]/25 shadow-2xs">
-              <div className="w-9 h-9 rounded-lg bg-[#F8F4ED] border border-[#C6A76A]/30 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-[#900C3F]" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-xs sm:text-sm text-[#1C1917] leading-tight">Certified Specialists</p>
-                <p className="text-[11px] sm:text-xs text-stone-600 mt-0.5 leading-tight">Trained cosmetology team</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#C6A76A]/25 shadow-2xs">
-              <div className="w-9 h-9 rounded-lg bg-[#F8F4ED] border border-[#C6A76A]/30 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4 text-[#C6A76A]" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-xs sm:text-sm text-[#1C1917] leading-tight">Clean Disposables</p>
-                <p className="text-[11px] sm:text-xs text-stone-600 mt-0.5 leading-tight">Sanitized salon kits</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#C6A76A]/25 shadow-2xs">
-              <div className="w-9 h-9 rounded-lg bg-[#F8F4ED] border border-[#C6A76A]/30 flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4 text-[#900C3F]" />
-              </div>
-              <div className="min-w-0">
-                <p className="font-bold text-xs sm:text-sm text-[#1C1917] leading-tight">Open All 7 Days</p>
-                <p className="text-[11px] sm:text-xs text-stone-600 mt-0.5 leading-tight">{SALON_CONFIG.hours.weekday}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* =====================================================================
           3. POPULAR SERVICES (6-8 signature services + details bottom sheet)
