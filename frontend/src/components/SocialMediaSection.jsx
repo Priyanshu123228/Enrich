@@ -41,18 +41,18 @@ const FALLBACK_SOCIAL_LINKS = [
 const INSTAGRAM_PREVIEW_MEDIA = [
   {
     id: 'ig_preview_1',
-    title: 'Caramel Balayage & Keratin',
+    title: 'Caramel Balayage & Bridal Styling',
     url: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227109/enrich/direct_uploads/arg8v55hqkviehqtnnla.jpg'
   },
   {
     id: 'ig_preview_2',
-    title: 'Chrome Ombre Nail Art',
+    title: 'Turquoise Veil Bridal Glow',
     url: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227133/enrich/direct_uploads/kd6tsvhna4fisdod4o43.jpg'
   },
   {
     id: 'ig_preview_3',
-    title: 'Pastel Double-Veil Bridal Look',
-    url: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227096/enrich/direct_uploads/xtesfwcvix3ahpjwbyls.jpg'
+    title: 'Garden Reception Rose Pink Poshak',
+    url: '/images/bridal/bridal4.webp'
   },
   {
     id: 'ig_preview_4',
@@ -144,8 +144,8 @@ export default function SocialMediaSection() {
           </div>
         </div>
 
-        {/* Small Instagram Preview Strip using Existing Salon Media */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        {/* Instagram Preview Strip using Existing Distinct Salon Media */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-5">
           {INSTAGRAM_PREVIEW_MEDIA.map((photo) => (
             <a
               key={photo.id}
@@ -153,21 +153,16 @@ export default function SocialMediaSection() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`View ${photo.title} on Instagram`}
-              className="group relative aspect-square rounded-2xl overflow-hidden bg-stone-100 border border-[#C6A76A]/30 shadow-2xs"
+              className="group relative aspect-[3/4] rounded-2xl overflow-hidden bg-stone-100 border border-[#C6A76A]/40 shadow-sm hover:shadow-md transition-all"
             >
               <img
-                src={getOptimizedImageUrl(resolveImageUrl(photo.url, DEFAULT_SALON_PLACEHOLDER), { width: 420 })}
+                src={getOptimizedImageUrl(resolveImageUrl(photo.url, DEFAULT_SALON_PLACEHOLDER), { width: 640 })}
                 alt={photo.title}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                 onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
               />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-end p-3">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold text-white bg-black/60 px-2.5 py-1 rounded-full">
-                  @enrich_beauty25
-                </span>
-              </div>
             </a>
           ))}
         </div>

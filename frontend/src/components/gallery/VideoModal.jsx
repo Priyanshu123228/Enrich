@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { resolveImageUrl, getVideoPosterUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
+import { usePressHoldPlaybackRate } from '../../hooks/usePressHoldPlaybackRate';
+import PlaybackSpeedIndicator from './PlaybackSpeedIndicator';
 
 /**
  * Format duration in seconds to MM:SS
@@ -86,8 +88,18 @@ export default function VideoModal({
   const touchStartY = useRef(0);
   const touchStartX = useRef(0);
   const touchStartTime = useRef(0);
-  const isScrollingRef = useRef(false);
   const lastWheelTime = useRef(0);
+
+  const {
+    isFastForwarding,
+    restoreNormalSpeed,
+    consumeSuppressedClick,
+    pressHoldHandlers
+  } = usePressHoldPlaybackRate({
+    videoRef,
+    holdDelayMs: 250,
+    speedRate: 2.0
+  });
 
   // Sync index when video prop changes from outside
   useEffect(() => {
@@ -119,6 +131,7 @@ export default function VideoModal({
   // Navigate to Next Reel
   const handleNextReel = useCallback((e) => {
     e?.stopPropagation?.();
+    restoreNormalSpeed();
     const list = playlistRef.current;
     if (!list || list.length <= 1) return;
     const nextIdx = (currentIndexRef.current + 1) % list.length;
@@ -129,11 +142,12 @@ export default function VideoModal({
     setCurrentIndex(nextIdx);
     onSelectVideoRef.current?.(list[nextIdx]);
     setTimeout(() => setSlideDirection('none'), 350);
-  }, []);
+  }, [restoreNormalSpeed]);
 
   // Navigate to Previous Reel
   const handlePrevReel = useCallback((e) => {
     e?.stopPropagation?.();
+    restoreNormalSpeed();
     const list = playlistRef.current;
     if (!list || list.length <= 1) return;
     const prevIdx = (currentIndexRef.current - 1 + list.length) % list.length;
@@ -144,20 +158,27 @@ export default function VideoModal({
     setCurrentIndex(prevIdx);
     onSelectVideoRef.current?.(list[prevIdx]);
     setTimeout(() => setSlideDirection('none'), 350);
-  }, []);
+  }, [restoreNormalSpeed]);
 
   // Play / Pause Toggle
   const togglePlay = () => {
     if (!videoRef.current) return;
     if (videoRef.current.paused) {
+      videoRef.current.playbackRate = 1.0;
       videoRef.current.play().catch(() => {});
       setIsPlaying(true);
     } else {
+      restoreNormalSpeed();
       videoRef.current.pause();
       setIsPlaying(false);
     }
     setShowPlayIcon(true);
     setTimeout(() => setShowPlayIcon(false), 600);
+  };
+
+  const handleVideoSurfaceClick = () => {
+    if (consumeSuppressedClick()) return;
+    togglePlay();
   };
 
   // Mute / Unmute
@@ -172,6 +193,7 @@ export default function VideoModal({
   // Double tap / double click to like with bursting animation
   const handleDoubleTap = (e) => {
     e.stopPropagation();
+    if (isFastForwarding) return;
     if (!isCurrentLiked) {
       setLiked((prev) => ({ ...prev, [currentVideoId]: true }));
       setLikeCountOffset((prev) => ({ ...prev, [currentVideoId]: 1 }));
@@ -208,6 +230,7 @@ export default function VideoModal({
 
   // Auto next on video ended
   const handleVideoEnded = () => {
+    restoreNormalSpeed();
     if (autoAdvance) {
       handleNextReel();
     } else {
@@ -268,6 +291,7 @@ export default function VideoModal({
 
   // Unified close requester: if closed by UI (X button, Esc, backdrop), pop history state cleanly
   const handleCloseRequest = useCallback(() => {
+    restoreNormalSpeed();
     if (hasPushedHistoryRef.current && !isClosedByPopstateRef.current) {
       isClosedByPopstateRef.current = true;
       if (window.history.state?.[MODAL_HISTORY_KEY]) {
@@ -275,7 +299,7 @@ export default function VideoModal({
       }
     }
     onCloseRef.current?.();
-  }, []);
+  }, [restoreNormalSpeed]);
 
   // History & Mobile Back Button Hook (Mount only: avoids re-pushing when swiping between reels)
   useEffect(() => {
@@ -349,6 +373,7 @@ export default function VideoModal({
     return () => {
       document.body.style.overflow = originalStyle;
       if (videoRef.current) {
+        videoRef.current.playbackRate = 1.0;
         videoRef.current.pause();
         videoRef.current.muted = true;
       }
@@ -366,9 +391,10 @@ export default function VideoModal({
     };
   }, []);
 
-  // When video source changes, ensure auto-play
+  // When video source changes, ensure auto-play at 1.0x speed
   useEffect(() => {
     if (videoRef.current) {
+      videoRef.current.playbackRate = 1.0;
       videoRef.current.currentTime = 0;
       videoRef.current.muted = isMuted;
       const playPromise = videoRef.current.play();
@@ -475,10 +501,12 @@ export default function VideoModal({
             : ''
         )}
       >
-        {/* VIDEO MEDIA & TAP-TO-PLAY */}
+        {/* VIDEO MEDIA, TAP-TO-PLAY & PRESS-HOLD 2X SPEED SURFACE */}
         <div
-          className="absolute inset-0 w-full h-full cursor-pointer flex items-center justify-center bg-stone-950"
-          onClick={togglePlay}
+          {...pressHoldHandlers}
+          onClick={handleVideoSurfaceClick}
+          style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
+          className="absolute inset-0 w-full h-full cursor-pointer flex items-center justify-center bg-stone-950 select-none"
         >
           <video
             ref={videoRef}
@@ -491,10 +519,20 @@ export default function VideoModal({
               if (videoRef.current) setCurrentTime(videoRef.current.currentTime);
             }}
             onLoadedMetadata={() => {
-              if (videoRef.current) setDuration(videoRef.current.duration || 0);
+              if (videoRef.current) {
+                videoRef.current.playbackRate = 1.0;
+                setDuration(videoRef.current.duration || 0);
+              }
             }}
+            onPause={restoreNormalSpeed}
             onEnded={handleVideoEnded}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover pointer-events-none"
+          />
+
+          {/* Top-Centre Minimal "2× Speed »" Indicator */}
+          <PlaybackSpeedIndicator
+            active={isFastForwarding}
+            className="absolute top-14 sm:top-6 left-1/2 -translate-x-1/2"
           />
 
           {/* Top & Bottom Cinematic Vignette Gradients */}
