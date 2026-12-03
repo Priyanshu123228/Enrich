@@ -166,7 +166,7 @@ export default function HomeReelsSection({
   return (
     <section
       aria-label="Studio Reels and Transformations"
-      className="bg-[#F8F4ED] text-[#1C1917] py-10 sm:py-16 lg:py-20 border-y border-stone-200/80"
+      className="bg-white text-[#1C1917] py-10 sm:py-16 lg:py-20 border-b border-stone-200/80"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         {/* Section Header */}

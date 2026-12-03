@@ -438,7 +438,7 @@ export default function BridalShowcase({
           {isEmbedded && (
             <Link
               to="/bridal"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#900C3F] hover:underline py-2"
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-[#900C3F] hover:underline py-2"
             >
               <span>Explore All 16 Looks</span>
               <ArrowRight className="w-4 h-4 shrink-0" />

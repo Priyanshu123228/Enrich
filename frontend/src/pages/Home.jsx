@@ -385,11 +385,6 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-stone-700">
                 <MapPin className="w-3.5 h-3.5 text-[#900C3F] shrink-0" />
                 <span>Sharda Heights, Chandpol, Sikar</span>
-                <span className="text-stone-400">·</span>
-                <span className="inline-flex items-center gap-1 font-bold text-[#1C1917]">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  4.9 (512)
-                </span>
               </div>
 
               <h1 className="text-[34px] sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-[#1C1917] leading-[1.06]">
@@ -403,15 +398,15 @@ export default function Home() {
                 Bridal makeup, custom hairstyling, and clinical skincare crafted in Chandpol, Sikar.
               </p>
 
-              {/* Mobile-First Visual Guarantee: Bridal photo + Booking CTA inside mobile viewport */}
-              <div className="lg:hidden relative aspect-[16/10] sm:aspect-[4/3] max-h-[190px] sm:max-h-[280px] w-full max-w-md mx-auto rounded-2xl overflow-hidden shadow-md border border-[#C6A76A]/35 bg-stone-100">
+              {/* Mobile-First Visual Guarantee: Taller Bridal Portrait & Optimized Framing */}
+              <div className="lg:hidden relative aspect-[4/3] max-h-[240px] sm:max-h-[320px] w-full max-w-md mx-auto rounded-2xl overflow-hidden shadow-md border border-[#C6A76A]/35 bg-stone-100">
                 <img
                   src={getOptimizedImageUrl(resolveImageUrl(effectiveHeroUrl, DEFAULT_SALON_PLACEHOLDER), { width: 720 })}
                   alt="Enrich Ladies Beauty Parlor Bridal Artistry in Sikar"
                   fetchPriority="high"
                   loading="eager"
                   decoding="async"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-[50%_18%]"
                   onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
                 />
               </div>
@@ -440,7 +435,7 @@ export default function Home() {
               </div>
 
               {/* Secondary Bridal Link + Simplified Hours */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm text-stone-600 pt-1">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm text-stone-600 pt-0.5">
                 <a
                   href="#bridal"
                   id="hero-bridal-cta"
@@ -451,7 +446,7 @@ export default function Home() {
                       el.scrollIntoView({ behavior: 'smooth' });
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#900C3F] hover:underline py-1"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 font-semibold text-[#900C3F] hover:underline"
                 >
                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
                   <span>View Bridal Services</span>
@@ -474,7 +469,7 @@ export default function Home() {
                   fetchPriority="high"
                   loading="eager"
                   decoding="async"
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-[50%_18%]"
                   onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
                 />
               </div>
@@ -484,37 +479,57 @@ export default function Home() {
       </section>
 
       {/* =====================================================================
-          2. TRUST INDICATORS
+          2. STUDIO REELS (Immediately after Hero section)
           ===================================================================== */}
-      <section aria-label="Salon Highlights" className="bg-white border-b border-stone-200/80 py-5 sm:py-6">
+      <HomeReelsSection
+        videos={mediaItems.videos || []}
+        onSelectVideo={(video) => setActiveVideo(video)}
+        isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null || Boolean(selectedService)}
+      />
+
+      {/* =====================================================================
+          3. TRUST INDICATORS (Retains verified Google rating & salon highlights)
+          ===================================================================== */}
+      <section aria-label="Salon Highlights" className="bg-[#F8F4ED] border-b border-stone-200/80 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-              <Star className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0" />
-              <div>
-                <p className="font-bold text-[#1C1917]">4.9 ★ Google Rated</p>
-                <p className="text-xs text-stone-600">512 verified ratings</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#C6A76A]/25 shadow-2xs">
+              <div className="w-9 h-9 rounded-lg bg-[#F8F4ED] border border-[#C6A76A]/30 flex items-center justify-center shrink-0">
+                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-xs sm:text-sm text-[#1C1917] leading-tight">4.9 ★ Google Rated</p>
+                <p className="text-[11px] sm:text-xs text-stone-600 mt-0.5 leading-tight">512 Google reviews</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-              <ShieldCheck className="w-4 h-4 text-[#900C3F] shrink-0" />
-              <div>
-                <p className="font-bold text-[#1C1917]">Licensed Specialists</p>
-                <p className="text-xs text-stone-600">Dedicated female team</p>
+
+            <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#C6A76A]/25 shadow-2xs">
+              <div className="w-9 h-9 rounded-lg bg-[#F8F4ED] border border-[#C6A76A]/30 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-[#900C3F]" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-xs sm:text-sm text-[#1C1917] leading-tight">Certified Specialists</p>
+                <p className="text-[11px] sm:text-xs text-stone-600 mt-0.5 leading-tight">Trained cosmetology team</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-              <Sparkles className="w-4 h-4 text-[#C6A76A] shrink-0" />
-              <div>
-                <p className="font-bold text-[#1C1917]">Sanitized Kits</p>
-                <p className="text-xs text-stone-600">Single-use consumables</p>
+
+            <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#C6A76A]/25 shadow-2xs">
+              <div className="w-9 h-9 rounded-lg bg-[#F8F4ED] border border-[#C6A76A]/30 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-[#C6A76A]" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-xs sm:text-sm text-[#1C1917] leading-tight">Clean Disposables</p>
+                <p className="text-[11px] sm:text-xs text-stone-600 mt-0.5 leading-tight">Sanitized salon kits</p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-              <Clock className="w-4 h-4 text-[#900C3F] shrink-0" />
-              <div>
-                <p className="font-bold text-[#1C1917]">Open All 7 Days</p>
-                <p className="text-xs text-stone-600">{SALON_CONFIG.hours.weekday}</p>
+
+            <div className="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-white border border-[#C6A76A]/25 shadow-2xs">
+              <div className="w-9 h-9 rounded-lg bg-[#F8F4ED] border border-[#C6A76A]/30 flex items-center justify-center shrink-0">
+                <Clock className="w-4 h-4 text-[#900C3F]" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-xs sm:text-sm text-[#1C1917] leading-tight">Open All 7 Days</p>
+                <p className="text-[11px] sm:text-xs text-stone-600 mt-0.5 leading-tight">{SALON_CONFIG.hours.weekday}</p>
               </div>
             </div>
           </div>
@@ -632,7 +647,7 @@ export default function Home() {
               <div className="mt-4 text-center lg:text-left">
                 <h3 className="text-xl font-serif font-bold text-[#1C1917]">Anu Saini</h3>
                 <p className="text-sm font-medium text-[#900C3F] mt-0.5">
-                  Founder &amp; Lead Aesthetician · Master Cosmetologist
+                  Founder &amp; Lead Cosmetologist
                 </p>
               </div>
             </div>
@@ -660,7 +675,7 @@ export default function Home() {
                       Established in Sikar in {SALON_CONFIG.business.establishedYear}, Enrich Ladies Beauty Parlor &amp; Cosmetic Clinic brings personalized bridal makeup, hair aesthetics, and clinical skincare together under one roof.
                     </p>
                     <p>
-                      Every session is tailored to your skin type, hair health, and occasion — delivered by our dedicated all-female team using sanitized tools and authentic salon formulations.
+                      Every session is tailored to your skin type, hair health, and occasion — delivered by our trained cosmetologists using sanitized tools and authentic salon formulations.
                     </p>
                   </>
                 )}
@@ -706,18 +721,9 @@ export default function Home() {
       </section>
 
       {/* =====================================================================
-          6. STUDIO REELS (9:16 Horizontal Swipe Carousel on Mobile)
-          ===================================================================== */}
-      <HomeReelsSection
-        videos={mediaItems.videos || []}
-        onSelectVideo={(video) => setActiveVideo(video)}
-        isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null || Boolean(selectedService)}
-      />
-
-      {/* =====================================================================
           7. CURATED SALON GALLERY (4-6 unique photos, 2-col on mobile)
           ===================================================================== */}
-      <section id="gallery" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20 space-y-6 sm:space-y-8 scroll-mt-20">
+      <section id="gallery" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20 space-y-6 sm:space-y-8 border-t border-stone-200/80 scroll-mt-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5">
             <span className="text-xs font-bold tracking-widest text-[#900C3F] uppercase block">

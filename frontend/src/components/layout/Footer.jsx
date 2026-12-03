@@ -76,7 +76,7 @@ export default function Footer() {
   const effectiveSocials = socialLinks.length > 0 ? socialLinks : fallbackSocials;
 
   return (
-    <footer className="bg-[#F8F4ED] text-[#1C1917]/80 border-t border-[#C6A76A]/30 pt-10 sm:pt-14 pb-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] md:pb-10">
+    <footer className="bg-[#F8F4ED] text-[#1C1917]/80 border-t border-[#C6A76A]/30 pt-10 sm:pt-14 pb-[calc(env(safe-area-inset-bottom,0px)+8.5rem)] md:pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 md:gap-8 lg:gap-10">

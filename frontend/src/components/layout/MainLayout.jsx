@@ -5,9 +5,9 @@ import MobileQuickActionBar from './MobileQuickActionBar';
 
 export default function MainLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 text-stone-800">
+    <div className="min-h-screen flex flex-col bg-[#F8F4ED] text-[#1C1917]">
       <Navbar />
-      <main className="grow pb-28 md:pb-0">
+      <main className="grow">
         <Outlet />
       </main>
       <Footer />
