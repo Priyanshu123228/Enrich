@@ -27,6 +27,7 @@ import {
   Phone,
   MessageCircle,
   Clock,
+  Camera,
   Check,
   X,
   Car,
@@ -462,10 +463,22 @@ export default function Home() {
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                 </a>
 
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#C6A76A] shrink-0" />
-                  <span>Open Daily: {SALON_CONFIG.hours.weekday}</span>
-                </span>
+                <a
+                  href="#gallery"
+                  id="hero-gallery-cta"
+                  onClick={(e) => {
+                    const el = document.getElementById('gallery');
+                    if (el) {
+                      e.preventDefault();
+                      el.scrollIntoView({ behavior: 'smooth' });
+                    }
+                  }}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 font-semibold text-[#1C1917] hover:text-[#900C3F] hover:underline transition-colors"
+                >
+                  <Camera className="w-3.5 h-3.5 text-[#900C3F] shrink-0" />
+                  <span>Gallery</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#900C3F] shrink-0" />
+                </a>
               </div>
             </div>
           </div>

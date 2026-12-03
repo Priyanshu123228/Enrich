@@ -133,17 +133,12 @@ export default function BeforeAfterSlider({
       </div>
 
       {/* Card Info Footer */}
-      <div className="p-5 bg-white border-t border-stone-100/90 space-y-1 min-h-[76px] flex flex-col justify-center">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-rose-700 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 shrink-0" />
-            <span>{category}</span>
-          </div>
-          <span className="text-[10px] text-stone-400 font-medium whitespace-nowrap">
-            Slide to compare ↔
-          </span>
+      <div className="px-3 py-2.5 sm:px-4 sm:py-3 bg-white border-t border-stone-100/90 space-y-0.5 flex flex-col justify-center">
+        <div className="flex items-center gap-1.5 text-[#900C3F] text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
+          <Sparkles className="w-3 h-3 shrink-0" />
+          <span>{category}</span>
         </div>
-        <h3 className="font-serif font-bold text-sm sm:text-base text-stone-900 group-hover:text-rose-700 transition-colors line-clamp-1">
+        <h3 className="font-serif font-semibold text-xs sm:text-sm text-[#1C1917] group-hover:text-[#900C3F] transition-colors line-clamp-1">
           {title}
         </h3>
       </div>
