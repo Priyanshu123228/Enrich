@@ -2,14 +2,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { mediaService } from '../../services/media.service';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
-  Camera,
   MessageCircle,
   ArrowRight,
   Maximize2,
-  Eye,
-  Phone,
-  Sparkle
+  Phone
 } from 'lucide-react';
 import PhotoLightbox from '../gallery/PhotoLightbox';
 import { resolveImageUrl, getOptimizedImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
@@ -101,37 +97,37 @@ export const ALL_BRIDAL_PHOTOS = [
   },
   {
     id: 'bridal_10',
-    title: 'Royal Lilac & Mauve Shimmer Lehenga',
+    title: 'Garden Reception Rose Pink Poshak',
     category: 'reception',
     categoryLabel: 'Reception & Sangeet',
-    description: 'Modern pastel lilac bridal ensemble with soft rose lips, winged liner, and fine diamond set.',
+    description: 'Romantic rose poshak with pearl-clustered hair setting, soft pink lips, and dewy outdoor finish.',
     url: '/images/bridal/bridal4.webp',
-    tag: 'Pastel Lehenga'
+    tag: 'Floral Glamour'
   },
   {
     id: 'bridal_11',
-    title: 'Grand Rajputana Gotta Patti Poshak',
+    title: 'Sunlit Red Rajasthani Heritage Bride',
     category: 'rajasthani',
     categoryLabel: 'Royal Rajasthani',
-    description: 'Traditional Marwari orange and gold royal poshak styling with heavy gotta patti and borla.',
+    description: 'Classic crimson poshak, traditional gold aad necklace, nath, and timeless kohl-lined eyes.',
     url: '/images/bridal/bridal5.webp',
-    tag: 'Royal Poshak'
+    tag: 'Heritage Red'
   },
   {
     id: 'bridal_12',
-    title: 'Traditional Shekhawati Pink Bridal Look',
-    category: 'rajasthani',
-    categoryLabel: 'Royal Rajasthani',
-    description: 'Signature Rajasthani crimson-pink poshak, authentic bridal nath, borla, and chuda styling.',
+    title: 'Pastel Blush Lehenga Veil Pinning',
+    category: 'veil',
+    categoryLabel: 'Veil & Draping',
+    description: 'Custom two-tier sheer dupatta draping, emerald kundan set, and soft airbrush complexion.',
     url: '/images/bridal/bridal6.webp',
-    tag: 'Shekhawati Bride'
+    tag: 'Bridal Draping'
   },
   {
     id: 'bridal_13',
-    title: 'Outdoor Wedding Courtyard Portrait',
+    title: 'Sunset Courtyard Bridal Portrait',
     category: 'airbrush',
     categoryLabel: 'HD Airbrush',
-    description: 'Flawless daytime wedding makeup with floral courtyard setting, fresh roses, and gold kundan.',
+    description: 'Luminous peach-pink bridal styling tailored for palace and outdoor twilight ceremonies.',
     url: '/images/bridal/bridal7.webp',
     tag: 'Courtyard Bridal'
   },
@@ -172,13 +168,17 @@ const CATEGORY_TABS = [
   { id: 'veil', label: 'Veil & Draping' }
 ];
 
-export default function BridalShowcase({ isEmbedded = false }) {
+export default function BridalShowcase({
+  isEmbedded = false,
+  excludeUrls = [],
+  maxEmbeddedLooks = 6
+}) {
   const [bridalPhotos, setBridalPhotos] = useState(ALL_BRIDAL_PHOTOS);
   const [activeHeroIdx, setActiveHeroIdx] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [lightboxState, setLightboxState] = useState({ isOpen: false, index: 0, list: [] });
 
-  // Dynamically fetch any newly uploaded bridal photos from Admin Gallery
+  // Dynamically fetch newly uploaded bridal photos from Admin Gallery
   useEffect(() => {
     let isMounted = true;
     async function loadDynamicBridalMedia() {
@@ -208,12 +208,10 @@ export default function BridalShowcase({ isEmbedded = false }) {
             };
           });
 
-        // Avoid duplicates by matching URLs
         const existingUrls = new Set(ALL_BRIDAL_PHOTOS.map((p) => p.url));
         const newUploads = formattedDbPhotos.filter((p) => !existingUrls.has(p.url));
 
         if (newUploads.length > 0 && isMounted) {
-          // Prepend latest admin uploads so they are immediately visible
           setBridalPhotos([...newUploads, ...ALL_BRIDAL_PHOTOS]);
         }
       } catch (err) {
@@ -227,10 +225,21 @@ export default function BridalShowcase({ isEmbedded = false }) {
     };
   }, []);
 
-  const activeHeroPhoto = bridalPhotos[activeHeroIdx] || bridalPhotos[0];
+  // Avoid duplicating photos already showcased (e.g. hero image) on homepage
+  const poolPhotos = useMemo(() => {
+    if (!isEmbedded || !Array.isArray(excludeUrls) || excludeUrls.length === 0) {
+      return bridalPhotos;
+    }
+    const excluded = new Set(excludeUrls.filter(Boolean));
+    const deduped = bridalPhotos.filter((p) => !excluded.has(p.url));
+    return deduped.length >= 6 ? deduped : bridalPhotos;
+  }, [bridalPhotos, isEmbedded, excludeUrls]);
+
+  const safeHeroIdx = Math.min(activeHeroIdx, Math.max(0, poolPhotos.length - 1));
+  const activeHeroPhoto = poolPhotos[safeHeroIdx] || poolPhotos[0];
 
   const getWhatsAppUrl = (packageOrLookTitle) => {
-    const label = packageOrLookTitle || 'Bridal Makeup';
+    const label = packageOrLookTitle || 'Bridal Makeup Consultation';
     const text = [
       `Namaste Anu Saini! I would like to inquire & book "${label}" at Enrich Sikar.`,
       `Event Date: [Enter Wedding / Event Date]`,
@@ -240,10 +249,17 @@ export default function BridalShowcase({ isEmbedded = false }) {
     return `https://wa.me/919667900313?text=${encodeURIComponent(text)}`;
   };
 
-  const filteredPhotos = useMemo(() => {
-    if (selectedCategory === 'all') return bridalPhotos;
-    return bridalPhotos.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory, bridalPhotos]);
+  // Embedded homepage shows 4-6 unique looks excluding the active hero selector photo
+  // Dedicated /bridal page shows the full category-filtered 16-look portfolio
+  const displayedGridPhotos = useMemo(() => {
+    if (isEmbedded) {
+      return poolPhotos
+        .filter((p) => p.url !== activeHeroPhoto?.url)
+        .slice(0, maxEmbeddedLooks);
+    }
+    if (selectedCategory === 'all') return poolPhotos;
+    return poolPhotos.filter((p) => p.category === selectedCategory);
+  }, [isEmbedded, poolPhotos, activeHeroPhoto, maxEmbeddedLooks, selectedCategory]);
 
   const openLightbox = (list, index) => {
     setLightboxState({
@@ -267,307 +283,248 @@ export default function BridalShowcase({ isEmbedded = false }) {
   };
 
   return (
-    <div className={`space-y-10 sm:space-y-14 ${isEmbedded ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}`}>
-      
-      {/* =========================================================================
-          HERO SPOTLIGHT: Large Featured Full-Width Bridal Look & Switcher Thumbnails
-          ========================================================================= */}
+    <div className={`space-y-8 sm:space-y-12 ${isEmbedded ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}`}>
+      {/* Consolidated Bridal Showcase Header & Interactive Spotlight */}
       <div className="space-y-6">
-        {/* Title Header */}
         <div className="text-center space-y-2 max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-rose-50 text-rose-800 border border-rose-200/90 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-rose-700" />
-            <span>Sikar's Premier Bridal Studio • Directed by Anu Saini</span>
-          </div>
+          <span className="text-xs font-bold text-[#900C3F] uppercase tracking-widest block">
+            Bridal Artistry • Directed by Anu Saini
+          </span>
           {isEmbedded ? (
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-stone-900 tracking-tight">
-              Bridal Makeup
+            <h2 className="text-[26px] sm:text-4xl font-serif font-bold text-[#1C1917] tracking-tight leading-tight">
+              Bridal Makeup &amp; Portfolio
             </h2>
           ) : (
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-stone-900 tracking-tight">
+            <h1 className="text-3xl sm:text-5xl font-serif font-bold text-[#1C1917] tracking-tight leading-tight">
               Bridal Makeup Studio in Sikar
             </h1>
           )}
-          <p className="text-xs sm:text-base text-stone-600 font-light">
-            Your special day, your perfect look. Royal Shekhawati poshak, HD airbrush, and couture bridal artistry.
+          <p className="text-sm sm:text-base text-stone-600">
+            Royal Shekhawati poshak draping, HD airbrush glam, and custom bridal styling crafted to stay luminous all ceremony.
           </p>
         </div>
 
-        {/* Featured Bridal Photo - 100% Completely Visible in True 3:4 Portrait Ratio */}
-        <div className="w-full max-w-md sm:max-w-lg md:max-w-xl mx-auto space-y-3.5">
-          
-          {/* Main Featured Photo Frame: object-contain with ambient backdrop ensures ZERO cropping */}
-          <div
-            onClick={() => openLightbox(bridalPhotos, activeHeroIdx)}
-            className="relative aspect-[3/4] w-full max-h-[540px] sm:max-h-[580px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl bg-stone-950 border border-stone-200/90 group cursor-pointer flex items-center justify-center mx-auto"
-          >
-            {/* Ambient Blurred Backdrop so letterboxing is luxurious */}
-            <img
-              src={resolveImageUrl(activeHeroPhoto.url, DEFAULT_SALON_PLACEHOLDER)}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none"
-            />
-
-            {/* Main Uncropped Photo: 100% visible from matha patti to poshak */}
-            <img
-              key={activeHeroPhoto.url}
-              src={resolveImageUrl(activeHeroPhoto.url, DEFAULT_SALON_PLACEHOLDER)}
-              alt={activeHeroPhoto.title}
-              className="relative z-1 w-full h-full object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.01]"
-              onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-            />
-
-            {/* Top Badges */}
-            <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 flex items-center justify-between z-10 pointer-events-auto">
-              <span className="text-[11px] font-bold text-white bg-rose-700/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-rose-400/30 shadow-md flex items-center gap-1.5">
-                <Sparkle className="w-3 h-3 text-amber-300 fill-current" />
-                <span>{activeHeroPhoto.tag}</span>
-              </span>
+        {/* Interactive Hero Spotlight */}
+        {activeHeroPhoto && (
+          <div className="w-full max-w-lg mx-auto space-y-4">
+            <div
+              onClick={() => openLightbox(poolPhotos, safeHeroIdx)}
+              className="relative aspect-[3/4] w-full max-h-[460px] sm:max-h-[540px] rounded-2xl overflow-hidden shadow-lg bg-stone-950 border border-[#C6A76A]/35 group cursor-pointer flex items-center justify-center mx-auto"
+            >
+              <img
+                src={resolveImageUrl(activeHeroPhoto.url, DEFAULT_SALON_PLACEHOLDER)}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
+              />
+              <img
+                key={activeHeroPhoto.url}
+                src={getOptimizedImageUrl(resolveImageUrl(activeHeroPhoto.url, DEFAULT_SALON_PLACEHOLDER), { width: 720 })}
+                alt={activeHeroPhoto.title}
+                loading="lazy"
+                decoding="async"
+                className="relative z-1 w-full h-full object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.01]"
+                onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+              />
 
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  openLightbox(bridalPhotos, activeHeroIdx);
+                  openLightbox(poolPhotos, safeHeroIdx);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white bg-stone-900/85 hover:bg-stone-900 backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-md hover:scale-105 active:scale-95"
-                title="View Fullscreen Photo"
-                aria-label="View photo in fullscreen lightbox"
+                className="absolute top-3 right-3 min-w-[44px] min-h-[44px] px-3 rounded-full text-xs font-semibold text-white bg-stone-950/75 hover:bg-stone-950 backdrop-blur-md border border-white/20 inline-flex items-center justify-center gap-1.5 z-10 cursor-pointer"
+                aria-label={`View ${activeHeroPhoto.title} in fullscreen`}
               >
-                <Maximize2 className="w-3.5 h-3.5 text-rose-300" />
-                <span>View Full Photo</span>
+                <Maximize2 className="w-3.5 h-3.5 text-[#C6A76A]" />
+                <span className="hidden sm:inline">View Full</span>
               </button>
             </div>
-          </div>
 
-          {/* Title & Description: Cleanly positioned BELOW the photo so nothing covers the bride */}
-          <div className="text-center space-y-1 px-2 pt-1">
-            <span className="text-[11px] font-bold text-rose-700 uppercase tracking-widest block">
-              {activeHeroPhoto.categoryLabel}
-            </span>
-            <h3 className="text-xl sm:text-2xl font-serif font-bold text-stone-900 tracking-tight">
-              {activeHeroPhoto.title}
-            </h3>
-            <p className="text-xs sm:text-sm text-stone-600 font-light max-w-lg mx-auto leading-relaxed">
-              {activeHeroPhoto.description}
-            </p>
-          </div>
-
-          {/* 5 Thumbnails Row in Natural Portrait 3:4 Aspect Ratio */}
-          <div className="space-y-1.5 pt-1">
-            <div className="flex items-center justify-between text-[11px] text-stone-500 px-0.5">
-              <span className="font-semibold text-stone-700 uppercase tracking-wider">
-                Featured Looks (Tap to switch):
+            {/* Active Look Title */}
+            <div className="text-center space-y-1 px-2">
+              <span className="text-[11px] font-bold text-[#900C3F] uppercase tracking-widest block">
+                {activeHeroPhoto.categoryLabel}
               </span>
+              <h3 className="text-lg sm:text-xl font-serif font-bold text-[#1C1917] tracking-tight">
+                {activeHeroPhoto.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 line-clamp-2 max-w-md mx-auto">
+                {activeHeroPhoto.description}
+              </p>
             </div>
 
-            <div className="grid grid-cols-5 gap-2 sm:gap-3">
-              {bridalPhotos.slice(0, 5).map((thumb, idx) => {
-                const isSelected = activeHeroIdx === idx;
-                return (
-                  <button
-                    key={thumb.id}
-                    type="button"
-                    onClick={() => setActiveHeroIdx(idx)}
-                    className={`group relative aspect-[3/4] rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 ${
-                      isSelected
-                        ? 'ring-2 ring-rose-700 ring-offset-2 ring-offset-white scale-[1.03] shadow-md'
-                        : 'border border-stone-200 opacity-80 hover:opacity-100 hover:scale-[1.01]'
-                    }`}
-                    aria-label={`Select ${thumb.title}`}
-                  >
-                    <img
-                      src={resolveImageUrl(thumb.url, DEFAULT_SALON_PLACEHOLDER)}
-                      alt={thumb.title}
-                      className="w-full h-full object-cover object-top"
-                      onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
-                    />
-                    <div className="absolute inset-0 bg-stone-950/20 group-hover:bg-transparent transition-colors" />
-                  </button>
-                );
-              })}
+            {/* 5 Interactive Look Selector Thumbnails */}
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-semibold text-stone-600 uppercase tracking-wider text-center">
+                Tap a signature look to preview
+              </p>
+              <div className="grid grid-cols-5 gap-2 sm:gap-3">
+                {poolPhotos.slice(0, 5).map((thumb, idx) => {
+                  const isSelected = safeHeroIdx === idx;
+                  return (
+                    <button
+                      key={thumb.id}
+                      type="button"
+                      onClick={() => setActiveHeroIdx(idx)}
+                      className={`min-h-[44px] relative aspect-[3/4] rounded-xl overflow-hidden cursor-pointer transition-all duration-200 ${
+                        isSelected
+                          ? 'ring-2 ring-[#900C3F] ring-offset-2 ring-offset-[#F8F4ED] shadow-md'
+                          : 'border border-stone-200 opacity-80 hover:opacity-100'
+                      }`}
+                      aria-label={`Select ${thumb.title}`}
+                      aria-pressed={isSelected}
+                    >
+                      <img
+                        src={getOptimizedImageUrl(resolveImageUrl(thumb.url, DEFAULT_SALON_PLACEHOLDER), { width: 220 })}
+                        alt={thumb.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-top"
+                        onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          {/* Direct Actions: Luxury Bridal Booking Console */}
-          <div className="w-full pt-2">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 max-w-2xl mx-auto">
-              {/* 1. Book on WhatsApp */}
+            {/* Primary Consultation & Portfolio CTAs (>=44px touch targets, uncompressed) */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1">
               <a
                 href={getWhatsAppUrl(`${activeHeroPhoto.title} bridal look`)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-12 inline-flex items-center justify-center gap-2 px-5 sm:px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-950/20 hover:shadow-lg transition-all cursor-pointer whitespace-nowrap active:scale-[0.98] group flex-1 sm:flex-initial"
-                title="Book this bridal look on WhatsApp"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all cursor-pointer w-full sm:w-auto"
               >
-                <MessageCircle className="w-4.5 h-4.5 fill-current shrink-0 group-hover:scale-110 transition-transform" />
-                <span>Book Look on WhatsApp</span>
+                <MessageCircle className="w-4 h-4 fill-current shrink-0" />
+                <span>Book Bridal Consultation</span>
               </a>
 
-              {/* 2. Direct Call Helpline */}
-              <a
-                href="tel:+919667900313"
-                className="h-12 inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-2xl bg-white hover:bg-stone-50 text-stone-800 font-semibold text-xs sm:text-sm border border-stone-200/90 shadow-2xs hover:border-stone-300 transition-all cursor-pointer whitespace-nowrap active:scale-[0.98] flex-1 sm:flex-initial"
-                title="Call Salon: +91 96679 00313"
-              >
-                <Phone className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Call: 96679 00313</span>
-              </a>
-
-              {/* 3. Dedicated Bridal Page */}
               {isEmbedded ? (
                 <Link
                   to="/bridal"
-                  className="h-12 inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 rounded-2xl bg-rose-50/80 hover:bg-rose-100/90 text-rose-900 font-semibold text-xs sm:text-sm border border-rose-200/80 shadow-2xs hover:border-rose-300 transition-all cursor-pointer whitespace-nowrap active:scale-[0.98] group flex-1 sm:flex-initial"
-                  title="Open dedicated bridal studio page"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-stone-50 text-[#900C3F] font-semibold text-sm border border-[#C6A76A]/50 shadow-2xs transition-colors w-full sm:w-auto"
                 >
-                  <Sparkles className="w-4 h-4 text-rose-700 shrink-0 group-hover:scale-110 transition-transform" />
-                  <span>Dedicated Bridal Page</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-rose-500 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                  <span>View Complete Bridal Portfolio</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </Link>
               ) : (
                 <a
-                  href="#portfolio"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="h-12 inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 rounded-2xl bg-rose-50/80 hover:bg-rose-100/90 text-rose-900 font-semibold text-xs sm:text-sm border border-rose-200/80 shadow-2xs hover:border-rose-300 transition-all cursor-pointer whitespace-nowrap active:scale-[0.98] group flex-1 sm:flex-initial"
-                  title="Explore all 16 bridal looks"
+                  href="tel:+919667900313"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-stone-50 text-[#1C1917] font-semibold text-sm border border-[#C6A76A]/50 shadow-2xs transition-colors w-full sm:w-auto"
                 >
-                  <Sparkles className="w-4 h-4 text-rose-700 shrink-0 group-hover:scale-110 transition-transform" />
-                  <span>Explore All Looks</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-rose-500 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                  <Phone className="w-4 h-4 text-[#900C3F] shrink-0" />
+                  <span>Call +91 96679 00313</span>
                 </a>
               )}
             </div>
-            <p className="text-[11px] text-stone-500 text-center pt-2">
-              Our salon desk confirms your bridal date, slot &amp; package details directly in WhatsApp chat.
-            </p>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* =========================================================================
-          PHOTO GALLERY: 16 Real Photos Completely Visible with "Book on WhatsApp" on Every Card
-          ========================================================================= */}
-      <div id="portfolio" className="space-y-6 pt-4 scroll-mt-20">
-        <div className="border-b border-stone-200/80 pb-3">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 uppercase tracking-wider">
-            <Camera className="w-3.5 h-3.5" />
-            <span>Real Brides of Enrich Atelier</span>
+      {/* Curated Portfolio Grid (4-6 unique looks on Home; full 16 looks with filter tabs on /bridal) */}
+      <div id="portfolio" className="space-y-5 scroll-mt-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span className="text-xs font-bold text-[#900C3F] uppercase tracking-wider block">
+              Real Brides of Enrich
+            </span>
+            <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1917] tracking-tight">
+              {isEmbedded ? 'Signature Bridal Looks' : 'Complete Bridal Portfolio'}
+            </h3>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 tracking-tight mt-0.5">
-            Bridal Portfolio
-          </h3>
+
+          {isEmbedded && (
+            <Link
+              to="/bridal"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#900C3F] hover:underline py-2"
+            >
+              <span>Explore All 16 Looks</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </Link>
+          )}
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none py-1">
-          {CATEGORY_TABS.map((tab) => {
-            const isActive = selectedCategory === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSelectedCategory(tab.id)}
-                className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-rose-700 text-white shadow-xs font-bold scale-[1.02]'
-                    : 'bg-white hover:bg-stone-100 text-stone-700 border border-stone-200/80'
-                }`}
-                aria-pressed={isActive}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        {/* Category Filter Tabs only on dedicated Bridal page */}
+        {!isEmbedded && (
+          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1">
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = selectedCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(tab.id)}
+                  className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#900C3F] text-white shadow-xs'
+                      : 'bg-white hover:bg-stone-50 text-[#1C1917] border border-stone-200'
+                  }`}
+                  aria-pressed={isActive}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        {/* Responsive Grid: 2 cols on Mobile, 4 cols on Desktop */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
-          {filteredPhotos.map((photo, idx) => (
+        {/* Responsive Grid */}
+        <div
+          className={`grid gap-3.5 sm:gap-5 ${
+            isEmbedded ? 'grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+          }`}
+        >
+          {displayedGridPhotos.map((photo, idx) => (
             <div
               key={photo.id}
-              className="group bg-white rounded-2xl sm:rounded-3xl border border-stone-200/90 overflow-hidden shadow-2xs hover:shadow-lg hover:border-rose-200 transition-all duration-300 flex flex-col"
+              className="group bg-white rounded-2xl border border-[#C6A76A]/30 overflow-hidden shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col"
             >
-              {/* Image Frame: Unobstructed, 3:4 portrait ratio matches photos */}
-              <div
-                onClick={() => openLightbox(filteredPhotos, idx)}
-                className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100 cursor-pointer"
+              <button
+                type="button"
+                onClick={() => openLightbox(displayedGridPhotos, idx)}
+                className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100 cursor-pointer block text-left"
+                aria-label={`View ${photo.title}`}
               >
                 <img
-                  src={getOptimizedImageUrl(resolveImageUrl(photo.url, DEFAULT_SALON_PLACEHOLDER), { width: 540 })}
+                  src={getOptimizedImageUrl(resolveImageUrl(photo.url, DEFAULT_SALON_PLACEHOLDER), { width: 520 })}
                   alt={photo.title}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-top group-hover:scale-104 transition-transform duration-500"
+                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
                 />
+              </button>
 
-                {/* Subtle top tag badge */}
-                <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
-                  <span className="text-[10px] font-bold text-white bg-stone-900/80 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-white/20 shadow-xs">
-                    {photo.tag}
-                  </span>
-                </div>
-
-                {/* Accessible Zoom Button on Photo */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openLightbox(filteredPhotos, idx);
-                  }}
-                  className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-stone-900/80 hover:bg-rose-700 text-white flex items-center justify-center backdrop-blur-xs transition-colors z-10 shadow-xs cursor-pointer"
-                  title="View Fullscreen Photo"
-                  aria-label={`View ${photo.title} in fullscreen`}
-                >
-                  <Eye className="w-4 h-4" />
-                </button>
-
-                {/* Subtle hover overlay hint only on desktop, never blocking photo on mobile */}
-                <div className="hidden sm:flex absolute inset-0 bg-stone-950/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center justify-center pointer-events-none">
-                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-stone-900/90 text-white text-xs font-semibold shadow-md">
-                    <Maximize2 className="w-3.5 h-3.5 text-rose-300" />
-                    <span>View Full Photo</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Card Footer: Cleanly positioned BELOW image so photo is never obscured */}
-              <div className="p-3 sm:p-4 flex flex-col justify-between flex-1 space-y-2.5">
-                <div className="space-y-0.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-700 block">
+              <div className="p-3 sm:p-4 flex flex-col justify-between flex-1 gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#900C3F] block">
                     {photo.categoryLabel}
                   </span>
-                  <h4 className="font-serif font-bold text-xs sm:text-sm text-stone-900 line-clamp-1 leading-snug">
+                  <h4 className="font-serif font-bold text-xs sm:text-sm text-[#1C1917] line-clamp-1 mt-0.5">
                     {photo.title}
                   </h4>
-                  <p className="text-[11px] text-stone-500 font-light line-clamp-1 leading-relaxed">
-                    {photo.description}
-                  </p>
                 </div>
 
-                {/* Direct WhatsApp Booking Button */}
-                <a
-                  href={getWhatsAppUrl(`${photo.title} bridal look`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold shadow-2xs transition-colors"
-                  title="Book this bridal look on WhatsApp"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
-                  <span>Book on WhatsApp</span>
-                </a>
+                {!isEmbedded && (
+                  <a
+                    href={getWhatsAppUrl(`${photo.title} bridal look`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
+                    <span>Book on WhatsApp</span>
+                  </a>
+                )}
               </div>
             </div>
           ))}
         </div>
       </div>
 
-            {/* Accessible Full-Screen Lightbox */}
+      {/* Accessible Fullscreen Lightbox */}
       {lightboxState.isOpen && (
         <PhotoLightbox
           mediaList={lightboxState.list}

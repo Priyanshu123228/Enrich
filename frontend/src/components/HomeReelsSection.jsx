@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Clock, Sparkles, Film, ArrowRight, Sparkle, ChevronDown, MessageCircle } from 'lucide-react';
+import { Play, Clock, Film, ArrowRight } from 'lucide-react';
 import { getVideoPosterUrl, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
 import { HoverVideoLayer } from './gallery/HoverVideoPreview';
 import { useHoverVideoPreview } from '../hooks/useHoverVideoPreview';
@@ -16,55 +16,46 @@ function formatVideoDuration(seconds) {
   return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 
-/**
- * Default fallback reels if backend has not loaded or is offline
- */
 const DEFAULT_FALLBACK_REELS = [
   {
     _id: 'fallback_reel_1',
     title: 'Couture Bridal Hair & Veil Placement',
-    category: 'Bridal Artistry',
+    category: 'Bridal',
     url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226953/enrich/direct_uploads/qkdiswgerwtf7heyyamp.mp4',
     thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226953/enrich/direct_uploads/qkdiswgerwtf7heyyamp.jpg',
     duration: 45,
-    description: 'Behind the scenes master styling for our royal bride featuring intricate crown braiding.'
+    description: 'Behind the scenes styling featuring intricate crown braiding and veil pinning.'
   },
   {
     _id: 'fallback_reel_2',
-    title: 'New Vibes, New Glow Studio Tour',
+    title: 'New Vibes Studio Tour',
     category: 'Salon Tour',
     url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226758/enrich/direct_uploads/qafpuiy3hlluqdftavcv.mp4',
     thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226758/enrich/direct_uploads/qafpuiy3hlluqdftavcv.jpg',
     duration: 36,
-    description: 'Step inside the newly renovated Enrich Beauty Salon at Sharda Heights, Sikar.'
+    description: 'Step inside Enrich Ladies Beauty Parlor at Sharda Heights, Sikar.'
   },
   {
     _id: 'fallback_reel_3',
-    title: 'Artisan Chrome Ombre Nail Process',
-    category: 'Nail Atelier',
+    title: 'Chrome Ombre Nail Art',
+    category: 'Nails',
     url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226670/enrich/direct_uploads/y96ogvxcfdc6iqbqs35j.mp4',
     thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226670/enrich/direct_uploads/y96ogvxcfdc6iqbqs35j.jpg',
     duration: 75,
-    description: 'Watch master nail technician craft mirror-finish French ombre nails in 4K.'
+    description: 'Mirror-finish French ombre gel nails sculpted in studio.'
   },
   {
     _id: 'fallback_reel_4',
-    title: 'Client Experience & Joyful Glow',
-    category: 'Transformations',
+    title: 'Client Experience & Glow',
+    category: 'Reviews',
     url: 'https://res.cloudinary.com/dzahy6r3o/video/upload/v1792226785/enrich/direct_uploads/vw13ercmaiu47gvomdxb.mp4',
     thumbnail: 'https://res.cloudinary.com/dzahy6r3o/video/upload/so_1,f_auto,q_auto:good,w_540,c_limit/v1792226785/enrich/direct_uploads/vw13ercmaiu47gvomdxb.jpg',
     duration: 20,
-    description: 'Real smiles, client love, and glowing transformation feedback at Enrich.'
+    description: 'Real smiles and glowing feedback from clients at Enrich.'
   }
 ];
 
-/**
- * Individual Smartphone Reel Card
- * 
- * Renders a lightweight compressed poster image first.
- * On desktop hover, plays a muted inline preview; full audio/modal loads on click/tap.
- */
-function HomeReelCard({ video, onSelectVideo, eager = false, isPreviewDisabled = false }) {
+function HomeReelCard({ video, onSelectVideo, isPreviewDisabled = false }) {
   const posterSrc = getVideoPosterUrl(video, DEFAULT_SALON_PLACEHOLDER, { width: 540 });
   const {
     videoSrc,
@@ -93,12 +84,9 @@ function HomeReelCard({ video, onSelectVideo, eager = false, isPreviewDisabled =
           handleActivate();
         }
       }}
-      className="group relative rounded-3xl overflow-hidden bg-stone-950 border border-stone-800/80 hover:border-rose-500 shadow-xl shadow-stone-900/10 hover:shadow-2xl hover:shadow-rose-950/25 hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between aspect-[9/16] cursor-pointer select-none active:scale-[0.98] ring-1 ring-black/5"
+      className="group relative rounded-2xl overflow-hidden bg-stone-950 border border-[#C6A76A]/25 hover:border-[#900C3F] shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between aspect-[9/16] w-[58vw] sm:w-[40vw] md:w-[30vw] lg:w-auto shrink-0 snap-start cursor-pointer select-none active:scale-[0.98]"
     >
-      {/* Smartphone Dynamic Island / Speaker Pill */}
-      <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-white/25 z-20 pointer-events-none transition-opacity group-hover:bg-white/40" />
-
-      {/* Background Media Container: Poster-first; silent video preview mounts only during desktop hover */}
+      {/* Background Media Container */}
       <div className="absolute inset-0 w-full h-full overflow-hidden bg-stone-950">
         <HoverVideoLayer
           posterSrc={posterSrc}
@@ -107,71 +95,47 @@ function HomeReelCard({ video, onSelectVideo, eager = false, isPreviewDisabled =
           shouldPlay={shouldRenderVideo}
           isPlaying={isPlaying}
           onPlayingChange={setIsPlaying}
-          loading={eager ? 'eager' : 'lazy'}
+          loading="lazy"
         />
-
-        {/* Cinematic Vignettes: Keep video center clear while enhancing text legibility */}
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-stone-950/80 via-stone-950/30 to-transparent pointer-events-none z-10" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-stone-950 via-stone-950/75 to-transparent pointer-events-none z-10" />
+        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-stone-950/75 via-stone-950/25 to-transparent pointer-events-none z-10" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-stone-950 via-stone-950/70 to-transparent pointer-events-none z-10" />
       </div>
 
-      {/* TOP OVERLAY BAR: Category Badge & Duration */}
-      <div className="relative p-3.5 sm:p-4 pt-5 flex items-center justify-between gap-2 z-10">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 text-stone-200 border border-white/15 text-[10px] sm:text-xs font-semibold backdrop-blur-md shadow-xs">
-          <Film className="w-3 h-3 text-rose-400" />
-          <span className="truncate max-w-[100px]">{video.category || 'Transformation'}</span>
+      {/* Top Overlay: Clean Non-Overflowing Category & Duration */}
+      <div className="relative p-3 flex items-center justify-between gap-2 z-10 min-w-0">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 text-stone-100 border border-white/15 text-[11px] font-medium backdrop-blur-xs min-w-0 max-w-[65%]">
+          <Film className="w-3 h-3 text-[#C6A76A] shrink-0" />
+          <span className="truncate">{video.category || 'Studio'}</span>
         </span>
 
-        <div className="flex items-center gap-1.5">
-          {video.duration ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 text-stone-200 text-[10px] sm:text-xs font-mono backdrop-blur-md border border-white/15 shadow-xs">
-              <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-rose-400" />
-              <span>{formatVideoDuration(video.duration)}</span>
-            </span>
-          ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-950/80 text-rose-300 text-[10px] font-mono border border-rose-800/60">
-              HD
-            </span>
-          )}
-        </div>
+        {video.duration ? (
+          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/60 text-stone-100 text-[11px] font-medium backdrop-blur-xs border border-white/15 shrink-0">
+            <Clock className="w-3 h-3 text-[#C6A76A] shrink-0" />
+            <span>{formatVideoDuration(video.duration)}</span>
+          </span>
+        ) : null}
       </div>
 
-      {/* CENTER GLOWING PLAY BUTTON (Fades cleanly out while hover preview is playing) */}
+      {/* Center Play Indicator */}
       <div
-        className={`relative flex items-center justify-center z-10 my-auto py-2 transition-all duration-300 pointer-events-none ${
+        className={`relative flex items-center justify-center z-10 my-auto transition-all duration-300 pointer-events-none ${
           isPlaying ? 'opacity-0 scale-75' : 'opacity-100 scale-100'
         }`}
       >
-        <div className="relative flex items-center justify-center">
-          <div className="absolute -inset-3.5 rounded-full bg-rose-600/35 blur-lg group-hover:scale-130 transition-transform duration-300" />
-          <div className="relative w-13 h-13 sm:w-15 sm:h-15 rounded-full bg-rose-600/90 text-white border-2 border-white/90 flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110 group-hover:bg-rose-500 backdrop-blur-md">
-            <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5 text-white" />
-          </div>
+        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#900C3F]/90 text-white border border-white/80 flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110">
+          <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5 text-white" />
         </div>
       </div>
 
-      {/* BOTTOM OVERLAY INFO: Title & Action Indicator */}
-      <div className="relative p-3.5 sm:p-4 z-10 space-y-1.5">
-        <h4 className="text-xs sm:text-sm font-serif font-bold text-white tracking-tight leading-snug line-clamp-2 drop-shadow-md group-hover:text-rose-200 transition-colors">
+      {/* Bottom Overlay: Title */}
+      <div className="relative p-3 sm:p-4 z-10 space-y-1 min-w-0">
+        <h3 className="text-sm font-serif font-bold text-white tracking-tight leading-snug line-clamp-2 drop-shadow-sm">
           {video.title || 'Studio Transformation'}
-        </h4>
-
-        {video.description && (
-          <p className="text-[11px] text-stone-300 font-light line-clamp-1 leading-snug">
-            {video.description}
-          </p>
-        )}
-
-        <div className="flex items-center justify-between pt-1 text-[11px] text-rose-300 font-medium">
-          <span className="inline-flex items-center gap-1 group-hover:text-white transition-colors">
-            <span>{isPlaying ? 'Click for Sound' : 'Tap to Play Reel'}</span>
-            <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-          </span>
-          <span className="text-[10px] text-stone-400 font-mono tracking-wider inline-flex items-center gap-1">
-            {isPlaying && <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />}
-            <span>{isPlaying ? 'PREVIEW' : 'HD STORY'}</span>
-          </span>
-        </div>
+        </h3>
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C6A76A]">
+          <span>{isPlaying ? 'Tap for sound' : 'Watch reel'}</span>
+          <ArrowRight className="w-3 h-3 shrink-0" />
+        </span>
       </div>
     </div>
   );
@@ -179,138 +143,65 @@ function HomeReelCard({ video, onSelectVideo, eager = false, isPreviewDisabled =
 
 /**
  * HomeReelsSection
- * 
- * Luminous Atelier Homepage Section with Smartphone Video Reels.
- * Uses compressed poster images on initial load; plays muted preview on hover and full video on tap.
+ *
+ * Mobile: Horizontal swipeable 9:16 carousel showing ~1.5-2 cards cleanly.
+ * Desktop: Clean 4-column showcase with muted hover preview & fullscreen playback.
  */
 export default function HomeReelsSection({
   videos = [],
   onSelectVideo = () => {},
   isPreviewDisabled = false
 }) {
-  const [showMore, setShowMore] = useState(false);
-
-  // Normalize full list of reels
-  const allAvailableReels = useMemo(() => {
+  const displayReels = useMemo(() => {
     const list = Array.isArray(videos) && videos.length > 0 ? videos : [];
     if (list.length >= 4) {
-      return list;
+      return list.slice(0, 6);
     }
-    // Pad with fallback if fewer than 4
     const existingIds = new Set(list.map((v) => v._id || v.id));
     const needed = 4 - list.length;
     const fillers = DEFAULT_FALLBACK_REELS.filter((f) => !existingIds.has(f._id)).slice(0, needed);
-    return [...list, ...fillers];
+    return [...list, ...fillers].slice(0, 4);
   }, [videos]);
-
-  // Display top 4 by default, or all when showMore is true
-  const displayReels = useMemo(() => {
-    if (showMore) {
-      return allAvailableReels;
-    }
-    return allAvailableReels.slice(0, 4);
-  }, [allAvailableReels, showMore]);
 
   return (
     <section
-      aria-label="Salon Video Reels and Transformations"
-      className="relative w-full bg-gradient-to-b from-[#F5EFEB] via-[#FAF7F2] to-[#FAF7F2] text-stone-900 py-12 sm:py-16 border-b border-stone-200/90 overflow-hidden"
+      aria-label="Studio Reels and Transformations"
+      className="bg-[#F8F4ED] text-[#1C1917] py-10 sm:py-16 lg:py-20 border-y border-stone-200/80"
     >
-      {/* Soft Ambient Radial Lights (Matching Homepage Luxury Palette) */}
-      <div className="absolute top-1/3 -left-20 w-96 h-96 bg-rose-200/40 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 -right-20 w-96 h-96 bg-amber-200/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#1c1917_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-10">
-        {/* SECTION HEADER */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 border-b border-stone-200/90 pb-5">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 border border-rose-200/90 text-rose-800 text-xs font-bold tracking-widest uppercase shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-rose-600 animate-pulse" />
-              <span>Studio Reels &bull; 4K Transformations</span>
-            </div>
-
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-stone-900 tracking-tight leading-[1.12]">
-              Real Transformations,{' '}
-              <span className="font-normal font-serif text-rose-900 italic">
-                Filmed Live
-              </span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        {/* Section Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="text-xs font-bold text-[#900C3F] uppercase tracking-widest block">
+              Studio Reels
+            </span>
+            <h2 className="text-[26px] sm:text-4xl font-serif font-bold text-[#1C1917] tracking-tight leading-tight">
+              Real Transformations, Filmed Live
             </h2>
-
+            <p className="text-sm text-stone-600 max-w-xl">
+              Watch our bridal artistry, nail work, and studio moments in motion.
+            </p>
           </div>
 
-          
+          <Link
+            to="/gallery?type=video"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 text-[#900C3F] border border-[#C6A76A]/50 font-semibold text-sm transition-colors shadow-2xs shrink-0 w-full sm:w-auto"
+          >
+            <span>View All Reels</span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
+          </Link>
         </div>
 
-        {/* REELS GRID (4 or Expanded All Reels) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 animate-in fade-in duration-300">
-          {displayReels.map((reel, idx) => (
+        {/* Horizontal Swipe Carousel on Mobile -> 4-Column Grid on Desktop */}
+        <div className="flex lg:grid lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6 overflow-x-auto lg:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-2 scrollbar-none">
+          {displayReels.slice(0, 4).map((reel) => (
             <HomeReelCard
               key={reel._id || reel.id || reel.title}
               video={reel}
-              eager={idx < 4}
               onSelectVideo={onSelectVideo}
               isPreviewDisabled={isPreviewDisabled}
             />
           ))}
-        </div>
-
-        {/* BOTTOM MORE REELS TOGGLE BUTTON */}
-        {allAvailableReels.length > 4 && (
-          <div className="flex justify-center pt-1">
-            <button
-              type="button"
-              onClick={() => setShowMore((prev) => !prev)}
-              className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-white hover:bg-rose-50 text-stone-800 hover:text-rose-800 border border-stone-200/90 hover:border-rose-300 text-xs font-bold shadow-2xs hover:shadow-xs transition-all cursor-pointer active:scale-98 group"
-            >
-              <Film className="w-4 h-4 text-rose-600" />
-              <span>
-                {showMore
-                  ? 'Show Top 4 Reels'
-                  : `More Reels (+${allAvailableReels.length - 4} More Transformations)`}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-stone-400 group-hover:text-rose-600 transition-transform duration-300 ${
-                  showMore ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-          </div>
-        )}
-
-        {/* LUXURY CONSULTATION ACTION STRIP */}
-        <div className="p-5 sm:p-7 rounded-3xl bg-white border border-stone-200/90 shadow-lg shadow-stone-900/5 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
-          <div className="space-y-1">
-            <div className="flex items-center justify-center sm:justify-start gap-2 text-rose-700 text-xs font-bold uppercase tracking-wider">
-              <Sparkle className="w-3.5 h-3.5 fill-rose-600 text-rose-600" />
-              <span>Expert Bridal & Beauty Care</span>
-            </div>
-            <h3 className="text-base sm:text-lg font-serif font-bold text-stone-900">
-              Inspired by a look in our studio reels?
-            </h3>
-            <p className="text-xs sm:text-sm text-stone-600 font-light max-w-xl">
-              Schedule a personalized consultation with our senior stylists at Sharda Heights, Sikar.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
-            <a
-              href="https://wa.me/919667900313?text=Hi%20Enrich%20Salon,%20I%20saw%20your%20styles%20and%20would%20like%20to%20book%20an%20appointment."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-950/20 transition-all active:scale-98"
-            >
-              <MessageCircle className="w-3.5 h-3.5 fill-current" />
-              <span>Book on WhatsApp</span>
-            </a>
-
-            <Link
-              to="/gallery"
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition-colors"
-            >
-              View Complete Gallery
-            </Link>
-          </div>
         </div>
       </div>
     </section>

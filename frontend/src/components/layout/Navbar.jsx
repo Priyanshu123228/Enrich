@@ -109,40 +109,40 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-stone-200/80 transition-all duration-300">
+    <nav className="sticky top-0 z-50 bg-[#F8F4ED]/95 backdrop-blur-md border-b border-[#C6A76A]/25 transition-all duration-300">
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-20 items-center">
+        <div className="flex justify-between h-16 md:h-[72px] items-center gap-2">
           
           {/* Logo Brand */}
           <div className="flex-shrink-0 flex items-center">
-            <Link to="/" className="flex items-center space-x-3 group cursor-pointer" onClick={handleNavClick}>
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-700 to-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-900/10 group-hover:scale-105 transition-transform duration-300">
-                <Scissors className="w-5 h-5" />
+            <Link to="/" className="flex items-center space-x-2.5 group cursor-pointer" onClick={handleNavClick}>
+              <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl md:rounded-2xl bg-[#900C3F] text-white flex items-center justify-center shadow-sm shadow-[#900C3F]/20 group-hover:scale-105 transition-transform duration-300 shrink-0">
+                <Scissors className="w-4.5 h-4.5 md:w-5 md:h-5" />
               </div>
               <div className="flex flex-col">
-                <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-stone-900 group-hover:text-rose-800 transition-colors">
+                <span className="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#1C1917] group-hover:text-[#900C3F] transition-colors leading-tight">
                   Enrich
                 </span>
-                <span className="text-xs tracking-wide text-stone-500 font-medium -mt-0.5">
-                  Beauty & Clinic · Sikar
+                <span className="text-[11px] tracking-wide text-stone-600 font-medium -mt-0.5 whitespace-nowrap">
+                  Beauty &amp; Clinic · Sikar
                 </span>
               </div>
             </Link>
           </div>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex lg:space-x-1 items-center">
+          <div className="hidden lg:flex lg:space-x-0.5 xl:space-x-1 items-center">
             {navLinks.map((link) => (
               <NavLink
                 key={link.name}
                 to={link.path}
                 onClick={() => handleNavClick(link.path)}
                 className={({ isActive }) =>
-                  `px-3.5 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 ${
+                  `px-2.5 xl:px-3.5 py-2 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 whitespace-nowrap ${
                     isActive
-                      ? 'bg-rose-50 text-rose-800 font-bold border border-rose-200/80 shadow-2xs'
-                      : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100/70'
+                      ? 'bg-[#900C3F]/10 text-[#900C3F] font-bold border border-[#900C3F]/25 shadow-2xs'
+                      : 'text-[#1C1917]/75 hover:text-[#900C3F] hover:bg-white/70'
                   }`
                 }
               >
@@ -152,7 +152,7 @@ export default function Navbar() {
           </div>
 
           {/* Right Action CTA & User Menu */}
-          <div className="hidden lg:flex items-center space-x-3">
+          <div className="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
             {isAuthenticated ? (
               <div className="relative" ref={userDropdownRef}>
                 <button
@@ -286,7 +286,7 @@ export default function Navbar() {
               href="https://wa.me/919667900313?text=Hi%20Enrich%20Salon,%20I%20would%20like%20to%20book%20an%20appointment."
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary px-5 py-2.5 rounded-lg whitespace-nowrap shadow-sm inline-flex items-center gap-2"
+              className="min-h-[44px] px-3.5 xl:px-5 py-2.5 rounded-xl whitespace-nowrap shadow-sm inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition-colors cursor-pointer"
               title="Book Appointment on WhatsApp"
             >
               <MessageCircle className="w-4 h-4 fill-current shrink-0" />
@@ -298,7 +298,7 @@ export default function Navbar() {
           <div className="flex lg:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-2xl text-stone-700 hover:text-rose-700 hover:bg-stone-100 focus:outline-none transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#1C1917] hover:text-[#900C3F] hover:bg-white/80 focus:outline-none transition-colors cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -309,18 +309,18 @@ export default function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-stone-200 px-5 pt-3 pb-8 space-y-4 shadow-lg animate-in slide-in-from-top-2 max-h-[85vh] overflow-y-auto">
-          <div className="flex flex-col space-y-1.5">
+        <div className="lg:hidden bg-[#F8F4ED] border-b border-[#C6A76A]/30 px-4 pt-3 pb-6 space-y-4 shadow-lg animate-in slide-in-from-top-2 max-h-[80vh] overflow-y-auto">
+          <div className="flex flex-col space-y-1">
             {navLinks.map((link) => (
               <NavLink
                 key={link.name}
                 to={link.path}
                 onClick={() => handleNavClick(link.path)}
                 className={({ isActive }) =>
-                  `block px-4 py-2.5 rounded-2xl text-sm font-semibold transition-colors ${
+                  `min-h-[44px] flex items-center px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'bg-rose-50 text-rose-800 font-bold border border-rose-200/80'
-                      : 'text-stone-700 hover:bg-stone-50 hover:text-rose-700'
+                      ? 'bg-[#900C3F]/10 text-[#900C3F] font-bold border border-[#900C3F]/25'
+                      : 'text-[#1C1917]/80 hover:bg-white hover:text-[#900C3F]'
                   }`
                 }
               >

@@ -1,16 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  MessageCircle,
   Scissors,
   Phone,
   Mail,
   MapPin,
   Clock,
   Star,
-  ArrowRight,
   ExternalLink,
-  CalendarCheck
+  ChevronDown
 } from 'lucide-react';
 import SocialIcon from '../common/SocialIcon';
 import socialService from '../../services/social.service';
@@ -18,18 +16,23 @@ import { SALON_CONFIG } from '../../config/salonConfig';
 
 export default function Footer() {
   const [socialLinks, setSocialLinks] = useState([]);
+  const [openSections, setOpenSections] = useState({
+    navigation: false,
+    hours: false,
+    contact: false
+  });
 
   useEffect(() => {
     let isMounted = true;
     const fetchSocial = async () => {
       try {
         const res = await socialService.getActiveSocialLinks();
-        if (isMounted && res && res.data) {
-          const list = Array.isArray(res.data) ? res.data : (res.data.data || []);
+        if (isMounted && res?.data) {
+          const list = Array.isArray(res.data) ? res.data : res.data.data || [];
           setSocialLinks(list);
         }
-      } catch (e) {
-        // Silently fallback to default social links
+      } catch {
+        // Fallback links render below
       }
     };
     fetchSocial();
@@ -38,303 +41,262 @@ export default function Footer() {
     };
   }, []);
 
-  // Calculate live salon opening status based on IST (Asia/Kolkata)
+  const toggleSection = (key) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
   const getSalonStatus = () => {
     try {
       const now = new Date();
       const istTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
       const minutes = istTime.getHours() * 60 + istTime.getMinutes();
-
-      // All 7 Days: 9:30 AM (570) to 7:30 PM (1170)
       if (minutes >= 570 && minutes < 1170) {
         return { isOpen: true, label: 'Open Now • Closes 7:30 PM' };
       }
       return {
         isOpen: false,
-        label: minutes < 570 ? 'Opens Today 9:30 AM' : 'Closed • Opens Tomorrow 9:30 AM'
+        label: minutes < 570 ? 'Opens Today 9:30 AM' : 'Closed • Opens 9:30 AM'
       };
-    } catch (_) {
+    } catch {
       return { isOpen: true, label: 'Open Daily 9:30 AM – 7:30 PM' };
     }
   };
 
-  const status = getSalonStatus();
+  const [status] = useState(() => getSalonStatus());
+  const [currentYear] = useState(() => new Date().getFullYear());
+
+  const fallbackSocials = [
+    { platform: 'instagram', displayName: 'Instagram', url: SALON_CONFIG.contact.instagram },
+    { platform: 'whatsapp', displayName: 'WhatsApp', url: SALON_CONFIG.contact.whatsapp },
+    { platform: 'facebook', displayName: 'Facebook', url: SALON_CONFIG.contact.facebook },
+    { platform: 'google', displayName: 'Google Profile', url: SALON_CONFIG.contact.googleMapsUrl },
+    { platform: 'threads', displayName: 'Threads', url: SALON_CONFIG.contact.threads }
+  ];
+
+  const effectiveSocials = socialLinks.length > 0 ? socialLinks : fallbackSocials;
 
   return (
-    <footer className="relative bg-[#FAF7F2] text-stone-700 border-t border-stone-200/80 pt-14 pb-24 md:pb-10 overflow-hidden">
-      
-      {/* Decorative Subtle Warm Ambient Glow */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-rose-100/25 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-stone-200/30 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        
-        {/* =========================================================================
-            MAIN 4-COLUMN FOOTER GRID
-            ========================================================================= */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
-          
-          {/* Column 1: Brand & Heritage (4 Cols on LG) */}
-          <div className="lg:col-span-4 space-y-4">
+    <footer className="bg-[#F8F4ED] text-[#1C1917]/80 border-t border-[#C6A76A]/30 pt-10 sm:pt-14 pb-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] md:pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+        {/* Main Footer Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 md:gap-8 lg:gap-10">
+          {/* Column 1: Brand Summary & Social Icons */}
+          <div className="lg:col-span-4 space-y-4 pb-4 md:pb-0 border-b md:border-b-0 border-stone-200/80">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-700 text-white flex items-center justify-center shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-[#900C3F] text-white flex items-center justify-center shadow-xs shrink-0">
                 <Scissors className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-xl font-bold tracking-tight text-stone-900 font-serif leading-none block">
-                  Enrich <span className="text-rose-700 font-serif italic">Beauty</span>
+                <span className="text-xl font-bold tracking-tight text-[#1C1917] font-serif leading-none block">
+                  Enrich <span className="text-[#900C3F] italic">Beauty</span>
                 </span>
-                <span className="text-[11px] font-medium tracking-wide text-stone-500 uppercase">
+                <span className="text-[11px] font-medium tracking-wide text-stone-600 uppercase">
                   Parlour &amp; Cosmetic Clinic
                 </span>
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
-              Premier beauty atelier &amp; cosmetic clinic in Sikar, Rajasthan. Specializing in advanced hair styling, clinical skincare rituals, bridal artistry, and luxury salon retail.
+            <p className="text-sm text-stone-600 leading-relaxed">
+              Premier beauty atelier &amp; cosmetic clinic in Sikar, Rajasthan specializing in bridal makeup, hair artistry, and clinical skincare.
             </p>
 
-            {/* Badges - Unified Cohesive Styling */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-white text-stone-700 border border-stone-200/80 shadow-2xs">
-                <Star className="w-3.5 h-3.5 fill-rose-600 text-rose-600" />
-                4.9★ Google Verified
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white text-[#1C1917] border border-[#C6A76A]/35">
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                4.9 ★ (512 Reviews)
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-white text-stone-700 border border-stone-200/80 shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white text-[#1C1917] border border-[#C6A76A]/35">
                 Est. 2018 • Sikar
               </span>
             </div>
 
-            {/* Social Media Links - Unified Palette */}
-            <div className="pt-2 space-y-2">
-              <p className="text-xs font-semibold tracking-wider text-stone-900 uppercase">
-                Connect Online
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {socialLinks && socialLinks.length > 0 ? (
-                  socialLinks.map((link) => (
-                    <a
-                      key={link._id || link.platform}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200/80 hover:border-rose-300 flex items-center justify-center transition-all duration-200 hover:scale-105 shadow-2xs"
-                      title={`${link.displayName} - ${link.handle || link.url}`}
-                    >
-                      <SocialIcon platform={link.platform} className="w-4 h-4" />
-                    </a>
-                  ))
-                ) : (
-                  <>
-                    <a
-                      href={SALON_CONFIG.contact.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200/80 hover:border-rose-300 flex items-center justify-center transition-all hover:scale-105 shadow-2xs"
-                      title="Instagram"
-                    >
-                      <SocialIcon platform="instagram" className="w-4 h-4" />
-                    </a>
-                    <a
-                      href={SALON_CONFIG.contact.threads || 'https://www.threads.com/@enrich_beauty25'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200/80 hover:border-rose-300 flex items-center justify-center transition-all hover:scale-105 shadow-2xs"
-                      title="Threads"
-                    >
-                      <SocialIcon platform="threads" className="w-4 h-4" />
-                    </a>
-                    <a
-                      href={SALON_CONFIG.contact.whatsapp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200/80 hover:border-rose-300 flex items-center justify-center transition-all hover:scale-105 shadow-2xs"
-                      title="WhatsApp"
-                    >
-                      <SocialIcon platform="whatsapp" className="w-4 h-4" />
-                    </a>
-                    <a
-                      href={SALON_CONFIG.contact.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-stone-700 hover:text-rose-700 border border-stone-200/80 hover:border-rose-300 flex items-center justify-center transition-all hover:scale-105 shadow-2xs"
-                      title="Facebook"
-                    >
-                      <SocialIcon platform="facebook" className="w-4 h-4" />
-                    </a>
-                  </>
-                )}
-              </div>
+            {/* Social Icons Row */}
+            <div className="flex flex-wrap gap-2 pt-1">
+              {effectiveSocials.map((link) => (
+                <a
+                  key={link._id || link.platform}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Enrich on ${link.displayName || link.platform}`}
+                  title={link.displayName || link.platform}
+                  className="min-w-[44px] min-h-[44px] rounded-xl bg-white hover:bg-[#900C3F] text-[#1C1917] hover:text-white border border-[#C6A76A]/40 hover:border-[#900C3F] flex items-center justify-center transition-colors shadow-2xs"
+                >
+                  <SocialIcon platform={link.platform} className="w-4 h-4" />
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Column 2: Navigation Links (2.5 Cols on LG) */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-bold text-stone-900 tracking-wider uppercase">
+          {/* Column 2: Quick Navigation (Accordion on Mobile) */}
+          <div className="lg:col-span-2 border-b md:border-b-0 border-stone-200/80 pb-2 md:pb-0">
+            <button
+              type="button"
+              onClick={() => toggleSection('navigation')}
+              aria-expanded={openSections.navigation}
+              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left text-xs font-bold text-[#1C1917] tracking-wider uppercase cursor-pointer"
+            >
+              <span>Quick Navigation</span>
+              <ChevronDown
+                className={`w-4 h-4 text-[#900C3F] transition-transform ${
+                  openSections.navigation ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            <h3 className="hidden md:block text-xs font-bold text-[#1C1917] tracking-wider uppercase mb-4">
               Quick Navigation
             </h3>
-            <ul className="space-y-2 text-xs sm:text-sm font-medium">
+
+            <ul
+              className={`${
+                openSections.navigation ? 'block' : 'hidden'
+              } md:block space-y-2 pb-3 md:pb-0 text-sm font-medium`}
+            >
               {[
                 { name: 'Home', path: '/' },
                 { name: 'Services', path: '/services' },
-                { name: 'Bridal Artistry', path: '/#bridal' },
-                { name: 'Cosmetics & Retail', path: '/cosmetics' },
-                { name: 'Salon Gallery & Media', path: '/gallery' },
-                { name: 'About Our Studio', path: '/about' },
-                { name: 'Contact Us', path: '/contact' }
+                { name: 'Bridal Artistry', path: '/bridal' },
+                { name: 'Cosmetics', path: '/cosmetics' },
+                { name: 'Gallery', path: '/gallery' },
+                { name: 'About Studio', path: '/about' },
+                { name: 'Contact', path: '/contact' }
               ].map((item) => (
                 <li key={item.path}>
                   <Link
                     to={item.path}
-                    className="group inline-flex items-center text-stone-600 hover:text-rose-700 transition-colors"
+                    className="inline-flex items-center min-h-[36px] text-stone-700 hover:text-[#900C3F] transition-colors"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-stone-300 group-hover:bg-rose-600 mr-2 transition-colors shrink-0" />
-                    <span>{item.name}</span>
+                    {item.name}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 3: Opening Hours & Live Status (3 Cols on LG) */}
-          <div className="lg:col-span-3 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold text-stone-900 tracking-wider uppercase flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-rose-700" />
+          {/* Column 3: Salon Hours (Accordion on Mobile) */}
+          <div className="lg:col-span-3 border-b md:border-b-0 border-stone-200/80 pb-2 md:pb-0">
+            <button
+              type="button"
+              onClick={() => toggleSection('hours')}
+              aria-expanded={openSections.hours}
+              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left text-xs font-bold text-[#1C1917] tracking-wider uppercase cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#900C3F]" />
                 Salon Hours
-              </h3>
-            </div>
-
-            {/* Live Status Pill - Harmonized with overall palette */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white text-stone-700 border border-stone-200/80 shadow-2xs">
-              <span className={`w-2 h-2 rounded-full ${status.isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-stone-400'}`} />
-              <span className="font-semibold text-stone-800">{status.label}</span>
-            </div>
-
-            {/* Timings Card */}
-            <div className="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-2.5 shadow-2xs text-xs sm:text-sm">
-              <div className="flex justify-between items-center text-stone-700 pb-2 border-b border-stone-100">
-                <span className="font-semibold text-stone-900">Mon – Fri</span>
-                <span className="font-medium text-stone-600">{SALON_CONFIG.hours.weekday}</span>
-              </div>
-              <div className="flex justify-between items-center text-stone-700 pb-2 border-b border-stone-100">
-                <span className="font-semibold text-stone-900">Saturday</span>
-                <span className="font-medium text-stone-600">{SALON_CONFIG.hours.saturday}</span>
-              </div>
-              <div className="flex justify-between items-center text-stone-700">
-                <span className="font-semibold text-stone-900">Sunday</span>
-                <span className="font-medium text-stone-600">{SALON_CONFIG.hours.sunday}</span>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-stone-500 font-light flex items-center gap-1.5">
-              <CalendarCheck className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-              <span>Walk-ins &amp; scheduled appointments welcome</span>
-            </p>
-          </div>
-
-          {/* Column 4: Salon Location & Concierge (3 Cols on LG) */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-bold text-stone-900 tracking-wider uppercase">
-              Salon Location
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-[#900C3F] transition-transform ${
+                  openSections.hours ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            <h3 className="hidden md:flex items-center gap-1.5 text-xs font-bold text-[#1C1917] tracking-wider uppercase mb-4">
+              <Clock className="w-3.5 h-3.5 text-[#900C3F]" />
+              <span>Salon Hours</span>
             </h3>
 
-            <div className="space-y-3 text-xs sm:text-sm">
-              {/* Address */}
-              <div className="flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white text-rose-700 border border-stone-200/80 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
-                  <MapPin className="w-4 h-4" />
+            <div className={`${openSections.hours ? 'block' : 'hidden'} md:block space-y-3 pb-3 md:pb-0`}>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#1C1917] border border-[#C6A76A]/35">
+                <span className={`w-2 h-2 rounded-full ${status.isOpen ? 'bg-emerald-500' : 'bg-stone-400'}`} />
+                <span>{status.label}</span>
+              </div>
+
+              <div className="bg-white rounded-xl border border-[#C6A76A]/25 p-3.5 space-y-2 text-xs sm:text-sm">
+                <div className="flex justify-between items-center pb-1.5 border-b border-stone-100">
+                  <span className="font-semibold text-[#1C1917]">Mon – Fri</span>
+                  <span className="text-stone-600">{SALON_CONFIG.hours.weekday}</span>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-stone-700 leading-snug font-medium">
+                <div className="flex justify-between items-center pb-1.5 border-b border-stone-100">
+                  <span className="font-semibold text-[#1C1917]">Saturday</span>
+                  <span className="text-stone-600">{SALON_CONFIG.hours.saturday}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="font-semibold text-[#1C1917]">Sunday</span>
+                  <span className="text-stone-600">{SALON_CONFIG.hours.sunday}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Column 4: Contact Information (Accordion on Mobile) */}
+          <div className="lg:col-span-3 border-b md:border-b-0 border-stone-200/80 pb-2 md:pb-0">
+            <button
+              type="button"
+              onClick={() => toggleSection('contact')}
+              aria-expanded={openSections.contact}
+              className="md:hidden w-full min-h-[44px] flex items-center justify-between text-left text-xs font-bold text-[#1C1917] tracking-wider uppercase cursor-pointer"
+            >
+              <span>Contact Information</span>
+              <ChevronDown
+                className={`w-4 h-4 text-[#900C3F] transition-transform ${
+                  openSections.contact ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            <h3 className="hidden md:block text-xs font-bold text-[#1C1917] tracking-wider uppercase mb-4">
+              Contact Information
+            </h3>
+
+            <div className={`${openSections.contact ? 'block' : 'hidden'} md:block space-y-3 pb-3 md:pb-0 text-sm`}>
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-[#900C3F] shrink-0 mt-1" />
+                <div className="space-y-1 min-w-0">
+                  <p className="text-stone-700 leading-snug text-xs sm:text-sm break-words">
                     {SALON_CONFIG.contact.address}
                   </p>
                   <a
                     href={SALON_CONFIG.contact.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center text-xs font-semibold text-rose-700 hover:text-rose-800 transition-colors pt-0.5"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#900C3F] hover:underline"
                   >
-                    <span>View on Google Maps</span>
-                    <ExternalLink className="w-3 h-3 ml-1" />
+                    <span>Google Maps</span>
+                    <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
               </div>
 
-              {/* Phone */}
-              <div className="flex items-center gap-2.5 pt-1">
-                <div className="w-8 h-8 rounded-xl bg-white text-rose-700 border border-stone-200/80 shadow-2xs flex items-center justify-center shrink-0">
-                  <Phone className="w-4 h-4" />
-                </div>
+              <div className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-[#900C3F] shrink-0" />
                 <a
                   href={SALON_CONFIG.contact.phoneTel}
-                  className="font-semibold text-stone-900 hover:text-rose-700 transition-colors"
+                  className="font-semibold text-[#1C1917] hover:text-[#900C3F] transition-colors text-xs sm:text-sm"
                 >
-                  {SALON_CONFIG.contact.phone}
+                  {SALON_CONFIG.contact.phoneFormatted}
                 </a>
               </div>
 
-              {/* Email */}
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white text-rose-700 border border-stone-200/80 shadow-2xs flex items-center justify-center shrink-0">
-                  <Mail className="w-4 h-4" />
-                </div>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Mail className="w-4 h-4 text-[#900C3F] shrink-0" />
                 <a
                   href={SALON_CONFIG.contact.emailMailto}
-                  className="text-stone-700 hover:text-rose-700 font-medium truncate transition-colors"
+                  className="text-stone-700 hover:text-[#900C3F] font-medium break-all text-xs sm:text-sm transition-colors"
                 >
                   {SALON_CONFIG.contact.email}
                 </a>
               </div>
             </div>
-
-            {/* Quick Action Button - WhatsApp */}
-            <div className="pt-2">
-              <a
-                href="https://wa.me/919667900313?text=Hi%20Enrich%20Salon,%20I%20would%20like%20to%20book%20an%20appointment."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs tracking-wide shadow-sm shadow-emerald-950/10 hover:shadow-md transition-all duration-200"
-              >
-                <MessageCircle className="w-4 h-4 fill-current mr-2" />
-                <span>Book on WhatsApp</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            </div>
           </div>
-
         </div>
 
-        {/* =========================================================================
-            BOTTOM BAR
-            ========================================================================= */}
-        <div className="pt-8 border-t border-stone-200/80 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-stone-500 lg:pr-40 sm:pr-32">
-          
+        {/* Legal & Bottom Bar */}
+        <div className="pt-6 border-t border-stone-200/80 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-stone-600 lg:pr-44">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-            <p>
-              © {new Date().getFullYear()} {SALON_CONFIG.business.name}. All rights reserved.
-            </p>
-            <span className="hidden sm:inline text-stone-300">•</span>
+            <p>© {currentYear} {SALON_CONFIG.business.name}. All rights reserved.</p>
             <div className="flex items-center gap-3">
-              <Link to="/privacy-policy" className="hover:text-rose-700 transition-colors">
+              <Link to="/privacy-policy" className="hover:text-[#900C3F] transition-colors">
                 Privacy Policy
               </Link>
               <span>•</span>
-              <Link to="/terms-and-conditions" className="hover:text-rose-700 transition-colors">
+              <Link to="/terms-and-conditions" className="hover:text-[#900C3F] transition-colors">
                 Terms &amp; Conditions
               </Link>
             </div>
           </div>
 
-          <p className="flex items-center gap-1.5 text-stone-600 font-medium">
-            <span>Appointments &amp; Walk-ins Welcome</span>
-            <span>•</span>
-            <span className="font-semibold text-stone-800">Chandpol, Sikar</span>
-          </p>
-
+          <p className="text-stone-600 font-medium">Chandpol, Sikar • Rajasthan</p>
         </div>
-
       </div>
     </footer>
   );

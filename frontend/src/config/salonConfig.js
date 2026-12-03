@@ -19,8 +19,8 @@ export const SALON_CONFIG = {
   // Hero Section Visual
   hero: {
     // 💡 Paste your photo URL here (online link, Cloudinary URL, or local public path like '/hero.jpg')
-    imageUrl: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=1200&q=80',
-    altText: 'Enrich Beauty Parlour & Aesthetic Clinic Sikar',
+    imageUrl: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227018/enrich/direct_uploads/vyyui5c3eyspxjmmrncu.jpg',
+    altText: 'Enrich Ladies Beauty Parlor & Cosmetic Clinic Sikar Bridal Makeup',
   },
 
   // Business Identity
@@ -55,7 +55,7 @@ export const SALON_CONFIG = {
     directionsHint: 'Near Ramlila Maidan and Parshuram Park, Chandpol. Dedicated parking and easy premises access.',
     googleMapsUrl: 'https://www.google.com/maps/place/Enrich+Ladies+Beauty+Parlor/@27.6053398,75.1384512,17z/data=!3m1!4b1!4m6!3m5!1s0x396ca5b1f3574153:0x25aebec5e5e3b1fa!8m2!3d27.6053398!4d75.1384512!16s%2Fg%2F11h4_bw5rk',
     writeReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJU0FX87GlbDkR-rHj5cW-riU',
-    mapEmbedUrl: 'https://maps.google.com/maps?q=Sharda+Heights,+near+Ramlila+Maidan,+Chandpol,+Sikar,+Rajasthan+332001&t=&z=16&ie=UTF8&iwloc=&output=embed',
+    mapEmbedUrl: 'https://maps.google.com/maps?q=Enrich+Ladies+Beauty+Parlor,+Sharda+Heights,+Chandpol,+Sikar,+Rajasthan+332001&t=&z=16&ie=UTF8&iwloc=&output=embed',
   },
 
     // Operating Hours
@@ -74,7 +74,7 @@ export const SALON_CONFIG = {
     transitHint: 'Conveniently accessible near Ramlila Maidan / Parshuram Park, Chandpol, Sikar.',
     parkingHint: 'Dedicated customer parking spaces available in front of the premises.',
     googleMapsUrl: 'https://www.google.com/maps/place/Enrich+Ladies+Beauty+Parlor/@27.6053398,75.1384512,17z/data=!3m1!4b1!4m6!3m5!1s0x396ca5b1f3574153:0x25aebec5e5e3b1fa!8m2!3d27.6053398!4d75.1384512!16s%2Fg%2F11h4_bw5rk',
-    mapEmbedUrl: 'https://maps.google.com/maps?q=Sharda+Heights,+near+Ramlila+Maidan,+Chandpol,+Sikar,+Rajasthan+332001&t=&z=16&ie=UTF8&iwloc=&output=embed',
+    mapEmbedUrl: 'https://maps.google.com/maps?q=Enrich+Ladies+Beauty+Parlor,+Sharda+Heights,+Chandpol,+Sikar,+Rajasthan+332001&t=&z=16&ie=UTF8&iwloc=&output=embed',
   },
 
   transit: {
@@ -227,7 +227,7 @@ export const SALON_CONFIG = {
       price: 3499,
       discountPrice: 2999,
       description: 'Full pre-wedding grooming package: custom D-tan, radiant facial clean-up, full waxing, and nail care for the bride and family.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
+      image: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Pre-Event Glow', 'Full Body Prep', 'Complete Family Grooming']
     },
@@ -335,7 +335,7 @@ export const SALON_CONFIG = {
       price: 4999,
       discountPrice: 3999,
       description: '100% human remy hair extensions: clip-on, micro-ring, or tape-in extensions for instant length, thickness, and volume.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
+      image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['100% Remy Human Hair', 'Heat-Stylable', 'Seamless Color Blend']
     },
@@ -348,7 +348,7 @@ export const SALON_CONFIG = {
       price: 399,
       discountPrice: 299,
       description: 'Precision layered cut, feather cut, blunt bob, or split-ends trim finished with a high-volume bouncy blowdry.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
+      image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Personalized Consultation', 'Scalp Wash', 'Thermal Blowdry Finish']
     },
@@ -361,7 +361,7 @@ export const SALON_CONFIG = {
       price: 299,
       discountPrice: 199,
       description: 'Therapeutic scalp wash with sulfate-free salon shampoo, followed by deep conditioning hair mask and blast dry.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
+      image: 'https://images.unsplash.com/photo-1526045478516-99145907023c?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Relaxing Scalp Wash', 'Hydrating Hair Mask', 'Fresh Blowdry']
     },
@@ -430,7 +430,7 @@ export const SALON_CONFIG = {
       price: 1199,
       discountPrice: 999,
       description: 'Full arms, full legs, underarms, and stomach waxing using premium painless Rica Italian wax or organic honey wax.',
-      image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=75',
+      image: 'https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Gentle Rica Wax', 'Tan-Free Smooth Skin', 'Post-Wax Soothing Lotion']
     },
@@ -443,7 +443,7 @@ export const SALON_CONFIG = {
       price: 199,
       discountPrice: 149,
       description: 'Hygienic single-use dermaplaning facial razor or grooming for smooth peach-fuzz free foundation base.',
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=75',
+      image: 'https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Sterilized Single-Use Blade', 'Soothing Aloe Vera', 'Flawless Base Prep']
     },

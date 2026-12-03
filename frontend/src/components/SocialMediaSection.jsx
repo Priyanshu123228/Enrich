@@ -1,77 +1,93 @@
-import React, { useEffect, useState } from 'react';
-import { ExternalLink, Sparkles, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import SocialIcon from './common/SocialIcon';
 import socialService from '../services/social.service';
+import { SALON_CONFIG } from '../config/salonConfig';
+import { getOptimizedImageUrl, resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
 
-const PLATFORM_STYLES = {
-  instagram: {
-    accentColor: '#E1306C',
-    gradient: 'from-pink-500/10 via-rose-500/5 to-amber-500/10',
-    borderHover: 'hover:border-pink-300',
-    badge: 'Trending Looks & Reels',
-    buttonText: 'Follow on Instagram'
+const FALLBACK_SOCIAL_LINKS = [
+  {
+    platform: 'instagram',
+    displayName: 'Instagram',
+    handle: '@enrich_beauty25',
+    url: SALON_CONFIG.contact.instagram
   },
-  facebook: {
-    accentColor: '#1877F2',
-    gradient: 'from-blue-600/10 via-sky-500/5 to-transparent',
-    borderHover: 'hover:border-blue-300',
-    badge: 'Community & Updates',
-    buttonText: 'Visit Facebook Page'
+  {
+    platform: 'whatsapp',
+    displayName: 'WhatsApp',
+    handle: '+91 96679 00313',
+    url: SALON_CONFIG.contact.whatsapp
   },
-  threads: {
-    accentColor: '#1F2937',
-    gradient: 'from-stone-500/10 via-stone-400/5 to-transparent',
-    borderHover: 'hover:border-stone-400',
-    badge: 'Salon Daily Stories',
-    buttonText: 'Follow on Threads'
+  {
+    platform: 'facebook',
+    displayName: 'Facebook',
+    handle: 'Enrich Parlour Sikar',
+    url: SALON_CONFIG.contact.facebook
   },
-  youtube: {
-    accentColor: '#E11D48',
-    gradient: 'from-rose-600/10 via-orange-500/5 to-transparent',
-    borderHover: 'hover:border-rose-300',
-    badge: 'Makeover Tutorials',
-    buttonText: 'Watch on YouTube'
+  {
+    platform: 'google',
+    displayName: 'Google Profile',
+    handle: '4.9 ★ Reviews',
+    url: SALON_CONFIG.contact.googleMapsUrl
   },
-  whatsapp: {
-    accentColor: '#16A34A',
-    gradient: 'from-emerald-500/10 via-teal-500/5 to-transparent',
-    borderHover: 'hover:border-emerald-300',
-    badge: 'VIP Concierge',
-    buttonText: 'Chat on WhatsApp'
-  },
-  google: {
-    accentColor: '#2563EB',
-    gradient: 'from-blue-500/10 via-amber-500/5 to-emerald-500/10',
-    borderHover: 'hover:border-blue-300',
-    badge: '4.9★ Google Reviews',
-    buttonText: 'View on Google Maps'
-  },
-  tiktok: {
-    accentColor: '#0F172A',
-    gradient: 'from-cyan-500/10 via-pink-500/5 to-transparent',
-    borderHover: 'hover:border-stone-400',
-    badge: 'Styling Shorts',
-    buttonText: 'Watch on TikTok'
+  {
+    platform: 'threads',
+    displayName: 'Threads',
+    handle: '@enrich_beauty25',
+    url: SALON_CONFIG.contact.threads
   }
-};
+];
 
+const INSTAGRAM_PREVIEW_MEDIA = [
+  {
+    id: 'ig_preview_1',
+    title: 'Caramel Balayage & Keratin',
+    url: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227109/enrich/direct_uploads/arg8v55hqkviehqtnnla.jpg'
+  },
+  {
+    id: 'ig_preview_2',
+    title: 'Chrome Ombre Nail Art',
+    url: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227133/enrich/direct_uploads/kd6tsvhna4fisdod4o43.jpg'
+  },
+  {
+    id: 'ig_preview_3',
+    title: 'Pastel Double-Veil Bridal Look',
+    url: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227096/enrich/direct_uploads/xtesfwcvix3ahpjwbyls.jpg'
+  },
+  {
+    id: 'ig_preview_4',
+    title: 'Soft Glam Rajputana Bridal',
+    url: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227056/enrich/direct_uploads/irxsb86saihhpru4s5i6.jpg'
+  }
+];
+
+/**
+ * Compact SocialMediaSection
+ *
+ * Preserves Instagram, WhatsApp, Facebook, Google Business Profile & Threads links
+ * with accessible labels and a compact existing-media Instagram strip.
+ */
 export default function SocialMediaSection() {
-  const [socialLinks, setSocialLinks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [socialLinks, setSocialLinks] = useState(FALLBACK_SOCIAL_LINKS);
 
   useEffect(() => {
     let isMounted = true;
     const fetchSocialLinks = async () => {
       try {
         const res = await socialService.getActiveSocialLinks();
-        if (isMounted && res && res.data) {
-          const list = Array.isArray(res.data) ? res.data : (res.data.data || []);
-          setSocialLinks(list);
+        const list = Array.isArray(res?.data) ? res.data : res?.data?.data || [];
+        if (isMounted && list.length > 0) {
+          // Ensure Google & Threads remain included if backend omitted them
+          const merged = [...list];
+          FALLBACK_SOCIAL_LINKS.forEach((fb) => {
+            if (!merged.some((item) => item.platform?.toLowerCase() === fb.platform)) {
+              merged.push(fb);
+            }
+          });
+          setSocialLinks(merged);
         }
       } catch (err) {
-        console.warn('Social media links could not be loaded:', err?.message || err);
-      } finally {
-        if (isMounted) setLoading(false);
+        console.warn('Social media links fallback active:', err?.message || err);
       }
     };
 
@@ -81,151 +97,80 @@ export default function SocialMediaSection() {
     };
   }, []);
 
-  if (loading) {
-    return (
-      <section className="bg-[#FAF7F2] py-20 border-y border-stone-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <div className="h-4 w-32 bg-stone-200 rounded-full mx-auto animate-pulse" />
-            <div className="h-8 w-64 bg-stone-200 rounded-lg mx-auto animate-pulse" />
-            <div className="h-4 w-80 bg-stone-200 rounded-md mx-auto animate-pulse" />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="h-56 bg-white/80 rounded-2xl animate-pulse border border-stone-200 shadow-xs" />
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (!socialLinks || socialLinks.length === 0) {
-    return null;
-  }
-
-  const primaryPlatform = socialLinks.find((l) => l.platform === 'instagram') || socialLinks[0];
+  const instagramUrl =
+    socialLinks.find((l) => l.platform?.toLowerCase() === 'instagram')?.url ||
+    SALON_CONFIG.contact.instagram;
 
   return (
-    <section id="social-journey" className="relative bg-gradient-to-b from-[#FAF7F2] via-[#F5EFE6] to-[#FAF7F2] text-stone-900 py-20 sm:py-24 border-y border-stone-200/80 overflow-hidden">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-rose-200/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-80 h-80 bg-amber-100/40 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-800 text-xs font-bold tracking-widest uppercase shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-rose-600" />
-            <span>Connect & Explore</span>
+    <section
+      id="social-journey"
+      aria-label="Connect with Enrich Beauty Parlour on social media"
+      className="bg-[#F8F4ED] text-[#1C1917] py-10 sm:py-16 lg:py-20 border-t border-stone-200/80"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-1.5 max-w-xl">
+            <span className="text-xs font-bold text-[#900C3F] uppercase tracking-widest block">
+              Follow Enrich
+            </span>
+            <h2 className="text-[26px] sm:text-4xl font-serif font-bold text-[#1C1917] tracking-tight leading-tight">
+              Connect With Our Studio
+            </h2>
+            <p className="text-sm text-stone-600">
+              Daily bridal transformations, beauty tips, and client stories on Instagram and across our channels.
+            </p>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-serif font-bold text-stone-900 tracking-tight">
-            Follow Our <span className="text-rose-700 italic font-serif">Journey</span>
-          </h2>
-
-        </div>
-
-        {/* Social Platforms Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-          {socialLinks.map((link) => {
-            const platformKey = link.platform?.toLowerCase() || 'other';
-            const style = PLATFORM_STYLES[platformKey] || {
-              accentColor: '#BE185D',
-              gradient: 'from-rose-50/60 to-transparent',
-              borderHover: 'hover:border-rose-300',
-              badge: 'Official Channel',
-              buttonText: `Visit ${link.displayName}`
-            };
-
-            return (
-              <a
-                key={link._id || link.platform}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`Open ${link.displayName} (${link.url})`}
-                className={`group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-white/95 border border-stone-200/90 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-stone-200/80 cursor-pointer overflow-hidden ${style.borderHover}`}
-              >
-                {/* Subtle Ambient Hover Glow */}
-                <div className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${style.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none`} />
-
-                <div className="relative space-y-4 w-full">
-                  {/* Card Header Strip: Badge + Arrow */}
-                  <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide bg-stone-100 text-stone-700 border border-stone-200/80 truncate max-w-[200px]">
-                      {style.badge}
-                    </span>
-                    <span className="w-6 h-6 rounded-full bg-stone-50 group-hover:bg-rose-50 text-stone-400 group-hover:text-rose-600 flex items-center justify-center transition-all shrink-0">
-                      <ArrowUpRight className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    </span>
-                  </div>
-
-                  {/* Channel Identity Row */}
-                  <div className="flex items-center space-x-3.5 pt-0.5 min-w-0">
-                    <div className="w-12 h-12 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-center justify-center text-stone-800 group-hover:scale-105 group-hover:border-rose-200 transition-all shadow-xs shrink-0">
-                      <SocialIcon
-                        platform={link.platform}
-                        className="w-6 h-6 transition-transform"
-                        style={{ color: style.accentColor }}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-base font-bold text-stone-900 tracking-tight font-serif truncate group-hover:text-rose-700 transition-colors">
-                        {link.displayName}
-                      </h3>
-                      {link.handle ? (
-                        <p className="text-xs font-mono text-stone-500 truncate mt-0.5">
-                          {link.handle}
-                        </p>
-                      ) : (
-                        <p className="text-xs text-stone-500 capitalize truncate mt-0.5">
-                          {link.platform}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Description */}
-                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed line-clamp-2 font-light">
-                    {link.description || 'Stay updated with exclusive salon announcements, bridal previews, and beauty transformations.'}
-                  </p>
-                </div>
-
-                {/* Bottom Action Button */}
-                <div className="relative pt-5 mt-4 border-t border-stone-100 w-full">
-                  <div className="w-full inline-flex items-center justify-center space-x-2 px-4 py-3 rounded-2xl bg-stone-900 group-hover:bg-rose-700 text-white text-xs font-bold tracking-wide transition-all duration-200 shadow-xs group-hover:shadow-md">
-                    <span>{style.buttonText}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-white transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
-                </div>
-
-              </a>
-            );
-          })}
-        </div>
-
-        {/* Primary Call To Action (CTA) */}
-        {primaryPlatform && (
-          <div className="pt-2 text-center">
-            <div className="inline-flex flex-col sm:flex-row items-center gap-4 p-3 sm:p-3.5 rounded-2xl bg-white/95 border border-stone-200/90 shadow-lg shadow-stone-200/50 backdrop-blur-sm">
-              <span className="text-xs text-stone-700 px-3 flex items-center gap-2 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-rose-600 shrink-0" />
-                <span>Daily updates & location directions published across our official channels</span>
-              </span>
-              <a
-                href={primaryPlatform.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center space-x-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-600 to-rose-700 hover:from-rose-600 hover:to-rose-500 text-white font-bold text-xs tracking-wider uppercase shadow-md shadow-rose-900/20 transition-all hover:scale-[1.02] cursor-pointer"
-              >
-                <span>See More on Social Media</span>
-                <ExternalLink className="w-3.5 h-3.5 ml-1" />
-              </a>
-            </div>
+          {/* Compact Accessible Social Buttons */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {socialLinks.map((link) => {
+              const label = link.displayName || link.platform;
+              return (
+                <a
+                  key={link._id || link.platform}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit Enrich on ${label}`}
+                  title={`${label}${link.handle ? ` (${link.handle})` : ''}`}
+                  className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#900C3F] text-[#1C1917] hover:text-white border border-[#C6A76A]/40 hover:border-[#900C3F] text-xs sm:text-sm font-semibold shadow-2xs transition-colors group"
+                >
+                  <SocialIcon platform={link.platform} className="w-4 h-4 shrink-0" />
+                  <span>{label}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 shrink-0" />
+                </a>
+              );
+            })}
           </div>
-        )}
+        </div>
 
+        {/* Small Instagram Preview Strip using Existing Salon Media */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          {INSTAGRAM_PREVIEW_MEDIA.map((photo) => (
+            <a
+              key={photo.id}
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`View ${photo.title} on Instagram`}
+              className="group relative aspect-square rounded-2xl overflow-hidden bg-stone-100 border border-[#C6A76A]/30 shadow-2xs"
+            >
+              <img
+                src={getOptimizedImageUrl(resolveImageUrl(photo.url, DEFAULT_SALON_PLACEHOLDER), { width: 420 })}
+                alt={photo.title}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
+              />
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-end p-3">
+                <span className="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold text-white bg-black/60 px-2.5 py-1 rounded-full">
+                  @enrich_beauty25
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   );
