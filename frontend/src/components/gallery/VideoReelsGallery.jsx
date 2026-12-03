@@ -313,35 +313,36 @@ export function ReelsCarousel({
     return () => el.removeEventListener('scroll', updateScrollState);
   }, [videos]);
 
-  // Scroll to Next Card or Wrap to Beginning
+  // Scroll to Next Card(s) or Wrap to Beginning
   const handleNext = () => {
     const el = scrollRef.current;
     if (!el) return;
     const { scrollLeft, scrollWidth, clientWidth } = el;
     const firstChild = el.firstElementChild;
-    const cardWidth = firstChild ? firstChild.getBoundingClientRect().width + 16 : 280;
+    const cardWidth = firstChild ? firstChild.getBoundingClientRect().width + 20 : 300;
+    const step = el.clientWidth >= 768 ? Math.max(cardWidth * 2, el.clientWidth * 0.65) : cardWidth;
 
-    if (scrollLeft + clientWidth >= scrollWidth - 25) {
-      // Loop back smoothly to start
+    if (scrollLeft + clientWidth >= scrollWidth - 20) {
       el.scrollTo({ left: 0, behavior: 'smooth' });
     } else {
-      el.scrollBy({ left: cardWidth, behavior: 'smooth' });
+      el.scrollBy({ left: step, behavior: 'smooth' });
     }
     setProgress(0);
   };
 
-  // Scroll to Previous Card or Wrap to End
+  // Scroll to Previous Card(s) or Wrap to End
   const handlePrev = () => {
     const el = scrollRef.current;
     if (!el) return;
-    const { scrollLeft } = el;
+    const { scrollLeft, scrollWidth, clientWidth } = el;
     const firstChild = el.firstElementChild;
-    const cardWidth = firstChild ? firstChild.getBoundingClientRect().width + 16 : 280;
+    const cardWidth = firstChild ? firstChild.getBoundingClientRect().width + 20 : 300;
+    const step = el.clientWidth >= 768 ? Math.max(cardWidth * 2, el.clientWidth * 0.65) : cardWidth;
 
     if (scrollLeft <= 20) {
-      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+      el.scrollTo({ left: Math.max(0, scrollWidth - clientWidth), behavior: 'smooth' });
     } else {
-      el.scrollBy({ left: -cardWidth, behavior: 'smooth' });
+      el.scrollBy({ left: -step, behavior: 'smooth' });
     }
     setProgress(0);
   };
@@ -393,7 +394,7 @@ export function ReelsCarousel({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* CONTROLS HEADER BAR: Next / Prev buttons & Auto-Next indicator */}
+      {/* CONTROLS STATUS BAR */}
       <div className="flex items-center justify-between gap-3 pb-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-stone-500 flex items-center gap-1.5">
@@ -407,28 +408,6 @@ export function ReelsCarousel({
               style={{ width: isPaused ? '0%' : progress + '%' }}
             />
           </div>
-        </div>
-
-        {/* Explicit Next & Prev Navigation Buttons */}
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Previous Reel"
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border border-stone-200 hover:border-stone-400 hover:bg-stone-50 text-stone-700 flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Next Reel"
-            className="inline-flex items-center gap-1 pl-3 pr-2.5 py-1.5 sm:py-2 rounded-full bg-stone-900 hover:bg-rose-700 text-white text-xs font-semibold shadow-md transition-all active:scale-95 cursor-pointer"
-          >
-            <span>Next</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
         </div>
       </div>
 
@@ -447,24 +426,28 @@ export function ReelsCarousel({
         ))}
       </div>
 
-      {/* DESKTOP SIDE HOVER FLOATING NAVIGATION ARROWS */}
-      <button
-        type="button"
-        onClick={handlePrev}
-        aria-label="Previous Video Reel"
-        className="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 w-10 h-10 rounded-full bg-stone-900/90 hover:bg-rose-700 text-white border border-stone-700 shadow-xl items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-all duration-200 z-20 cursor-pointer active:scale-90 backdrop-blur-xs"
-      >
-        <ChevronLeft className="w-5 h-5" />
-      </button>
+      {/* SIDE CAROUSEL NAVIGATION ARROWS (Show whenever carousel has scrollable reels) */}
+      {(canScrollLeft || canScrollRight) && (
+        <>
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Previous Video Reel"
+            className="flex absolute left-1 sm:left-0 top-1/2 -translate-y-1/2 sm:-translate-x-3 w-11 h-11 rounded-full bg-stone-900/90 hover:bg-rose-700 text-white border border-stone-700 shadow-xl items-center justify-center transition-all duration-200 z-20 cursor-pointer active:scale-90 backdrop-blur-xs"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-      <button
-        type="button"
-        onClick={handleNext}
-        aria-label="Next Video Reel"
-        className="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 w-10 h-10 rounded-full bg-stone-900/90 hover:bg-rose-700 text-white border border-stone-700 shadow-xl items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-all duration-200 z-20 cursor-pointer active:scale-90 backdrop-blur-xs"
-      >
-        <ChevronRight className="w-5 h-5" />
-      </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Next Video Reel"
+            className="flex absolute right-1 sm:right-0 top-1/2 -translate-y-1/2 sm:translate-x-3 w-11 h-11 rounded-full bg-stone-900/90 hover:bg-rose-700 text-white border border-stone-700 shadow-xl items-center justify-center transition-all duration-200 z-20 cursor-pointer active:scale-90 backdrop-blur-xs"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </>
+      )}
     </div>
   );
 }

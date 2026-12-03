@@ -395,10 +395,19 @@ export default function Home() {
 
             {/* Hero Copy & CTAs */}
             <div className="lg:col-span-7 order-2 lg:order-1 space-y-3 sm:space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-stone-700">
+              <a
+                href={SALON_CONFIG.contact.googleMapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="View Enrich Ladies Beauty Parlor on Google Maps"
+                className="min-h-[44px] inline-flex items-center gap-2 text-xs font-semibold text-stone-700 hover:text-[#900C3F] transition-colors cursor-pointer group"
+              >
                 <MapPin className="w-3.5 h-3.5 text-[#900C3F] shrink-0" />
-                <span>Sharda Heights, Chandpol, Sikar</span>
-              </div>
+                <span className="underline decoration-[#C6A76A]/60 underline-offset-4 group-hover:decoration-[#900C3F]">
+                  Sharda Heights, Chandpol, Sikar
+                </span>
+                <ArrowRight className="w-3 h-3 text-[#900C3F]/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </a>
 
               <h1 className="text-[32px] sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-[#1C1917] leading-[1.08]">
                 Your Beauty,{' '}

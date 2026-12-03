@@ -26,11 +26,15 @@ import {
 export default function Gallery() {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryParam = searchParams.get('category');
+  const typeParam = searchParams.get('type');
 
   // selectedType: 'bridal' | 'all' | 'photo' | 'video' | 'before-after'
   const [selectedType, setSelectedType] = useState(() => {
     if (categoryParam && categoryParam.toLowerCase() === 'bridal') {
       return 'bridal';
+    }
+    if (typeParam && ['all', 'photo', 'video', 'before-after'].includes(typeParam.toLowerCase())) {
+      return typeParam.toLowerCase();
     }
     return 'all';
   });
@@ -65,8 +69,10 @@ export default function Gallery() {
   useEffect(() => {
     if (categoryParam && categoryParam.toLowerCase() === 'bridal') {
       setSelectedType('bridal');
+    } else if (typeParam && ['all', 'photo', 'video', 'before-after'].includes(typeParam.toLowerCase())) {
+      setSelectedType(typeParam.toLowerCase());
     }
-  }, [categoryParam]);
+  }, [categoryParam, typeParam]);
 
   // Fetch gallery media based on selected type/category filter
   const fetchData = async () => {
@@ -150,11 +156,11 @@ export default function Gallery() {
     return [...videoList].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))[0];
   }, [videoList, selectedType]);
 
-  // Secondary reels list (excluding the top 4k featured hero, up to 4 for horizontal desktop row)
+  // Secondary reels list (include all remaining reels so carousel arrows advance through every reel)
   const secondaryReels = useMemo(() => {
     if (selectedType === 'bridal') return [];
-    if (!featuredVideo) return videoList.slice(0, 4);
-    return videoList.filter((v) => (v?._id || v?.id) !== (featuredVideo?._id || featuredVideo?.id)).slice(0, 4);
+    if (!featuredVideo) return videoList;
+    return videoList.filter((v) => (v?._id || v?.id) !== (featuredVideo?._id || featuredVideo?.id));
   }, [videoList, featuredVideo, selectedType]);
 
   const openPhotoLightbox = (item) => {
