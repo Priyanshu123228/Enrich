@@ -515,6 +515,8 @@ export default function VideoModal({
             autoPlay
             playsInline
             muted={isMuted}
+            controlsList="nodownload"
+            disablePictureInPicture
             onTimeUpdate={() => {
               if (videoRef.current) setCurrentTime(videoRef.current.currentTime);
             }}

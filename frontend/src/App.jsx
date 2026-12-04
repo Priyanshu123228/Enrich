@@ -43,11 +43,51 @@ function AnalyticsTracker() {
   return null;
 }
 
+/**
+ * Prevents browser download/save context menus and dragging on pictures and videos.
+ */
+function MediaProtection() {
+  useEffect(() => {
+    const isProtectedMediaTarget = (target) => {
+      if (!target || typeof target.closest !== 'function') return false;
+      if (target.closest('img, video')) return true;
+      if (target.closest('[role="dialog"]') && !target.closest('input, textarea, select')) return true;
+      const wrapper = target.closest('a, button, [role="button"], [role="slider"]');
+      if (wrapper?.querySelector?.('img, video') && !target.closest('p, span, h1, h2, h3, h4')) {
+        return true;
+      }
+      return false;
+    };
+
+    const handleContextMenu = (e) => {
+      if (isProtectedMediaTarget(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const handleDragStart = (e) => {
+      if (e.target?.closest?.('img, video')) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('dragstart', handleDragStart);
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('dragstart', handleDragStart);
+    };
+  }, []);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
         <AnalyticsTracker />
+        <MediaProtection />
         <OfflineBanner />
         <ScrollToTop />
         <AuthProvider>

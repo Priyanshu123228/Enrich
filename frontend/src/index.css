@@ -26,6 +26,15 @@
     font-family: var(--font-serif);
   }
 
+  /* Prevent native long-press download callouts & image dragging */
+  img,
+  video {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
   /* Accessible and subtle focus styles */
   :focus-visible {
     @apply outline-none ring-2 ring-[#900C3F] ring-offset-2 ring-offset-[#F8F4ED];
