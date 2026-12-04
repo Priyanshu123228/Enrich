@@ -14,28 +14,24 @@ export function getTodayDateString() {
 }
 
 /**
- * Check if a time slot has already passed for a given date.
+ * Check if a selected time has already passed for a given date.
  * @param {string} dateStr - 'YYYY-MM-DD'
- * @param {string} slotTimeStr - 'HH:MM' (24-hour format e.g. '14:30')
+ * @param {string} timeStr - 'HH:MM' (24-hour format e.g. '14:30')
  * @param {number} bufferMinutes - Minimum advance notice required in minutes (default: 10 mins)
- * @returns {boolean} true if the slot is in the past
+ * @returns {boolean} true if the time has passed
  */
-export function isSlotPassed(dateStr, slotTimeStr, bufferMinutes = 10) {
-  if (!dateStr || !slotTimeStr) return false;
+export function isTimePassed(dateStr, timeStr, bufferMinutes = 10) {
+  if (!dateStr || !timeStr) return false;
 
   const todayStr = getTodayDateString();
 
-  // If the booking date is strictly in the past, all slots are passed
   if (dateStr < todayStr) return true;
-
-  // If the booking date is strictly in the future, slots are not passed
   if (dateStr > todayStr) return false;
 
-  // It is today: compare slot start time with current local time + buffer
   const now = new Date();
-  const [slotHrs, slotMins] = slotTimeStr.split(':').map(Number);
-  const slotMinutes = (slotHrs || 0) * 60 + (slotMins || 0);
+  const [hrs, mins] = timeStr.split(':').map(Number);
+  const targetMinutes = (hrs || 0) * 60 + (mins || 0);
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-  return slotMinutes <= currentMinutes + bufferMinutes;
+  return targetMinutes <= currentMinutes + bufferMinutes;
 }

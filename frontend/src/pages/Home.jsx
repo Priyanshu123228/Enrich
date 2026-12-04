@@ -857,7 +857,7 @@ export default function Home() {
               Ready for Your Salon Appointment?
             </h2>
             <p className="text-sm sm:text-base text-rose-100 leading-relaxed">
-              Message us directly on WhatsApp or call our desk at Sharda Heights, Sikar to confirm your time slot.
+              Message us directly on WhatsApp or call our desk at Sharda Heights, Sikar to confirm your appointment.
             </p>
           </div>
 
@@ -934,7 +934,7 @@ export default function Home() {
                   : fallbackSrv?.features || [
                       'Personalized consultation before treatment',
                       'Hygienic single-use kits & sanitized tools',
-                      'Confirmed appointment slot on WhatsApp'
+                      'Confirmed appointment timing on WhatsApp'
                     ];
               return (
                 <div className="space-y-2 bg-white rounded-xl p-4 border border-stone-200/80">
@@ -956,7 +956,7 @@ export default function Home() {
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <a
                 href={`https://wa.me/919667900313?text=${encodeURIComponent(
-                  `Namaste Enrich Salon! I would like to book "${selectedService.name}". Please confirm available time slots.`
+                  `Namaste Enrich Salon! I would like to book "${selectedService.name}". Please confirm available timings.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

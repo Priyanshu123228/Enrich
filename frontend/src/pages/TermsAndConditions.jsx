@@ -58,7 +58,7 @@ export default function TermsAndConditions() {
             <ul className="list-disc pl-5 space-y-1.5 text-stone-600">
               <li><strong>Arrival Time:</strong> We request clients arrive 5–10 minutes prior to scheduled session time for consultation.</li>
               <li><strong>Late Arrivals:</strong> If you arrive late, your session time may be reduced to prevent delays for subsequent clients.</li>
-              <li><strong>Cancellations & Rescheduling:</strong> Please notify us at least 2 hours prior to your slot if you need to reschedule.</li>
+              <li><strong>Cancellations &amp; Rescheduling:</strong> Please notify us at least 2 hours prior to your appointment if you need to reschedule.</li>
             </ul>
           </section>
 

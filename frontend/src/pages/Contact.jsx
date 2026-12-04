@@ -218,7 +218,7 @@ export default function Contact() {
                   Chat on WhatsApp
                 </h2>
                 <p className="text-xs text-emerald-100 font-light mt-0.5">
-                  Sabse aasan tareeka! Look share karein, slot poochein aur WhatsApp chat par booking confirm karein.
+                  Sabse aasan tareeka! Look share karein, timing poochein aur WhatsApp chat par booking confirm karein.
                 </p>
               </div>
 
@@ -276,7 +276,7 @@ export default function Contact() {
                   Direct Phone Call
                 </h2>
                 <p className="text-xs text-stone-400 font-light mt-0.5">
-                  Owner didi se direct phone par baat karein aur slot confirm karein.
+                  Owner didi se direct phone par baat karein aur appointment confirm karein.
                 </p>
               </div>
 

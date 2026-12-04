@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { appointmentService } from '../../services/appointment.service';
-import { slotService } from '../../services/slot.service';
-import { getTodayDateString, isSlotPassed } from '../../utils/dateUtils';
+import { getTodayDateString, isTimePassed } from '../../utils/dateUtils';
 import {
   Calendar,
   Clock,
@@ -26,9 +25,7 @@ export default function MyAppointments() {
   const [isRescheduleOpen, setIsRescheduleOpen] = useState(false);
   const [reschedulingApp, setReschedulingApp] = useState(null);
   const [newDate, setNewDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [rescheduleSlots, setRescheduleSlots] = useState([]);
-  const [selectedRescheduleSlot, setSelectedRescheduleSlot] = useState('');
-  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+  const [newTime, setNewTime] = useState('11:00');
   const [isSavingReschedule, setIsSavingReschedule] = useState(false);
 
   const fetchAppointments = async () => {
@@ -64,47 +61,30 @@ export default function MyAppointments() {
 
   const openRescheduleModal = async (appointment) => {
     setReschedulingApp(appointment);
-    setNewDate(appointment.date);
-    setSelectedRescheduleSlot('');
+    setNewDate(appointment.date || getTodayDateString());
+    setNewTime(appointment.startTime || '11:00');
     setIsRescheduleOpen(true);
-    loadRescheduleSlots(appointment, appointment.date);
-  };
-
-  const loadRescheduleSlots = async (app, date) => {
-    setIsLoadingSlots(true);
-    try {
-      const res = await slotService.getAvailableSlots({
-        serviceId: app.service._id,
-        staffId: app.staff._id,
-        date
-      });
-      if (res?.data?.availableSlots) {
-        setRescheduleSlots(res.data.availableSlots);
-      } else {
-        setRescheduleSlots([]);
-      }
-    } catch (err) {
-      setRescheduleSlots([]);
-    } finally {
-      setIsLoadingSlots(false);
-    }
   };
 
   const handleRescheduleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedRescheduleSlot) return;
+    if (!newDate || !newTime) return;
+    if (isTimePassed(newDate, newTime)) {
+      setFeedback({ type: 'error', message: 'Please choose a future appointment time.' });
+      return;
+    }
 
     setIsSavingReschedule(true);
     try {
       await appointmentService.rescheduleAppointment(reschedulingApp._id, {
         newDate,
-        newStartTime: selectedRescheduleSlot
+        newStartTime: newTime
       });
       setFeedback({ type: 'success', message: 'Appointment successfully rescheduled.' });
       setIsRescheduleOpen(false);
       await fetchAppointments();
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Failed to reschedule slot' });
+      setFeedback({ type: 'error', message: err.message || 'Failed to reschedule appointment' });
     } finally {
       setIsSavingReschedule(false);
     }
@@ -327,53 +307,24 @@ export default function MyAppointments() {
                   type="date"
                   min={getTodayDateString()}
                   value={newDate}
-                  onChange={(e) => {
-                    setNewDate(e.target.value);
-                    loadRescheduleSlots(reschedulingApp, e.target.value);
-                  }}
+                  onChange={(e) => setNewDate(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-xs focus:outline-stone-500 cursor-pointer"
                 />
               </div>
 
               <div>
                 <label className="block font-semibold uppercase text-stone-700 mb-1">
-                  Choose New Time Slot
+                  Preferred Time (9:30 AM – 7:30 PM)
                 </label>
-                {isLoadingSlots ? (
-                  <div className="p-4 text-center text-stone-400">
-                    <Loader2 className="w-4 h-4 animate-spin inline mr-1" />
-                    Calculating available slots...
-                  </div>
-                ) : rescheduleSlots.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1">
-                    {rescheduleSlots.map((s) => {
-                      const isPassed = isSlotPassed(rescheduleDate, s.time);
-                      const isSelected = selectedRescheduleSlot === s.time;
-                      return (
-                        <button
-                          key={s.time}
-                          type="button"
-                          disabled={isPassed}
-                          onClick={() => {
-                            if (!isPassed) setSelectedRescheduleSlot(s.time);
-                          }}
-                          title={isPassed ? 'This time slot has already passed' : ('Select ' + s.time)}
-                          className={'py-2 px-1 rounded-lg text-center border transition-all ' + (
-                            isPassed
-                              ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed opacity-50 line-through'
-                              : isSelected
-                              ? 'bg-stone-900 text-white font-bold cursor-pointer ring-1 ring-stone-900'
-                              : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50 cursor-pointer'
-                          )}
-                        >
-                          {s.time} {isPassed ? '(Passed)' : ''}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="text-stone-400 italic">No slots open on this date. Pick another date.</p>
-                )}
+                <input
+                  type="time"
+                  min="09:30"
+                  max="19:30"
+                  value={newTime}
+                  onChange={(e) => setNewTime(e.target.value)}
+                  required
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-xs focus:outline-stone-500 cursor-pointer"
+                />
               </div>
 
               <div className="pt-4 flex justify-end space-x-3 border-t border-stone-100">
@@ -386,7 +337,7 @@ export default function MyAppointments() {
                 </button>
                 <button
                   type="submit"
-                  disabled={!selectedRescheduleSlot || isSavingReschedule}
+                  disabled={!newDate || !newTime || isSavingReschedule}
                   className="px-6 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-semibold shadow-xs disabled:opacity-50"
                 >
                   {isSavingReschedule ? 'Rescheduling...' : 'Confirm Reschedule'}

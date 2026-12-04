@@ -194,7 +194,7 @@ export default function AdminAppointments() {
                   <th className="py-3.5 px-4">Client</th>
                   <th className="py-3.5 px-4">Service</th>
                   <th className="py-3.5 px-4">Stylist</th>
-                  <th className="py-3.5 px-4">Date & Slot</th>
+                  <th className="py-3.5 px-4">Date &amp; Time</th>
                   <th className="py-3.5 px-4">Amount</th>
                   <th className="py-3.5 px-4">Payment</th>
                   <th className="py-3.5 px-6 text-right">Status Action</th>

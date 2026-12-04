@@ -114,7 +114,7 @@ export default function ServiceDetail() {
     ...(isBridal
       ? ['Event Date: [Enter Wedding / Event Date]', 'Venue / Location: [Enter Venue or Salon Visit]']
       : ['Preferred Date & Time: [Enter Date / Time]']),
-    'Please confirm available slots in chat.'
+    'Please confirm available timings in chat.'
   ];
   const whatsappUrl = `https://wa.me/919667900313?text=${encodeURIComponent(waLines.join('\n'))}`;
 
@@ -243,7 +243,7 @@ export default function ServiceDetail() {
                 </button>
                 {prepOpen && (
                   <ul className="text-xs text-stone-600 space-y-2 pt-1 pl-6 list-disc font-light leading-relaxed">
-                    <li>Arrive 10 minutes prior to your scheduled slot to allow for an in-depth specialist consultation.</li>
+                    <li>Arrive 10 minutes prior to your scheduled appointment to allow for an in-depth specialist consultation.</li>
                     <li>For skin treatments & facials: Avoid active retinol, aggressive chemical exfoliants, or waxing 48 hours prior.</li>
                     <li>For hair color, balayage & smoothing: Do not vigorously scrub scalp with nails on the morning of service.</li>
                     <li>For bridal makeup trials: Wear a button-up shirt or blouse to easily change without disturbing styled hair.</li>
@@ -365,7 +365,7 @@ export default function ServiceDetail() {
                 Book on WhatsApp
               </a>
               <p className="text-[11px] text-stone-500 text-center">
-                Our salon desk confirms your exact appointment slot in WhatsApp chat.
+                Our salon desk confirms your exact appointment time in WhatsApp chat.
               </p>
 
               <a

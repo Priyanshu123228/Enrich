@@ -14,7 +14,7 @@ import { SALON_CONFIG, slugifyServiceName } from '../../config/salonConfig';
  * 1. 1-Tap WhatsApp & Call at top
  * 2. Hinglish subtitles & typical duration explaining every treatment clearly
  * 3. Tap any service -> redirects immediately to WhatsApp with pre-filled message!
- * 4. Salon confirms appointment slot directly in chat
+ * 4. Salon confirms appointment directly in chat
  */
 export default function BookingWizard() {
   const [searchParams] = useSearchParams();
@@ -95,7 +95,7 @@ export default function BookingWizard() {
     } else {
       lines.push('Preferred Date & Time: [Enter Date / Time]');
     }
-    lines.push('Please confirm available time slots in chat.');
+    lines.push('Please confirm available timings in chat.');
     return `https://wa.me/919667900313?text=${encodeURIComponent(lines.join('\n'))}`;
   };
 
@@ -117,7 +117,7 @@ export default function BookingWizard() {
           Book Your Appointment
         </h1>
         <p className="text-xs sm:text-sm text-stone-600 font-light max-w-xl mx-auto">
-          Kisi lambe form ki zaroorat nahi! Niche diye kisi bhi service par tap karke sidhe WhatsApp par book karein — salon aapka appointment slot chat mein confirm karta hai.
+          Kisi lambe form ki zaroorat nahi! Niche diye kisi bhi service par tap karke sidhe WhatsApp par book karein — salon aapka appointment chat mein confirm karta hai.
         </p>
 
         {/* 1-Tap Quick Action Bar */}
@@ -302,7 +302,7 @@ export default function BookingWizard() {
                       <span className="truncate">Book on WhatsApp</span>
                     </a>
                     <p className="text-[10px] text-stone-500 text-center leading-tight">
-                      Salon confirms slot in chat
+                      Salon confirms timing in chat
                     </p>
                   </div>
                 </div>

@@ -29,7 +29,7 @@ export default function ServiceCard({ service, onViewDetails }) {
   const whatsappText = [
     `Namaste Enrich Salon! I would like to book "${service.name}".`,
     `Preferred Date & Time: [Enter Date / Time]`,
-    `Please confirm available time slots in chat.`
+    `Please confirm appointment timing in chat.`
   ].join('\n');
 
   const whatsappUrl = `https://wa.me/919667900313?text=${encodeURIComponent(whatsappText)}`;

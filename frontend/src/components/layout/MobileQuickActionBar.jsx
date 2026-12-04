@@ -70,7 +70,7 @@ export default function MobileQuickActionBar() {
   };
 
   const whatsappBookUrl = `${SALON_CONFIG.contact.whatsapp}?text=${encodeURIComponent(
-    'Namaste Enrich Salon! I would like to book an appointment. Please share available slots.'
+    'Namaste Enrich Salon! I would like to book an appointment. Please share available timings.'
   )}`;
 
   const navItems = [
@@ -182,7 +182,7 @@ export default function MobileQuickActionBar() {
                 onClick={() => setIsBookSheetOpen(false)}
                 className="w-full min-h-[44px] px-4 py-2.5 rounded-xl text-[#900C3F] hover:bg-[#900C3F]/8 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
               >
-                <span>Choose Service &amp; Preferred Slot Online</span>
+                <span>Choose Service &amp; Preferred Time</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
             </div>

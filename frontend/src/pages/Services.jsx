@@ -102,19 +102,19 @@ export default function Services() {
           Beauty & Salon Services
         </h1>
         <p className="text-xs sm:text-sm text-stone-600 font-light">
-          Har treatment ki aasan Hindi samjh aur typical duration ke sath. Kisi bhi service par <strong>Book on WhatsApp</strong> tap karein — salon aapka appointment slot chat mein confirm karta hai.
+          Har treatment ki aasan Hindi samjh aur typical duration ke sath. Kisi bhi service par <strong>Book on WhatsApp</strong> tap karein — salon aapka appointment time chat mein confirm karta hai.
         </p>
 
         {/* 1-Tap Quick Action Row */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
           <a
-            href={`https://wa.me/919667900313?text=${encodeURIComponent('Namaste Enrich Salon! Mujhe services ke duration, details aur available appointment slots ke bare mein puchna hai.\nPreferred Date: [Enter Date]')}`}
+            href={`https://wa.me/919667900313?text=${encodeURIComponent('Namaste Enrich Salon! Mujhe services ke duration, details aur available appointment timings ke bare mein puchna hai.\nPreferred Date: [Enter Date]')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
           >
             <MessageCircle className="w-3.5 h-3.5 fill-current" />
-            <span>Ask Packages &amp; Slots on WhatsApp</span>
+            <span>Ask Packages &amp; Timings on WhatsApp</span>
           </a>
 
           <a

@@ -39,7 +39,7 @@ export default function WhatsAppWidget() {
       id: 'hydra',
       label: 'Skin & Hair Treatments',
       icon: HeartHandshake,
-      text: 'Hi Enrich, I want details and available appointment slots for hydrafacial and hair keratin treatments.'
+      text: 'Hi Enrich, I want details and appointment availability for hydrafacial and hair keratin treatments.'
     }
   ];
 

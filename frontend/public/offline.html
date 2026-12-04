@@ -291,7 +291,7 @@
             const serviceName = booking.service?.name || booking.serviceName || 'Salon Treatment';
             const stylistName = booking.staff?.name || booking.stylistName || 'Salon Specialist';
             const dateStr = booking.date || 'Scheduled Date';
-            const timeStr = booking.startTime ? (booking.startTime + (booking.endTime ? ' - ' + booking.endTime : '')) : 'Scheduled Slot';
+            const timeStr = booking.startTime ? (booking.startTime + (booking.endTime ? ' - ' + booking.endTime : '')) : 'Scheduled Time';
             const refId = booking.bookingId || 'LX-CONFIRMED';
             const paymentText = booking.paymentStatus === 'paid' ? 'Paid Online' : 'Pay at Reception Counter';
 

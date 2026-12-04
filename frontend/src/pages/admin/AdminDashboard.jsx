@@ -308,7 +308,7 @@ export default function AdminDashboard() {
                     <th className="py-2.5 px-3">Client</th>
                     <th className="py-2.5 px-3">Treatment</th>
                     <th className="py-2.5 px-3">Stylist</th>
-                    <th className="py-2.5 px-3">Date & Slot</th>
+                    <th className="py-2.5 px-3">Date &amp; Time</th>
                     <th className="py-2.5 px-3 text-right">Status</th>
                   </tr>
                 </thead>

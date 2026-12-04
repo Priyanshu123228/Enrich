@@ -244,7 +244,7 @@ export default function BridalShowcase({
       `Namaste Anu Saini! I would like to inquire & book "${label}" at Enrich Sikar.`,
       `Event Date: [Enter Wedding / Event Date]`,
       `Venue / Location: [Enter Venue or Salon Visit]`,
-      `Please confirm available time slots and details in chat.`
+      `Please confirm availability and details in chat.`
     ].join('\n');
     return `https://wa.me/919667900313?text=${encodeURIComponent(text)}`;
   };
