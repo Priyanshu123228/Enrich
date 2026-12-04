@@ -11,7 +11,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { serviceService } from '../services/service.service';
 import { mediaService } from '../services/media.service';
-import { SALON_CONFIG, findServiceFallback } from '../config/salonConfig';
+import { SALON_CONFIG } from '../config/salonConfig';
 import ServiceCard from '../components/services/ServiceCard';
 import PhotoLightbox from '../components/gallery/PhotoLightbox';
 import VideoModal from '../components/gallery/VideoModal';
@@ -28,8 +28,6 @@ import {
   MessageCircle,
   Clock,
   Camera,
-  Check,
-  X,
   Car,
   Compass
 } from 'lucide-react';
@@ -135,7 +133,6 @@ export default function Home() {
   });
 
   const [activeServiceCategory, setActiveServiceCategory] = useState('All');
-  const [selectedService, setSelectedService] = useState(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
   const [heroPhotoUrl, setHeroPhotoUrl] = useState('');
@@ -151,16 +148,6 @@ export default function Home() {
       return () => clearTimeout(timer);
     }
   }, [location.hash]);
-
-  // Close Service Details modal/sheet on Escape
-  useEffect(() => {
-    if (!selectedService) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedService(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedService]);
 
   useEffect(() => {
     let isMounted = true;
@@ -491,7 +478,7 @@ export default function Home() {
       <HomeReelsSection
         videos={mediaItems.videos || []}
         onSelectVideo={(video) => setActiveVideo(video)}
-        isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null || Boolean(selectedService)}
+        isPreviewDisabled={Boolean(activeVideo) || lightboxIndex !== null}
       />
 
       {/* =====================================================================
@@ -551,11 +538,7 @@ export default function Home() {
         ) : filteredServices.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
             {filteredServices.map((service) => (
-              <ServiceCard
-                key={service._id}
-                service={service}
-                onViewDetails={(srv) => setSelectedService(srv)}
-              />
+              <ServiceCard key={service._id} service={service} />
             ))}
           </div>
         ) : (
@@ -882,101 +865,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* =====================================================================
-          SERVICE DETAILS MODAL / ACCESSIBLE BOTTOM SHEET
-          ===================================================================== */}
-      {selectedService && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1C1917]/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-150"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="service-detail-title"
-          onClick={() => setSelectedService(null)}
-        >
-          <div
-            className="w-full max-w-lg bg-[#F8F4ED] rounded-t-3xl sm:rounded-2xl border border-[#C6A76A]/40 p-5 sm:p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] sm:pb-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-10 h-1 rounded-full bg-stone-300 mx-auto sm:hidden" aria-hidden="true" />
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                {selectedService.category && (
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#900C3F] block">
-                    {selectedService.category} · {selectedService.duration || 45} mins
-                  </span>
-                )}
-                <h3 id="service-detail-title" className="text-xl sm:text-2xl font-serif font-bold text-[#1C1917] mt-0.5">
-                  {selectedService.name}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedService(null)}
-                className="min-w-[44px] min-h-[44px] rounded-full bg-white border border-stone-200 text-[#1C1917] flex items-center justify-center hover:bg-stone-100 cursor-pointer shrink-0"
-                aria-label="Close service details"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {selectedService.description && (
-              <p className="text-sm text-stone-700 leading-relaxed bg-white rounded-xl p-4 border border-stone-200/80">
-                {selectedService.description}
-              </p>
-            )}
-
-            {(() => {
-              const fallbackSrv = findServiceFallback(selectedService.slug || selectedService.name);
-              const modalFeatures =
-                Array.isArray(selectedService.features) && selectedService.features.length > 0
-                  ? selectedService.features
-                  : fallbackSrv?.features || [
-                      'Personalized consultation before treatment',
-                      'Hygienic single-use kits & sanitized tools',
-                      'Confirmed appointment timing on WhatsApp'
-                    ];
-              return (
-                <div className="space-y-2 bg-white rounded-xl p-4 border border-stone-200/80">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#900C3F]">
-                    Treatment Benefits &amp; Inclusions
-                  </h4>
-                  <ul className="space-y-2">
-                    {modalFeatures.map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-sm text-[#1C1917]">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })()}
-
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-              <a
-                href={`https://wa.me/919667900313?text=${encodeURIComponent(
-                  `Namaste Enrich Salon! I would like to book "${selectedService.name}". Please confirm available timings.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors"
-              >
-                <MessageCircle className="w-4 h-4 fill-current shrink-0" />
-                <span>Book on WhatsApp</span>
-              </a>
-              <Link
-                to={`/services/${selectedService.slug || selectedService._id}`}
-                onClick={() => setSelectedService(null)}
-                className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-xl bg-white hover:bg-stone-50 text-[#900C3F] border border-[#C6A76A]/50 font-semibold text-sm transition-colors"
-              >
-                <span>Full Page</span>
-                <ArrowRight className="w-4 h-4 shrink-0" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* =====================================================================
           LIGHTBOX & REEL MODAL

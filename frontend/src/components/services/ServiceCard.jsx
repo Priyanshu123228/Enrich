@@ -1,17 +1,14 @@
-import { Link } from 'react-router-dom';
 import { resolveImageUrl, getOptimizedImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
 import { getHinglishSubtitle } from '../../utils/hinglishSubtitles';
-import { slugifyServiceName } from '../../config/salonConfig';
-import { MessageCircle, Clock, ArrowRight } from 'lucide-react';
+import { MessageCircle, Clock } from 'lucide-react';
 
 /**
  * ServiceCard
  *
- * Refined card with consistent 4:3 image ratio, 16px border radius,
- * single duration indicator, concise summary, 44px WhatsApp Book Now CTA,
- * and optional bottom-sheet/modal details callback.
+ * Clean service card with 4:3 image ratio, 16px border radius,
+ * single duration indicator, concise summary, and 44px WhatsApp Book Now CTA.
  */
-export default function ServiceCard({ service, onViewDetails }) {
+export default function ServiceCard({ service }) {
   const rawImage =
     service.images?.[0]?.url ||
     (typeof service.images?.[0] === 'string' ? service.images[0] : '') ||
@@ -21,8 +18,6 @@ export default function ServiceCard({ service, onViewDetails }) {
   const imageUrl = getOptimizedImageUrl(resolveImageUrl(rawImage, DEFAULT_SALON_PLACEHOLDER), { width: 520 });
 
   const hinglishSubtitle = getHinglishSubtitle(service);
-  const serviceSlug = service.slug || slugifyServiceName(service.name) || service._id;
-  const detailPath = `/services/${serviceSlug}`;
   const durationMins = service.duration || 45;
   const conciseSummary = hinglishSubtitle || service.description || '';
 
@@ -34,22 +29,10 @@ export default function ServiceCard({ service, onViewDetails }) {
 
   const whatsappUrl = `https://wa.me/919667900313?text=${encodeURIComponent(whatsappText)}`;
 
-  const handleImageClick = (e) => {
-    if (onViewDetails) {
-      e.preventDefault();
-      onViewDetails(service);
-    }
-  };
-
   return (
     <div className="bg-white rounded-2xl border border-[#C6A76A]/30 overflow-hidden shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between h-full group">
       {/* 1. Service Image (Clean 4:3 Frame) */}
-      <Link
-        to={detailPath}
-        onClick={handleImageClick}
-        className="block relative aspect-[4/3] w-full overflow-hidden bg-stone-100 cursor-pointer shrink-0"
-        title={`View details for ${service.name}`}
-      >
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100 shrink-0">
         <img
           src={imageUrl}
           alt={service.name}
@@ -63,11 +46,11 @@ export default function ServiceCard({ service, onViewDetails }) {
             {service.category}
           </span>
         )}
-      </Link>
+      </div>
 
       {/* 2. Concise Content Body */}
       <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <h3 className="text-sm sm:text-base font-serif font-bold text-[#1C1917] line-clamp-1 leading-snug">
             {service.name}
           </h3>
@@ -78,31 +61,12 @@ export default function ServiceCard({ service, onViewDetails }) {
             </p>
           )}
 
-          {/* Single Duration Indicator + Accessible Benefits Details Trigger */}
-          <div className="flex items-center justify-between gap-2 text-xs text-stone-600 font-medium">
-            <span className="inline-flex items-center gap-1 text-stone-700">
+          {/* Single Duration Indicator */}
+          <div className="pt-0.5 text-xs text-stone-700 font-medium">
+            <span className="inline-flex items-center gap-1">
               <Clock className="w-3.5 h-3.5 text-[#900C3F] shrink-0" />
               <span>{durationMins} mins</span>
             </span>
-
-            {onViewDetails ? (
-              <button
-                type="button"
-                onClick={() => onViewDetails(service)}
-                className="min-h-[44px] inline-flex items-center gap-1 px-2 -mr-2 text-xs font-semibold text-[#900C3F] hover:underline shrink-0 cursor-pointer"
-              >
-                <span>Benefits</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
-            ) : (
-              <Link
-                to={detailPath}
-                className="min-h-[44px] inline-flex items-center gap-1 px-2 -mr-2 text-xs font-semibold text-[#900C3F] hover:underline shrink-0"
-              >
-                <span>Details</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            )}
           </div>
         </div>
 
