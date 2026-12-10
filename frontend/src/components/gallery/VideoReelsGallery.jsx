@@ -161,7 +161,7 @@ export function FeaturedHeroCard({ video, onSelectVideo, isPreviewDisabled = fal
 
           <div className="shrink-0">
             <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold uppercase tracking-wider backdrop-blur-md border border-white/20 transition-all duration-200 group-hover:bg-rose-700 group-hover:border-rose-600 shadow-lg">
-              <span>{isPlaying ? 'Click for Sound' : 'Tap to Play'}</span>
+              <span>Tap to Play</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
@@ -271,7 +271,7 @@ export function VideoReelCard({ video, onSelectVideo, isPreviewDisabled = false 
         )}
 
         <div className="pt-0.5 flex items-center text-[9px] sm:text-[10px] text-rose-400 font-medium tracking-wide uppercase opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <span>{isPlaying ? 'Click for sound' : 'Tap to play'} &rarr;</span>
+          <span>Tap to play &rarr;</span>
         </div>
       </div>
     </div>

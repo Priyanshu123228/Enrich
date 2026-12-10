@@ -133,7 +133,7 @@ function HomeReelCard({ video, onSelectVideo, isPreviewDisabled = false }) {
           {video.title || 'Studio Transformation'}
         </h3>
         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C6A76A]">
-          <span>{isPlaying ? 'Tap for sound' : 'Watch reel'}</span>
+          <span>Watch reel</span>
           <ArrowRight className="w-3 h-3 shrink-0" />
         </span>
       </div>
