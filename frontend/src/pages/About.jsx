@@ -7,8 +7,8 @@ export default function About() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
       <SEO
-        title="About Enrich Beauty Parlour & Cosmetic Clinic | Sikar"
-        description="Learn about Enrich Salon Sikar. Founded by Anu Saini with specialized clinical skincare, HD bridal makeup, and verified hygiene standards."
+        title="About Enrich Beauty Parlour & Cosmetics | Sikar"
+        description="Learn about Enrich Salon Sikar. Founded by Anu Saini with targeted skincare, HD bridal makeup, and verified salon hygiene standards."
       />
 
       {/* Header Banner: Crisp and punchy */}
@@ -17,10 +17,10 @@ export default function About() {
           About Our Salon
         </span>
         <h1 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
-          Enrich Beauty Parlour & Clinic
+          Enrich Beauty Parlour &amp; Cosmetics
         </h1>
         <p className="text-stone-600 text-xs sm:text-sm leading-relaxed font-light">
-          Founded under the personal direction of Lead Cosmetologist <strong>Anu Saini</strong>, Enrich unites clinical skincare therapies with contemporary hair styling and royal Rajasthani bridal artistry in Sikar.
+          Founded under the personal direction of Lead Cosmetologist <strong>Anu Saini</strong>, Enrich unites personalized skincare therapies with contemporary hair styling, curated cosmetics, and royal Rajasthani bridal artistry in Sikar.
         </p>
       </div>
 

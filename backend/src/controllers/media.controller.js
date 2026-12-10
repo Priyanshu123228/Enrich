@@ -495,7 +495,7 @@ export const seedDefaultMedia = asyncHandler(async (req, res) => {
     },
     {
       title: 'Sunlit Glass Facade & Salon Entrance',
-      description: 'Enrich Beauty Parlour & Cosmetic Clinic situated at First Floor, Sharda Heights, near Ramlila Maidan / Parshuram Park, Chandpol, Sikar, Rajasthan 332001.',
+      description: 'Enrich Beauty Parlour & Cosmetics situated at First Floor, Sharda Heights, near Ramlila Maidan / Parshuram Park, Chandpol, Sikar, Rajasthan 332001.',
       type: 'photo',
       category: 'Salon Exterior',
       url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1600&q=80',
@@ -566,7 +566,7 @@ export const seedDefaultMedia = asyncHandler(async (req, res) => {
     },
     // 3. Videos
     {
-      title: 'Enrich Beauty Parlour & Cosmetic Clinic Virtual Tour',
+      title: 'Enrich Beauty Parlour & Cosmetics Virtual Tour',
       description: 'Take a step inside our tranquil beauty oasis and experience the serene ambiance.',
       type: 'video',
       category: 'Salon Tour',

@@ -25,10 +25,10 @@ async function testEmail() {
 
     console.log('\n2. Attempting to send test email to:', process.env.EMAIL_USER);
     const info = await transporter.sendMail({
-      from: process.env.EMAIL_FROM || '"Enrich Beauty Parlour & Cosmetic Clinic" <enrichparlour1212@gmail.com>',
+      from: process.env.EMAIL_FROM || '"Enrich Beauty Parlour & Cosmetics" <enrichparlour1212@gmail.com>',
       to: process.env.EMAIL_USER || 'enrichparlour1212@gmail.com',
       subject: 'SMTP Connectivity Check - Enrich Beauty Parlour Sikar',
-      html: '<h2>Enrich SMTP Check Passed</h2><p>This is a direct test email from Enrich Beauty Parlour & Cosmetic Clinic backend.</p>'
+      html: '<h2>Enrich SMTP Check Passed</h2><p>This is a direct test email from Enrich Beauty Parlour & Cosmetics backend.</p>'
     });
     console.log('✅ Email sent successfully!');
     console.log('Message ID:', info.messageId);

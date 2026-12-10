@@ -8,9 +8,9 @@ export const STATIC_ROUTES_META = [
   {
     path: '/',
     canonicalPath: '/',
-    title: 'Enrich Ladies Beauty Parlor & Cosmetic Clinic | Best Salon in Sikar (4.9★)',
+    title: 'Enrich Ladies Beauty Parlor & Cosmetics | Best Salon in Sikar (4.9★)',
     description:
-      'Top-rated ladies salon in Sikar at Sharda Heights, Chandpol with 512+ 5-star Google reviews. HD bridal makeup, hydrafacial, keratin hair care & clinical skincare.',
+      'Top-rated ladies salon in Sikar at Sharda Heights, Chandpol with 512+ 5-star Google reviews. HD bridal makeup, hydrafacial, keratin hair care & targeted skincare.',
     keywords:
       'beauty parlour in sikar, best salon in sikar, bridal makeup in sikar, hydrafacial in sikar, keratin treatment in sikar, enrich ladies beauty parlor',
     changefreq: 'daily',
@@ -63,11 +63,11 @@ export const STATIC_ROUTES_META = [
   {
     path: '/cosmetics',
     canonicalPath: '/cosmetics',
-    title: 'Cosmetics & Clinical Beauty Retail | Enrich Ladies Beauty Parlor Sikar',
+    title: 'Cosmetics & Beauty Care Retail | Enrich Ladies Beauty Parlor Sikar',
     description:
-      'Shop authentic salon-grade skincare serums, Moroccan argan hair elixirs, bridal lip pigments, and clinical formulations at Enrich Sikar.',
+      'Shop authentic salon-grade skincare serums, Moroccan argan hair elixirs, bridal lip pigments, and targeted cosmetic formulations at Enrich Sikar.',
     keywords:
-      'salon cosmetics sikar, clinical skincare products sikar, hair serum sikar, enrich cosmetics',
+      'salon cosmetics sikar, skincare products sikar, hair serum sikar, enrich cosmetics',
     changefreq: 'weekly',
     priority: '0.8'
   },
@@ -85,7 +85,7 @@ export const STATIC_ROUTES_META = [
   {
     path: '/about',
     canonicalPath: '/about',
-    title: 'About Enrich Beauty Parlour & Cosmetic Clinic | Sikar',
+    title: 'About Enrich Beauty Parlour & Cosmetics | Sikar',
     description:
       'Meet Founder & Lead Cosmetologist Anu Saini. 12+ years of beauty expertise, medical-grade hygiene, and 100% female staff at Enrich Sikar.',
     keywords:
@@ -98,7 +98,7 @@ export const STATIC_ROUTES_META = [
     canonicalPath: '/privacy-policy',
     title: 'Privacy Policy | Enrich Ladies Beauty Parlor Sikar',
     description:
-      'Privacy policy and customer data handling practices at Enrich Ladies Beauty Parlor & Cosmetic Clinic, Sikar.',
+      'Privacy policy and customer data handling practices at Enrich Ladies Beauty Parlor & Cosmetics, Sikar.',
     keywords: 'privacy policy enrich beauty parlour sikar',
     changefreq: 'yearly',
     priority: '0.3'
@@ -108,7 +108,7 @@ export const STATIC_ROUTES_META = [
     canonicalPath: '/terms-and-conditions',
     title: 'Terms & Conditions | Enrich Ladies Beauty Parlor Sikar',
     description:
-      'Terms of service, appointment guidelines, and salon policies for Enrich Ladies Beauty Parlor & Cosmetic Clinic, Sikar.',
+      'Terms of service, appointment guidelines, and salon policies for Enrich Ladies Beauty Parlor & Cosmetics, Sikar.',
     keywords: 'terms and conditions enrich beauty parlour sikar',
     changefreq: 'yearly',
     priority: '0.3'

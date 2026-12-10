@@ -1,13 +1,13 @@
 /**
  * Reusable Luxury HTML Email Base Layout & Templates
- * Enrich Beauty Parlour & Cosmetic Clinic
+ * Enrich Beauty Parlour & Cosmetics
  * Sikar, Rajasthan
  */
 
 const SALON_CONSTANTS = {
-  name: 'Enrich Beauty Parlour & Cosmetic Clinic',
+  name: 'Enrich Beauty Parlour & Cosmetics',
   shortName: 'Enrich Parlour',
-  tagline: 'Luxury Hair, Skin & Clinical Aesthetic Studio',
+  tagline: 'Luxury Hair, Bridal & Cosmetics Studio',
   address: 'First Floor, Sharda Heights, near Ramlila Maidan / Parshuram Park, Chandpol, Sikar, Rajasthan 332001',
   mapsUrl: 'https://www.google.com/maps/place/Enrich+Ladies+Beauty+Parlor/@27.6053398,75.1384512,17z/data=!3m1!4b1!4m6!3m5!1s0x396ca5b1f3574153:0x25aebec5e5e3b1fa!8m2!3d27.6053398!4d75.1384512!16s%2Fg%2F11h4_bw5rk',
   googleReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJU0FX87GlbDkR-rHj5cW-riU',
@@ -235,7 +235,7 @@ const renderBaseLayout = ({ title, preheader, content }) => `
           <div class="header">
             <div class="brand-eyebrow">Haute Coiffure & Aesthetics</div>
             <h1 class="brand-title">Enrich <span>Beauty Parlour</span></h1>
-            <div class="brand-subtitle">& Cosmetic Clinic • Sikar</div>
+            <div class="brand-subtitle">& Cosmetics • Sikar</div>
           </div>
 
           <!-- Body Content -->
@@ -279,7 +279,7 @@ export const getWelcomeEmailHtml = ({ name, email }) => {
     <div class="eyebrow-badge">Welcome to Privilege</div>
     <h2 class="heading">Welcome to Enrich Salon Atelier, ${name ? name.split(' ')[0] : 'Valued Client'}</h2>
     <p class="intro-text">
-      We are honored to welcome you to <strong>${SALON_CONSTANTS.name}</strong>. Your client account is active, granting you priority access to master stylists, bespoke beauty therapies, and clinical treatments.
+      We are honored to welcome you to <strong>${SALON_CONSTANTS.name}</strong>. Your client account is active, granting you priority access to master stylists, bespoke beauty therapies, and signature skincare treatments.
     </p>
 
     <div class="info-card">

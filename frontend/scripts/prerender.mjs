@@ -125,7 +125,7 @@ function injectHeadMetadata(templateHtml, meta) {
       url: canonicalUrl,
       provider: {
         '@type': 'BeautySalon',
-        name: 'Enrich Ladies Beauty Parlor & Cosmetic Clinic',
+        name: 'Enrich Ladies Beauty Parlor & Cosmetics',
         telephone: '+919667900313',
         address: {
           '@type': 'PostalAddress',

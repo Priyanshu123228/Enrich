@@ -125,7 +125,7 @@ export default function Navbar() {
                   Enrich
                 </span>
                 <span className="text-[11px] tracking-wide text-stone-600 font-medium -mt-0.5 whitespace-nowrap">
-                  Beauty &amp; Clinic · Sikar
+                  Beauty &amp; Cosmetics · Sikar
                 </span>
               </div>
             </Link>

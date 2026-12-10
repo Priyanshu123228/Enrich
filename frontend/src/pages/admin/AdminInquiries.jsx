@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Search, 
   Filter, 
@@ -248,7 +248,7 @@ export default function AdminInquiries() {
       month: 'short',
       day: 'numeric'
     });
-    const body = `Hello ${inquiry.name},\n\nThank you for reaching out to Enrich Beauty Parlour & Cosmetic Clinic regarding "${inquiry.service || inquiry.subject || 'your inquiry'}".\n\n\n\n---\nOriginal Inquiry (${quoteDate}):\n"${inquiry.message}"\n\nWarm regards,\nEnrich Beauty Parlour Team\nPhone: +91 98765 43210\nWebsite: www.enrichbeauty.com`;
+    const body = `Hello ${inquiry.name},\n\nThank you for reaching out to Enrich Beauty Parlour & Cosmetics regarding "${inquiry.service || inquiry.subject || 'your inquiry'}".\n\n\n\n---\nOriginal Inquiry (${quoteDate}):\n"${inquiry.message}"\n\nWarm regards,\nEnrich Beauty Parlour Team\nPhone: +91 98765 43210\nWebsite: www.enrichbeauty.com`;
 
     setReplyingInquiry(inquiry);
     setReplySubject(subject);

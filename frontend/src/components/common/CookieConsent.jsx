@@ -45,7 +45,7 @@ export default function CookieConsent() {
                 Cookie & Privacy Choices
               </h4>
               <span className="text-[10px] text-stone-400 font-medium">
-                Enrich Beauty & Aesthetic Clinic
+                Enrich Beauty &amp; Cosmetics
               </span>
             </div>
           </div>

@@ -4,7 +4,7 @@ import { ApiResponse } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 /**
- * Starter social links seed for Enrich Beauty Parlour & Cosmetic Clinic
+ * Starter social links seed for Enrich Beauty Parlour & Cosmetics
  */
 
 const DEFAULT_STARTER_LINKS = [
@@ -47,9 +47,9 @@ const DEFAULT_STARTER_LINKS = [
   {
     platform: 'google',
     displayName: 'Google Business Profile',
-    url: 'https://maps.google.com/?q=Enrich+Beauty+Parlour+and+Cosmetic+Clinic+Sikar',
+    url: 'https://maps.google.com/?q=Enrich+Ladies+Beauty+Parlor+Sikar',
     handle: 'Enrich Beauty Parlour Sikar',
-    description: 'Verified salon reviews, clinic location directions, and opening hours.',
+    description: 'Verified salon reviews, parlour location directions, and opening hours.',
     isActive: true,
     order: 5
   },

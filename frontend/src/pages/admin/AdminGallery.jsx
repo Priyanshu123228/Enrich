@@ -343,7 +343,7 @@ export default function AdminGallery() {
   const handleOpenOwnerEditModal = () => {
     setOwnerEditData({
       title: currentOwnerPhoto?.title || 'Crafting Confidence, Redefining Elegance',
-      description: currentOwnerPhoto?.description || 'Welcome to Enrich Beauty Parlour & Cosmetic Clinic. Founded with an unwavering commitment to combining modern hair design, high-definition bridal artistry, and clinical skincare precision...'
+      description: currentOwnerPhoto?.description || 'Welcome to Enrich Beauty Parlour & Cosmetics. Founded with an unwavering commitment to combining modern hair design, high-definition bridal artistry, and personalized skincare...'
     });
     setIsOwnerEditModalOpen(true);
   };
@@ -421,7 +421,7 @@ export default function AdminGallery() {
       // 2. Create or update media entry designated as Owner Photo
       const payload = {
         title: currentOwnerPhoto?.title || 'Crafting Confidence, Redefining Elegance',
-        description: currentOwnerPhoto?.description || 'Welcome to Enrich Beauty Parlour & Cosmetic Clinic. Founded with an unwavering commitment to combining modern hair design, high-definition bridal artistry, and clinical skincare precision, my mission has always been to elevate personal confidence.',
+        description: currentOwnerPhoto?.description || 'Welcome to Enrich Beauty Parlour & Cosmetics. Founded with an unwavering commitment to combining modern hair design, high-definition bridal artistry, and personalized skincare, my mission has always been to elevate personal confidence.',
         type: 'photo',
         category: 'About Me',
         url: uploadedUrl,

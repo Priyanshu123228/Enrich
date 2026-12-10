@@ -70,7 +70,7 @@ const CURATED_STUDIO_FALLBACK_PHOTOS = [
   },
   {
     _id: 'cur_hydrafacial',
-    title: 'Clinical Hydrafacial Ritual',
+    title: 'Targeted Hydrafacial Ritual',
     category: 'Skin',
     type: 'photo',
     url: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=900&q=80',
@@ -355,8 +355,8 @@ export default function Home() {
   return (
     <div className="bg-[#F8F4ED] text-[#1C1917] font-sans">
       <SEO
-        title="Enrich Ladies Beauty Parlor & Cosmetic Clinic | Best Salon in Sikar (4.9★)"
-        description="Rated 4.9★ on Google in Sikar (512 reviews). Specializing in HD bridal makeup, hydrafacial, hairstyling, nail art, and clinical skincare at Sharda Heights."
+        title="Enrich Ladies Beauty Parlor & Cosmetics | Best Salon in Sikar (4.9★)"
+        description="Rated 4.9★ on Google in Sikar (512 reviews). Specializing in HD bridal makeup, hydrafacial, hairstyling, nail art, and personalized skincare at Sharda Heights."
         url="/"
       />
 
@@ -371,7 +371,7 @@ export default function Home() {
               <div className="relative w-full max-w-md mx-auto lg:max-w-none rounded-2xl overflow-hidden border border-[#C6A76A]/35 shadow-xl bg-stone-100 aspect-[3/4]">
                 <img
                   src={getOptimizedImageUrl(resolveImageUrl(effectiveHeroUrl, DEFAULT_SALON_PLACEHOLDER), { width: 900 })}
-                  alt="Enrich Ladies Beauty Parlor & Cosmetic Clinic Bridal Artistry in Sikar"
+                  alt="Enrich Ladies Beauty Parlor & Cosmetics Bridal Artistry in Sikar"
                   fetchPriority="high"
                   loading="eager"
                   decoding="async"
@@ -405,7 +405,7 @@ export default function Home() {
               </h1>
 
               <p className="text-sm sm:text-base lg:text-lg text-stone-600 max-w-xl mx-auto lg:mx-0 leading-snug sm:leading-relaxed">
-                Bridal makeup, custom hairstyling, and clinical skincare crafted in Chandpol, Sikar.
+                Bridal makeup, custom hairstyling, and personalized skincare crafted in Chandpol, Sikar.
               </p>
 
               {/* Primary & Secondary CTAs */}
@@ -494,7 +494,7 @@ export default function Home() {
               Popular Services &amp; Treatments
             </h2>
             <p className="text-sm text-stone-600 max-w-xl">
-              Signature bridal, hair, clinical skincare, nail, and spa rituals tailored to you.
+              Signature bridal, hair, skincare, nail, and spa rituals tailored to you.
             </p>
           </div>
 
@@ -593,11 +593,11 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Founder Bio & Verified Stats */}
+            {/* Founder Bio & About Editorial */}
             <div className="lg:col-span-7 space-y-5 text-left">
               <div className="space-y-2">
                 <span className="text-xs font-bold tracking-widest text-[#900C3F] uppercase block">
-                  Meet the Founder
+                  About Us · Meet the Founder
                 </span>
                 <h2 className="text-[26px] sm:text-4xl font-serif font-bold text-[#1C1917] tracking-tight leading-tight">
                   {ownerProfile?.title || 'Crafting Confidence, Redefining Elegance'}
@@ -613,39 +613,45 @@ export default function Home() {
                 ) : (
                   <>
                     <p>
-                      Established in Sikar in {SALON_CONFIG.business.establishedYear}, Enrich Ladies Beauty Parlor &amp; Cosmetic Clinic brings personalized bridal makeup, hair aesthetics, and clinical skincare together under one roof.
+                      Established in Sikar in {SALON_CONFIG.business.establishedYear}, Enrich Ladies Beauty Parlor &amp; Cosmetics brings personalized bridal makeup, hair aesthetics, and targeted skincare together under one roof.
                     </p>
                     <p>
-                      Every session is tailored to your skin type, hair health, and occasion — delivered by our trained cosmetologists using sanitized tools and authentic salon formulations.
+                      Guided by Lead Cosmetologist Anu Saini, every session is tailored to your skin type, hair health, and occasion — delivered using sanitized tools, clean disposables, and authentic salon cosmetics.
                     </p>
                   </>
                 )}
               </div>
 
-              {/* Compact Horizontal Verifiable Stats */}
-              <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-1">
-                <div className="p-3 sm:p-4 rounded-xl bg-[#F8F4ED] border border-[#C6A76A]/30 text-center">
-                  <span className="block font-serif font-bold text-lg sm:text-2xl text-[#1C1917]">
-                    Est. {SALON_CONFIG.business.establishedYear}
+              {/* Clean Editorial Parlour Highlights (Replaces Stats Row) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#C6A76A]/30">
+                <div className="py-1">
+                  <span className="block font-serif font-bold text-sm sm:text-base text-[#1C1917]">
+                    Bridal &amp; Occasion Artistry
                   </span>
-                  <span className="text-xs text-stone-600">In Sikar</span>
+                  <span className="text-xs text-stone-600 leading-snug block mt-0.5">
+                    Customized HD, airbrush &amp; royal draping
+                  </span>
                 </div>
-                <div className="p-3 sm:p-4 rounded-xl bg-[#F8F4ED] border border-[#C6A76A]/30 text-center">
-                  <span className="block font-serif font-bold text-lg sm:text-2xl text-[#1C1917]">
-                    4.9 ★
+                <div className="py-1">
+                  <span className="block font-serif font-bold text-sm sm:text-base text-[#1C1917]">
+                    Skin &amp; Hair Care
                   </span>
-                  <span className="text-xs text-stone-600">Google Rating</span>
+                  <span className="text-xs text-stone-600 leading-snug block mt-0.5">
+                    Tailored facials, keratin &amp; scalp rituals
+                  </span>
                 </div>
-                <div className="p-3 sm:p-4 rounded-xl bg-[#F8F4ED] border border-[#C6A76A]/30 text-center">
-                  <span className="block font-serif font-bold text-lg sm:text-2xl text-[#1C1917]">
-                    512
+                <div className="py-1">
+                  <span className="block font-serif font-bold text-sm sm:text-base text-[#1C1917]">
+                    Curated Cosmetics
                   </span>
-                  <span className="text-xs text-stone-600">Client Reviews</span>
+                  <span className="text-xs text-stone-600 leading-snug block mt-0.5">
+                    Authentic salon-grade beauty essentials
+                  </span>
                 </div>
               </div>
 
-              {/* Single Primary Consultation CTA */}
-              <div className="pt-1">
+              {/* Primary Consultation CTA + About Story Link */}
+              <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <a
                   href="https://wa.me/919667900313?text=Hi%20Anu%20Saini%2C%20I%20would%20like%20to%20schedule%20a%20consultation%20at%20Enrich%20Sikar."
                   target="_blank"
@@ -655,6 +661,13 @@ export default function Home() {
                   <MessageCircle className="w-4 h-4 fill-current shrink-0" />
                   <span>Book Consultation with Anu Saini</span>
                 </a>
+                <Link
+                  to="/about"
+                  className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F8F4ED] hover:bg-stone-100 text-[#900C3F] border border-[#C6A76A]/50 text-sm font-semibold transition-colors w-full sm:w-auto"
+                >
+                  <span>About Our Parlour</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </Link>
               </div>
             </div>
           </div>
@@ -674,7 +687,7 @@ export default function Home() {
               Inside Enrich Salon
             </h2>
             <p className="text-sm text-stone-600 max-w-xl">
-              Hair artistry, clinical facials, gel nail extensions, and our private studio suites.
+              Hair artistry, signature facials, gel nail extensions, and our private studio suites.
             </p>
           </div>
 
@@ -818,7 +831,7 @@ export default function Home() {
             {/* Responsive Lazy-Loaded Google Map */}
             <div className="lg:col-span-6 bg-stone-100 border-t lg:border-t-0 lg:border-l border-stone-200/80 h-[260px] sm:h-[320px] lg:h-auto lg:min-h-[380px]">
               <iframe
-                title="Enrich Ladies Beauty Parlor & Cosmetic Clinic Location Map"
+                title="Enrich Ladies Beauty Parlor & Cosmetics Location Map"
                 src={SALON_CONFIG.location.mapEmbedUrl}
                 className="w-full h-full border-0"
                 allowFullScreen=""

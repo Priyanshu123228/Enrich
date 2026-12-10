@@ -39,7 +39,7 @@ const categoriesToSync = [
   {
     name: 'Skin',
     slug: 'skin',
-    description: 'Clinical facials, skin brightening, anti-ageing collagen therapies, and deep pore cleansing.',
+    description: 'Signature facials, skin brightening, anti-ageing collagen therapies, and deep pore cleansing.',
     image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80',
     order: 4,
     isActive: true
@@ -349,7 +349,7 @@ const servicesToSync = [
     isActive: true
   },
 
-  // --- SKIN CARE & CLINICAL FACIALS ---
+  // --- SKIN CARE & SIGNATURE FACIALS ---
   {
     name: 'Skin Brightening Treatment In Sikar',
     category: 'Skin',

@@ -8,7 +8,7 @@ export default function TermsAndConditions() {
     <div className="min-h-screen bg-stone-50 py-12 sm:py-16">
       <SEO
         title="Terms & Conditions | Enrich Ladies Beauty Parlor Sikar"
-        description="Terms of service and booking policies for Enrich Ladies Beauty Parlor & Cosmetic Clinic in Sikar, Rajasthan."
+        description="Terms of service and booking policies for Enrich Ladies Beauty Parlor & Cosmetics in Sikar, Rajasthan."
         url="/terms-and-conditions"
       />
 

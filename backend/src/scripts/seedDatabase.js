@@ -102,7 +102,7 @@ export const seedCompleteDatabase = async () => {
       {
         name: 'Skin',
         slug: 'skin',
-        description: 'Clinical facials, ultrasonic extractions, chemical peels, and barrier repair therapies.',
+        description: 'Targeted facials, ultrasonic extractions, gentle peels, and barrier repair therapies.',
         image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80',
         order: 2
       },
@@ -312,9 +312,9 @@ export const seedCompleteDatabase = async () => {
         name: 'Aria Chen',
         email: 'aria.chen@enrichparlour.com',
         phone: '(212) 555-0188',
-        bio: 'Licensed Clinical Esthetician with 8 years of dermatological skincare expertise. Specializes in barrier repair, extractions, and oxygen therapy.',
+        bio: 'Certified Skin Esthetician with 8 years of skincare expertise. Specializes in barrier repair, extractions, and oxygen therapy.',
         experience: 8,
-        specialization: ['Clinical Esthetician', 'Hydrafacial', 'Barrier Therapy'],
+        specialization: ['Skin Esthetician', 'Hydrafacial', 'Barrier Therapy'],
         avatar: { url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80' },
         services: skinServices,
         ratingAverage: 4.9,
@@ -366,7 +366,7 @@ export const seedCompleteDatabase = async () => {
         startDate: now,
         endDate: futureDate,
         validTill: futureDate,
-        description: 'Enjoy 15% off your first hair styling, cut, or facial appointment at Enrich Beauty Parlour & Cosmetic Clinic.',
+        description: 'Enjoy 15% off your first hair styling, cut, or facial appointment at Enrich Beauty Parlour & Cosmetics.',
         bannerImage: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80',
         badgeText: 'New Client Special',
         isAllServices: true
@@ -382,7 +382,7 @@ export const seedCompleteDatabase = async () => {
         startDate: now,
         endDate: futureDate,
         validTill: futureDate,
-        description: 'Save 20% on any signature clinical facial when booked with an add-on eye treatment.',
+        description: 'Save 20% on any signature facial when booked with an add-on eye treatment.',
         bannerImage: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1200&q=80',
         badgeText: 'Limited Seasonal',
         isAllServices: false,

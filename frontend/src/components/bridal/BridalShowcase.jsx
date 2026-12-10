@@ -11,7 +11,7 @@ import PhotoLightbox from '../gallery/PhotoLightbox';
 import { resolveImageUrl, getOptimizedImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
 
 /**
- * 16 Real Bridal Photographs from Enrich Beauty Parlour & Cosmetic Clinic, Sikar
+ * 16 Real Bridal Photographs from Enrich Beauty Parlour & Cosmetics, Sikar
  */
 export const ALL_BRIDAL_PHOTOS = [
   {
@@ -43,10 +43,10 @@ export const ALL_BRIDAL_PHOTOS = [
   },
   {
     id: 'bridal_4',
-    title: 'Clinical Glass-Skin Bridal Glow',
+    title: 'Glass-Skin Bridal Glow',
     category: 'airbrush',
     categoryLabel: 'HD Airbrush',
-    description: 'Hydrafacial clinical skin prep ensuring luminous, crease-free endurance under 4K wedding lights.',
+    description: 'Hydrafacial skin prep ensuring luminous, crease-free endurance under 4K wedding lights.',
     url: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227069/enrich/direct_uploads/hfyuczf9lkdbv1sn0dzr.jpg',
     tag: 'Glass Skin'
   },

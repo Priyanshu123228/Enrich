@@ -12,7 +12,7 @@ import {
 } from '../templates/emailTemplates.js';
 
 const getEmailFrom = () =>
-  process.env.EMAIL_FROM || '"Enrich Beauty Parlour & Cosmetic Clinic" <enrichparlour1212@gmail.com>';
+  process.env.EMAIL_FROM || '"Enrich Beauty Parlour & Cosmetics" <enrichparlour1212@gmail.com>';
 
 let cachedBrevoSender = null;
 
@@ -22,7 +22,7 @@ let cachedBrevoSender = null;
 const getBrevoSender = async (apiKey) => {
   if (process.env.BREVO_SENDER_EMAIL) {
     return {
-      name: process.env.EMAIL_FROM_NAME || 'Enrich Beauty Parlour & Cosmetic Clinic',
+      name: process.env.EMAIL_FROM_NAME || 'Enrich Beauty Parlour & Cosmetics',
       email: process.env.BREVO_SENDER_EMAIL.trim()
     };
   }
@@ -45,7 +45,7 @@ const getBrevoSender = async (apiKey) => {
       const activeSender = data.senders?.find((s) => s.active) || data.senders?.[0];
       if (activeSender?.email) {
         cachedBrevoSender = {
-          name: process.env.EMAIL_FROM_NAME || activeSender.name || 'Enrich Beauty Parlour & Cosmetic Clinic',
+          name: process.env.EMAIL_FROM_NAME || activeSender.name || 'Enrich Beauty Parlour & Cosmetics',
           email: activeSender.email
         };
         console.log(`📡 [Brevo Auto-Detect] Using verified sender from Brevo account: ${cachedBrevoSender.email}`);
@@ -57,7 +57,7 @@ const getBrevoSender = async (apiKey) => {
   }
 
   return {
-    name: process.env.EMAIL_FROM_NAME || 'Enrich Beauty Parlour & Cosmetic Clinic',
+    name: process.env.EMAIL_FROM_NAME || 'Enrich Beauty Parlour & Cosmetics',
     email: process.env.EMAIL_FROM_ADDRESS || process.env.EMAIL_USER || 'enrichparlour1212@gmail.com'
   };
 };
@@ -119,7 +119,7 @@ const sendViaRestApi = async ({ to, subject, html, text }) => {
       if (!from || from.includes('@gmail.') || from.includes('@yahoo.') || from.includes('@hotmail.') || from.includes('@outlook.')) {
         from = 'onboarding@resend.dev';
       }
-      const fromName = process.env.EMAIL_FROM_NAME || 'Enrich Beauty Parlour & Cosmetic Clinic';
+      const fromName = process.env.EMAIL_FROM_NAME || 'Enrich Beauty Parlour & Cosmetics';
 
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -224,7 +224,7 @@ export const emailService = {
 
     return await sendMailSafe({
       to: user.email,
-      subject: 'Reset Your Password - Enrich Beauty Parlour & Cosmetic Clinic',
+      subject: 'Reset Your Password - Enrich Beauty Parlour & Cosmetics',
       html,
       emailType: 'Password Reset Link'
     });
@@ -250,7 +250,7 @@ export const emailService = {
 
     return await sendMailSafe({
       to: user.email,
-      subject: 'Welcome to Enrich Beauty Parlour & Cosmetic Clinic',
+      subject: 'Welcome to Enrich Beauty Parlour & Cosmetics',
       html,
       emailType: 'Account Welcome Email'
     });

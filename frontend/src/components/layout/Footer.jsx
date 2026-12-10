@@ -91,13 +91,13 @@ export default function Footer() {
                   Enrich <span className="text-[#900C3F] italic">Beauty</span>
                 </span>
                 <span className="text-[11px] font-medium tracking-wide text-stone-600 uppercase">
-                  Parlour &amp; Cosmetic Clinic
+                  Parlour &amp; Cosmetics
                 </span>
               </div>
             </div>
 
             <p className="text-sm text-stone-600 leading-relaxed">
-              Premier beauty atelier &amp; cosmetic clinic in Sikar, Rajasthan specializing in bridal makeup, hair artistry, and clinical skincare.
+              Premier beauty parlour &amp; cosmetics studio in Sikar, Rajasthan specializing in bridal makeup, hair artistry, and personalized skincare.
             </p>
 
             <div className="flex flex-wrap items-center gap-2">

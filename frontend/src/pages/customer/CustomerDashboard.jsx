@@ -150,7 +150,7 @@ export default function CustomerDashboard() {
         key: orderRes.data.keyId,
         amount: orderRes.data.amount,
         currency: orderRes.data.currency,
-        name: 'Enrich Beauty Parlour & Cosmetic Clinic',
+        name: 'Enrich Beauty Parlour & Cosmetics',
         description: `Settling Payment for ${app.service?.name} (#${app.bookingId})`,
         image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=200&q=80',
         order_id: orderRes.data.orderId,

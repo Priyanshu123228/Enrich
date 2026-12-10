@@ -1,15 +1,15 @@
-﻿import { Product } from '../models/Product.js';
+import { Product } from '../models/Product.js';
 import { ApiError } from '../utils/apiError.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { uploadToCloudinary } from '../config/cloudinary.js';
 
-// Sample Seed Products for Enrich Cosmetic Clinic
+// Sample Seed Products for Enrich Cosmetics
 const SAMPLE_PRODUCTS = [
   {
     name: '24K Gold Radiance Youth Serum',
     slug: '24k-gold-radiance-youth-serum',
-    brand: 'Enrich Clinical Luxury',
+    brand: 'Enrich Luxury Cosmetics',
     category: 'Serums & Treatments',
     subcategory: 'Face Serums',
     price: 1899,
@@ -134,7 +134,7 @@ const SAMPLE_PRODUCTS = [
   {
     name: 'Advanced Vitamin C Glow & Spot Corrector Cream',
     slug: 'advanced-vitamin-c-glow-spot-corrector-cream',
-    brand: 'Enrich Clinical Luxury',
+    brand: 'Enrich Luxury Cosmetics',
     category: 'Skincare',
     subcategory: 'Moisturizers',
     price: 1199,
@@ -502,7 +502,7 @@ export const createProduct = asyncHandler(async (req, res) => {
 
   const product = await Product.create({
     name: name.trim(),
-    brand: brand ? brand.trim() : 'Enrich Clinical Luxury',
+    brand: brand ? brand.trim() : 'Enrich Luxury Cosmetics',
     category: category || 'Skincare',
     subcategory: subcategory ? subcategory.trim() : 'General',
     price: Number(price),

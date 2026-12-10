@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Sparkles, 
   Search, 
@@ -54,7 +54,7 @@ export default function AdminProducts() {
 
   const [formData, setFormData] = useState({
     name: '',
-    brand: 'Enrich Clinical Luxury',
+    brand: 'Enrich Luxury Cosmetics',
     category: 'Skincare',
     subcategory: 'General',
     price: '',
@@ -107,7 +107,7 @@ export default function AdminProducts() {
     setLocalPreviewUrl('');
     setFormData({
       name: '',
-      brand: 'Enrich Clinical Luxury',
+      brand: 'Enrich Luxury Cosmetics',
       category: 'Skincare',
       subcategory: 'General',
       price: '',
@@ -132,7 +132,7 @@ export default function AdminProducts() {
     setImageUploadMode('file');
     setFormData({
       name: product.name || '',
-      brand: product.brand || 'Enrich Clinical Luxury',
+      brand: product.brand || 'Enrich Luxury Cosmetics',
       category: product.category || 'Skincare',
       subcategory: product.subcategory || 'General',
       price: product.price || '',
@@ -270,7 +270,7 @@ export default function AdminProducts() {
             </h1>
           </div>
           <p className="text-sm text-stone-500 mt-1.5">
-            Manage cosmetic pharmacy inventory, pricing, direct image uploads, clinical formulations, and customer retail listings.
+            Manage cosmetic inventory, pricing, direct image uploads, beauty formulations, and customer retail listings.
           </p>
         </div>
 
@@ -665,7 +665,7 @@ export default function AdminProducts() {
                     type="text"
                     value={formData.brand}
                     onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                    placeholder="e.g. Enrich Clinical Luxury"
+                    placeholder="e.g. Enrich Luxury Cosmetics"
                     className="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-rose-500/30"
                   />
                 </div>
@@ -752,7 +752,7 @@ export default function AdminProducts() {
                   required
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Provide clinical benefits and texture description..."
+                  placeholder="Provide beauty benefits and texture description..."
                   className="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-rose-500/30 resize-none"
                 />
               </div>

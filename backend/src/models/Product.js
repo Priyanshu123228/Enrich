@@ -1,4 +1,4 @@
-﻿import mongoose from 'mongoose';
+import mongoose from 'mongoose';
 
 const productSchema = new mongoose.Schema(
   {
@@ -18,7 +18,7 @@ const productSchema = new mongoose.Schema(
     brand: {
       type: String,
       trim: true,
-      default: 'Enrich Luxury Clinic'
+      default: 'Enrich Luxury Cosmetics'
     },
     category: {
       type: String,

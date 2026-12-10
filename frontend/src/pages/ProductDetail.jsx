@@ -32,7 +32,7 @@ const AUTHENTIC_CATALOG = [
     _id: 'enrich-prod-1',
     name: '24K Gold Radiance Youth Serum',
     slug: '24k-gold-radiance-youth-serum',
-    brand: 'Enrich Clinical Luxury',
+    brand: 'Enrich Luxury Cosmetics',
     category: 'Serums & Treatments',
     subcategory: 'Face Serums',
     price: 1899,
@@ -165,7 +165,7 @@ const AUTHENTIC_CATALOG = [
     _id: 'enrich-prod-5',
     name: 'Advanced Vitamin C Glow & Spot Corrector Cream',
     slug: 'advanced-vitamin-c-glow-spot-corrector-cream',
-    brand: 'Enrich Clinical Luxury',
+    brand: 'Enrich Luxury Cosmetics',
     category: 'Skincare',
     subcategory: 'Creams & Moisturizers',
     price: 1499,
@@ -184,7 +184,7 @@ const AUTHENTIC_CATALOG = [
     images: [
       { url: 'https://images.unsplash.com/photo-1608248597359-460d3d5267a1?w=800&auto=format&fit=crop&q=80', alt: 'Vitamin C Cream Pot' }
     ],
-    description: 'Formulated with 15% stabilized Ethyl Ascorbic Acid, Ferulic Acid, and Glutathione. Clinically targets hyperpigmentation, uneven skin tone, and dark spots while restoring luminous clarity.',
+    description: 'Formulated with 15% stabilized Ethyl Ascorbic Acid, Ferulic Acid, and Glutathione. Visibly targets hyperpigmentation, uneven skin tone, and dark spots while restoring luminous clarity.',
     keyBenefits: [
       'Fades dark spots and sun-induced discoloration',
       'Shields against environmental oxidative stressors',
@@ -349,7 +349,7 @@ export default function ProductDetail() {
 
   const getWhatsAppUrl = () => {
     if (!product) return '#';
-    const text = `Hello Enrich Beauty & Cosmetic Clinic! I would like to book / order "${product.name}". Please share order instructions and salon delivery details.`;
+    const text = `Hello Enrich Beauty & Cosmetics! I would like to book / order "${product.name}". Please share order instructions and salon delivery details.`;
     return `https://wa.me/919667900313?text=${encodeURIComponent(text)}`;
   };
 
@@ -474,7 +474,7 @@ export default function ProductDetail() {
             <div className="p-4 bg-stone-50 rounded-xl border border-stone-200/80 flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200/60">
-                  Clinic Verified Formulation
+                  Salon Verified Formulation
                 </span>
                 <span className="text-xs text-stone-500 font-medium">
                   {product.brand || 'Dermatologist Tested'}
@@ -499,7 +499,7 @@ export default function ProductDetail() {
             {product.keyBenefits && product.keyBenefits.length > 0 && (
               <div className="space-y-3">
                 <h3 className="text-xs font-bold text-stone-800 uppercase tracking-wide">
-                  Clinical Benefits:
+                  Key Beauty Benefits:
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {product.keyBenefits.map((b, i) => (
@@ -633,7 +633,7 @@ export default function ProductDetail() {
                 Exclusive Salon Retail Access
               </span>
               <h3 className="text-xl font-serif font-bold text-stone-900 mt-2">
-                Sign In to Unlock Clinical Pricing
+                Sign In to Unlock Salon Pricing
               </h3>
               <p className="text-xs text-stone-600 leading-relaxed max-w-xs mx-auto font-light">
                 Please sign in to view official formulation pricing, batch testing records, and direct WhatsApp checkout for <strong>{product.name}</strong>.
@@ -658,7 +658,7 @@ export default function ProductDetail() {
             </div>
 
             <p className="text-xs text-stone-400">
-              Instant access • 100% Authentic Clinical Formulations
+              Instant access • 100% Authentic Salon Formulations
             </p>
           </div>
         </div>

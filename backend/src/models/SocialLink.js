@@ -49,8 +49,8 @@ export const PLATFORM_META = {
   },
   google: {
     displayName: 'Google Business Profile',
-    defaultDescription: 'Verified salon reviews, clinic location directions, and opening hours.',
-    placeholderUrl: 'https://maps.google.com/?q=Enrich+Beauty+Parlour+and+Cosmetic+Clinic+Sikar',
+    defaultDescription: 'Verified salon reviews, parlour location directions, and opening hours.',
+    placeholderUrl: 'https://maps.google.com/?q=Enrich+Ladies+Beauty+Parlor+Sikar',
     color: '#4285F4'
   }
 };

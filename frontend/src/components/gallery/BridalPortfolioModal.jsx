@@ -55,7 +55,7 @@ const CURATED_BRIDAL_FALLBACK = [
   },
   {
     _id: 'bridal_5',
-    title: 'Clinical Skin-Prep & Luminous Bridal Glow',
+    title: 'Glass-Skin Prep & Luminous Bridal Glow',
     category: 'Bridal',
     subcategory: 'airbrush',
     subcategoryLabel: 'HD Airbrush',

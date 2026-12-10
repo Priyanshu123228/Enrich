@@ -8,7 +8,7 @@ export default function PrivacyPolicy() {
     <div className="min-h-screen bg-stone-50 py-12 sm:py-16">
       <SEO
         title="Privacy Policy | Enrich Ladies Beauty Parlor Sikar"
-        description="Data privacy and client protection policies for Enrich Ladies Beauty Parlor & Cosmetic Clinic."
+        description="Data privacy and client protection policies for Enrich Ladies Beauty Parlor & Cosmetics."
         url="/privacy-policy"
       />
 
@@ -47,7 +47,7 @@ export default function PrivacyPolicy() {
               1. Introduction & Overview
             </h2>
             <p>
-              Welcome to <strong>{SALON_CONFIG.business.name}</strong> ("we," "our," or "us"). We respect your privacy and are committed to protecting the personal data you share with us when visiting our salon and cosmetic clinic in Sikar, Rajasthan, or using our online booking platform.
+              Welcome to <strong>{SALON_CONFIG.business.name}</strong> ("we," "our," or "us"). We respect your privacy and are committed to protecting the personal data you share with us when visiting our beauty parlour &amp; cosmetics studio in Sikar, Rajasthan, or using our online booking platform.
             </p>
           </section>
 
@@ -70,7 +70,7 @@ export default function PrivacyPolicy() {
             </h2>
             <p>Your data is used exclusively to:</p>
             <ul className="list-disc pl-5 space-y-1.5 text-stone-600">
-              <li>Confirm, reschedule, or manage your salon and clinic appointments.</li>
+              <li>Confirm, reschedule, or manage your salon &amp; beauty appointments.</li>
               <li>Send transaction receipts, appointment reminders, and account security notifications.</li>
               <li>Customize your aesthetic treatment consultations and client history records.</li>
               <li>Maintain website security, fraud prevention, and regulatory compliance.</li>

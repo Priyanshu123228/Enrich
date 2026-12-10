@@ -36,13 +36,13 @@ const CATEGORIES = [
   { id: 'Body & Spa', label: 'Body & Spa', icon: Package }
 ];
 
-// Authentic Enrich Clinical Luxury Cosmetics Catalog (Ensures zero placeholder records)
+// Authentic Enrich Luxury Cosmetics Catalog (Ensures zero placeholder records)
 const AUTHENTIC_FALLBACK_PRODUCTS = [
   {
     _id: 'enrich-prod-1',
     name: '24K Gold Radiance Youth Serum',
     slug: '24k-gold-radiance-youth-serum',
-    brand: 'Enrich Clinical Luxury',
+    brand: 'Enrich Luxury Cosmetics',
     category: 'Serums & Treatments',
     subcategory: 'Face Serums',
     price: 1899,
@@ -167,7 +167,7 @@ const AUTHENTIC_FALLBACK_PRODUCTS = [
     _id: 'enrich-prod-5',
     name: 'Advanced Vitamin C Glow & Spot Corrector Cream',
     slug: 'advanced-vitamin-c-glow-spot-corrector-cream',
-    brand: 'Enrich Clinical Luxury',
+    brand: 'Enrich Luxury Cosmetics',
     category: 'Skincare',
     subcategory: 'Creams & Moisturizers',
     price: 1499,
@@ -186,7 +186,7 @@ const AUTHENTIC_FALLBACK_PRODUCTS = [
     images: [
       { url: 'https://images.unsplash.com/photo-1608248597359-460d3d5267a1?w=800&auto=format&fit=crop&q=80', alt: 'Vitamin C Cream Pot' }
     ],
-    description: 'Formulated with 15% stabilized Ethyl Ascorbic Acid, Ferulic Acid, and Glutathione. Clinically targets hyperpigmentation, uneven skin tone, and dark spots while restoring luminous clarity.',
+    description: 'Formulated with 15% stabilized Ethyl Ascorbic Acid, Ferulic Acid, and Glutathione. Visibly targets hyperpigmentation, uneven skin tone, and dark spots while restoring luminous clarity.',
     keyBenefits: [
       'Fades dark spots and sun-induced discoloration',
       'Shields against environmental oxidative stressors',
@@ -406,15 +406,15 @@ export default function Cosmetics() {
   };
 
   const getWhatsAppUrl = (product) => {
-    const text = `Hello Enrich Beauty & Cosmetic Clinic! I would like to book / order "${product.name}". Please share order details and availability.`;
+    const text = `Hello Enrich Beauty & Cosmetics! I would like to book / order "${product.name}". Please share order details and availability.`;
     return `https://wa.me/919667900313?text=${encodeURIComponent(text)}`;
   };
 
   return (
     <div className="bg-stone-50/60 min-h-screen pb-20">
       <SEO
-        title="Cosmetics & Clinical Beauty Retail | Enrich Ladies Beauty Parlor Sikar"
-        description="Shop authentic salon-grade skincare serums, Moroccan argan hair elixirs, bridal lip pigments, and clinical formulations at Enrich Sikar."
+        title="Cosmetics & Beauty Care Retail | Enrich Ladies Beauty Parlor Sikar"
+        description="Shop authentic salon-grade skincare serums, Moroccan argan hair elixirs, bridal lip pigments, and targeted cosmetic formulations at Enrich Sikar."
         url="/cosmetics"
       />
 
@@ -427,10 +427,10 @@ export default function Cosmetics() {
           {/* Issue #3: Fixed long uppercase badge to readable sentence case with tracking-wide */}
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide bg-rose-50 text-rose-800 border border-rose-200 mb-4 shadow-2xs">
             <Sparkles className="w-3.5 h-3.5 text-rose-600" />
-            Enrich Cosmetic Pharmacy & Luxury Salon Retail
+            Enrich Luxury Cosmetics &amp; Beauty Care Retail
           </span>
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-stone-900 tracking-tight max-w-4xl mx-auto leading-tight">
-            Clinical Aesthetics & <span className="text-rose-700 italic font-serif">Salon Formulations</span>
+            Cosmetic Care &amp; <span className="text-rose-700 italic font-serif">Salon Formulations</span>
           </h1>
         </div>
       </section>
@@ -635,10 +635,10 @@ export default function Cosmetics() {
                           <span className="text-xs text-stone-400">({product.numReviews || 18})</span>
                         </div>
 
-                        {/* Product Clinic Verification */}
+                        {/* Product Salon Verification */}
                         <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
                           <span className="text-xs font-semibold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200/60">
-                            Clinic Verified
+                            Salon Verified
                           </span>
                           <span className="text-xs text-stone-500 font-medium">
                             {product.brand || 'Dermatologist Tested'}
@@ -747,7 +747,7 @@ export default function Cosmetics() {
                 {/* Product Availability & Authenticity */}
                 <div className="flex items-center justify-between p-3.5 bg-stone-50 rounded-xl border border-stone-200/80">
                   <span className="text-xs font-bold text-stone-800 uppercase tracking-wider">
-                    {quickViewProduct.brand || 'Clinic Grade Formula'}
+                    {quickViewProduct.brand || 'Salon Grade Formula'}
                   </span>
                   <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
                     In Stock ({quickViewProduct.stock || 20} available)
@@ -763,7 +763,7 @@ export default function Cosmetics() {
                 {quickViewProduct.keyBenefits && quickViewProduct.keyBenefits.length > 0 && (
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-stone-800 mb-2">
-                      Key Clinical Benefits:
+                      Key Beauty Benefits:
                     </h4>
                     <ul className="space-y-1.5 text-xs text-stone-600">
                       {quickViewProduct.keyBenefits.slice(0, 3).map((benefit, i) => (

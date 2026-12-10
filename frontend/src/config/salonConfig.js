@@ -1,6 +1,6 @@
 /**
  * Central Salon Configuration & Business Data
- * Enrich Beauty Parlour & Cosmetic Clinic
+ * Enrich Beauty Parlour & Cosmetics
  * 
  * All static business details, hours, contact information,
  * about stats, standards, and default data fallbacks live here.
@@ -20,16 +20,16 @@ export const SALON_CONFIG = {
   hero: {
     // 💡 Paste your photo URL here (online link, Cloudinary URL, or local public path like '/hero.jpg')
     imageUrl: 'https://res.cloudinary.com/dzahy6r3o/image/upload/v1792227018/enrich/direct_uploads/vyyui5c3eyspxjmmrncu.jpg',
-    altText: 'Enrich Ladies Beauty Parlor & Cosmetic Clinic Sikar Bridal Makeup',
+    altText: 'Enrich Ladies Beauty Parlor & Cosmetics Sikar Bridal Makeup',
   },
 
   // Business Identity
   business: {
     name: 'Enrich Ladies Beauty Parlor',
     shortName: 'Enrich Parlour',
-    tagline: 'Hair, Makeup, Skin & Cosmetic Clinic Services in Sikar, Rajasthan',
+    tagline: 'Hair, Makeup, Skin & Cosmetics Services in Sikar, Rajasthan',
     badge: 'First Floor, Sharda Heights, near Ramlila Maidan / Parshuram Park, Chandpol, Sikar',
-    description: "Discover personalized beauty and skincare services at Enrich Beauty Parlour & Cosmetic Clinic, Sikar. From expert hairstyling and professional makeup to bridal transformations, nail care, and skincare treatments, we're here to help you look and feel your best. Book your appointment and visit us in Sikar, Rajasthan.",
+    description: "Discover personalized beauty, bridal, and cosmetic services at Enrich Beauty Parlour & Cosmetics, Sikar. From expert hairstyling and professional makeup to bridal transformations, nail care, and skincare treatments, we're here to help you look and feel your best. Book your appointment and visit us in Sikar, Rajasthan.",
     establishedYear: 2018,
   },
 
@@ -88,7 +88,7 @@ export const SALON_CONFIG = {
       value: '100%',
       label: 'Licensed Specialists',
       title: 'Licensed Specialists',
-      description: 'Every team member holds full professional certification and clinical expertise.',
+      description: 'Every team member holds full professional certification and beauty artistry expertise.',
     },
     {
       value: 'Clean',
@@ -366,7 +366,7 @@ export const SALON_CONFIG = {
       features: ['Relaxing Scalp Wash', 'Hydrating Hair Mask', 'Fresh Blowdry']
     },
 
-    // --- SKIN CARE & CLINICAL FACIALS ---
+    // --- SKIN CARE & SIGNATURE FACIALS ---
     {
       _id: 'srv_hydrafacial',
       slug: 'hydrafacial-in-sikar',
@@ -375,7 +375,7 @@ export const SALON_CONFIG = {
       duration: 60,
       price: 1999,
       discountPrice: 1699,
-      description: 'Clinical vortex deep-pore cleansing, painless blackhead extraction, hyaluronic serum infusion, and instant glass-skin hydration.',
+      description: 'Targeted vortex deep-pore cleansing, painless blackhead extraction, hyaluronic serum infusion, and instant glass-skin hydration.',
       image: 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=75',
       isActive: true,
       features: ['Deep Pore Extraction', 'Hyaluronic Serum Infusion', 'Instant Glass-Skin Glow']
@@ -507,7 +507,7 @@ export const SALON_CONFIG = {
     {
       _id: 'st_pooja',
       name: 'Pooja Verma',
-      specialization: ['Clinical Esthetician', 'Hydrafacial'],
+      specialization: ['Skin Esthetician', 'Hydrafacial'],
       experience: 6,
       avatar: { url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80' },
       bio: 'Certified cosmetic therapist focusing on deep dermal hydration, acne therapy, and anti-aging treatments.',

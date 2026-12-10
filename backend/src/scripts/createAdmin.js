@@ -17,7 +17,7 @@ const manageAdmin = async () => {
   const printHelp = () => {
     console.log(`
 ======================================================
-  Enrich Beauty Parlour & Cosmetic Clinic Admin Account Management Utility
+  Enrich Beauty Parlour & Cosmetics Admin Account Management Utility
 ======================================================
 
 1. List all current Admins:

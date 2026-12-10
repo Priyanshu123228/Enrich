@@ -39,6 +39,6 @@ services:
       - key: EMAIL_PASS
         sync: false
       - key: EMAIL_FROM_NAME
-        value: Enrich Beauty Parlour & Cosmetic Clinic
+        value: Enrich Beauty Parlour & Cosmetics
       - key: EMAIL_FROM_ADDRESS
         sync: false

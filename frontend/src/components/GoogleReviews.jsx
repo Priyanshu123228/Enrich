@@ -101,7 +101,7 @@ const DEFAULT_CLIENT_TESTIMONIALS = [
     authorName: 'Meenakshi Kanwar',
     authorPhotoUrl: '',
     rating: 5,
-    text: 'Clean clinic environment right in Chandpol, Sikar. The facial gave an instant refreshed glow and the specialists were very attentive.',
+    text: 'Clean salon environment right in Chandpol, Sikar. The facial gave an instant refreshed glow and the specialists were very attentive.',
     relativePublishTimeDescription: 'Facial Client'
   },
   {
