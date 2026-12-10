@@ -440,7 +440,7 @@ export default function AdminGallery() {
 
       setFeedback({
         type: 'success',
-        message: 'Owner photo uploaded and updated on homepage successfully!'
+        message: 'Owner photo uploaded and updated on Home & About successfully!'
       });
       await fetchAdminMedia();
     } catch (err) {
@@ -461,7 +461,7 @@ export default function AdminGallery() {
       await mediaService.setOwnerPhoto(id);
       setFeedback({
         type: 'success',
-        message: '"' + title + '" is now designated as the Owner / About Me Photo on the homepage!'
+        message: '"' + title + '" is now designated as the Owner / About Me Photo on Home & About!'
       });
       await fetchAdminMedia();
     } catch (err) {
@@ -630,7 +630,7 @@ export default function AdminGallery() {
                 Homepage Hero Cover Photo
               </span>
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-200/90 text-rose-950 font-mono shrink-0">
-                Active on Home
+                Active on Home &amp; About
               </span>
             </div>
             <h4 className="font-bold text-stone-900 text-sm break-words line-clamp-2">
@@ -689,7 +689,7 @@ export default function AdminGallery() {
                 Founder & About Me Photo
               </span>
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200/90 text-amber-950 font-mono shrink-0">
-                Active on Home
+                Active on Home &amp; About
               </span>
             </div>
             <h4 className="font-bold text-stone-900 text-sm break-words line-clamp-2">
@@ -1501,7 +1501,7 @@ export default function AdminGallery() {
                   className="w-full p-3 rounded-xl border border-stone-300 text-xs sm:text-sm leading-relaxed focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
                 />
                 <p className="text-[11px] text-stone-500 mt-1">
-                  Tip: Use line breaks to separate paragraphs on the homepage.
+                  Tip: Use line breaks to separate paragraphs on Home &amp; About.
                 </p>
               </div>
 
@@ -1518,7 +1518,7 @@ export default function AdminGallery() {
                   disabled={isSaving}
                   className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md shadow-amber-900/15 cursor-pointer disabled:opacity-50"
                 >
-                  {isSaving ? 'Saving Changes...' : 'Save & Publish on Homepage'}
+                  {isSaving ? 'Saving Changes...' : 'Save & Publish on Home & About'}
                 </button>
               </div>
             </form>

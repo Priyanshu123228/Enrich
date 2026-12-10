@@ -303,6 +303,11 @@ export const createMedia = asyncHandler(async (req, res) => {
     await Media.updateMany({}, { $set: { isHero: false } });
   }
 
+  const isOwnerVal = Boolean(req.body?.isOwner === 'true' || req.body?.isOwner === true);
+  if (isOwnerVal) {
+    await Media.updateMany({}, { $set: { isOwner: false } });
+  }
+
   const media = await Media.create({
     title,
     description,
@@ -315,6 +320,7 @@ export const createMedia = asyncHandler(async (req, res) => {
     displayOrder: displayOrder !== undefined ? Number(displayOrder) : 0,
     isFeatured: isFeatured === 'true' || isFeatured === true,
     isHero: isHeroVal,
+    isOwner: isOwnerVal,
     isActive: isActive !== 'false' && isActive !== false,
     beforeAfter: {
       beforeUrl: beforeUrl || '',
@@ -395,6 +401,13 @@ export const updateMedia = asyncHandler(async (req, res) => {
       await Media.updateMany({ _id: { $ne: id } }, { $set: { isHero: false } });
     }
     media.isHero = isHeroVal;
+  }
+  if (req.body.isOwner !== undefined) {
+    const isOwnerVal = req.body.isOwner === 'true' || req.body.isOwner === true;
+    if (isOwnerVal) {
+      await Media.updateMany({ _id: { $ne: id } }, { $set: { isOwner: false } });
+    }
+    media.isOwner = isOwnerVal;
   }
   if (isFeatured !== undefined) media.isFeatured = isFeatured === 'true' || isFeatured === true;
   if (isActive !== undefined) media.isActive = isActive === 'true' || isActive === true;
@@ -733,7 +746,10 @@ export const setOwnerPhoto = asyncHandler(async (req, res) => {
  * @access  Public
  */
 export const getOwnerPhoto = asyncHandler(async (req, res) => {
-  const ownerPhoto = await Media.findOne({ isOwner: true, isActive: true }).lean();
+  res.set('Cache-Control', 'no-store');
+  const ownerPhoto = await Media.findOne({ isOwner: true, isActive: true })
+    .sort({ updatedAt: -1 })
+    .lean();
   return res.status(200).json(
     new ApiResponse(200, ownerPhoto || null, 'Current Owner / About Me Photo retrieved')
   );

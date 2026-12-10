@@ -337,7 +337,7 @@ export default function Contact() {
             </div>
 
             <a
-              href={SALON_CONFIG.location?.googleMapsUrl || "https://maps.google.com"}
+              href={SALON_CONFIG.location?.googleMapsUrl || SALON_CONFIG.contact.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold text-xs border border-stone-300 transition-all active:scale-95 cursor-pointer"

@@ -4,8 +4,7 @@ import {
   resolveImageUrl,
   getOptimizedImageUrl,
   handleImageError,
-  DEFAULT_SALON_PLACEHOLDER,
-  DEFAULT_AVATAR_PLACEHOLDER
+  DEFAULT_SALON_PLACEHOLDER
 } from '../utils/imageUrl';
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -19,6 +18,7 @@ import BeforeAfterSlider from '../components/gallery/BeforeAfterSlider';
 import SocialMediaSection from '../components/SocialMediaSection';
 import GoogleReviews from '../components/GoogleReviews';
 import HomeReelsSection from '../components/HomeReelsSection';
+import FounderAboutSection from '../components/common/FounderAboutSection';
 import { CardSkeleton } from '../components/common/SkeletonLoader';
 import {
   ArrowRight,
@@ -168,7 +168,7 @@ export default function Home() {
           setHeroPhotoUrl(heroRes.value.data.url);
         }
 
-        if (ownerRes?.status === 'fulfilled' && ownerRes.value?.data?.url) {
+        if (ownerRes?.status === 'fulfilled' && ownerRes.value?.data && (ownerRes.value.data.url || ownerRes.value.data.title || ownerRes.value.data.description)) {
           setOwnerProfile(ownerRes.value.data);
         }
 
@@ -565,113 +565,14 @@ export default function Home() {
       </section>
 
       {/* =====================================================================
-          5. MEET THE FOUNDER (Clean Editorial Layout, No Clutter)
+          5. MEET THE FOUNDER (Clean Editorial Layout, Shared With About Page)
           ===================================================================== */}
       <section id="founder" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20 border-t border-stone-200/80 scroll-mt-20">
-        <div className="bg-white rounded-2xl border border-[#C6A76A]/30 p-5 sm:p-10 lg:p-12 shadow-xs">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Editorial Portrait + Below-Photo Identity */}
-            <div className="lg:col-span-5 flex flex-col items-center lg:items-start">
-              <div className="w-full max-w-sm aspect-[4/5] rounded-2xl overflow-hidden bg-stone-100">
-                <img
-                  src={resolveImageUrl(
-                    ownerProfile?.url || DEFAULT_AVATAR_PLACEHOLDER,
-                    DEFAULT_AVATAR_PLACEHOLDER
-                  )}
-                  alt="Anu Saini - Founder & Lead Aesthetician at Enrich Beauty Parlour Sikar"
-                  loading="lazy"
-                  onError={(e) => handleImageError(e, DEFAULT_AVATAR_PLACEHOLDER)}
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-
-              <div className="mt-4 text-center lg:text-left">
-                <h3 className="text-xl font-serif font-bold text-[#1C1917]">Anu Saini</h3>
-                <p className="text-sm font-medium text-[#900C3F] mt-0.5">
-                  Founder &amp; Lead Cosmetologist
-                </p>
-              </div>
-            </div>
-
-            {/* Founder Bio & About Editorial */}
-            <div className="lg:col-span-7 space-y-5 text-left">
-              <div className="space-y-2">
-                <span className="text-xs font-bold tracking-widest text-[#900C3F] uppercase block">
-                  About Us · Meet the Founder
-                </span>
-                <h2 className="text-[26px] sm:text-4xl font-serif font-bold text-[#1C1917] tracking-tight leading-tight">
-                  {ownerProfile?.title || 'Crafting Confidence, Redefining Elegance'}
-                </h2>
-              </div>
-
-              <div className="text-stone-600 text-sm sm:text-base leading-relaxed space-y-3">
-                {ownerProfile?.description ? (
-                  ownerProfile.description
-                    .split('\n')
-                    .slice(0, 2)
-                    .map((paragraph, pIdx) => <p key={pIdx}>{paragraph}</p>)
-                ) : (
-                  <>
-                    <p>
-                      Established in Sikar in {SALON_CONFIG.business.establishedYear}, Enrich Ladies Beauty Parlor &amp; Cosmetics brings personalized bridal makeup, hair aesthetics, and targeted skincare together under one roof.
-                    </p>
-                    <p>
-                      Guided by Lead Cosmetologist Anu Saini, every session is tailored to your skin type, hair health, and occasion — delivered using sanitized tools, clean disposables, and authentic salon cosmetics.
-                    </p>
-                  </>
-                )}
-              </div>
-
-              {/* Clean Editorial Parlour Highlights (Replaces Stats Row) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#C6A76A]/30">
-                <div className="py-1">
-                  <span className="block font-serif font-bold text-sm sm:text-base text-[#1C1917]">
-                    Bridal &amp; Occasion Artistry
-                  </span>
-                  <span className="text-xs text-stone-600 leading-snug block mt-0.5">
-                    Customized HD, airbrush &amp; royal draping
-                  </span>
-                </div>
-                <div className="py-1">
-                  <span className="block font-serif font-bold text-sm sm:text-base text-[#1C1917]">
-                    Skin &amp; Hair Care
-                  </span>
-                  <span className="text-xs text-stone-600 leading-snug block mt-0.5">
-                    Tailored facials, keratin &amp; scalp rituals
-                  </span>
-                </div>
-                <div className="py-1">
-                  <span className="block font-serif font-bold text-sm sm:text-base text-[#1C1917]">
-                    Curated Cosmetics
-                  </span>
-                  <span className="text-xs text-stone-600 leading-snug block mt-0.5">
-                    Authentic salon-grade beauty essentials
-                  </span>
-                </div>
-              </div>
-
-              {/* Primary Consultation CTA + About Story Link */}
-              <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <a
-                  href="https://wa.me/919667900313?text=Hi%20Anu%20Saini%2C%20I%20would%20like%20to%20schedule%20a%20consultation%20at%20Enrich%20Sikar."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors w-full sm:w-auto"
-                >
-                  <MessageCircle className="w-4 h-4 fill-current shrink-0" />
-                  <span>Book Consultation with Anu Saini</span>
-                </a>
-                <Link
-                  to="/about"
-                  className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F8F4ED] hover:bg-stone-100 text-[#900C3F] border border-[#C6A76A]/50 text-sm font-semibold transition-colors w-full sm:w-auto"
-                >
-                  <span>About Our Parlour</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
+        <FounderAboutSection
+          ownerProfile={ownerProfile}
+          fetchIfMissing={false}
+          showAboutLink={true}
+        />
       </section>
 
       {/* =====================================================================

@@ -1,105 +1,169 @@
-import { Link } from 'react-router-dom';
-import { Award, Users, MapPin, Phone, Clock, ShieldCheck, MessageCircle } from 'lucide-react';
+import { Award, Car, Clock, Compass, MapPin, MessageCircle, Phone, ShieldCheck, Users } from 'lucide-react';
 import SEO from '../components/common/SEO';
+import FounderAboutSection from '../components/common/FounderAboutSection';
 import { SALON_CONFIG } from '../config/salonConfig';
+
+const PARLOUR_PILLARS = [
+  {
+    icon: Award,
+    title: 'Certified Cosmetologists',
+    description: 'Every treatment is performed by trained beauty specialists using authentic salon cosmetics.'
+  },
+  {
+    icon: Users,
+    title: 'Personal Consultation',
+    description: 'One-on-one skin, hair, and bridal consultation before every session for results tailored to you.'
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Sanitized Parlour Standards',
+    description: 'Sanitized styling tools, fresh single-use disposables, and private bridal suites for your comfort.'
+  }
+];
 
 export default function About() {
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+    <div className="bg-[#F8F4ED] text-[#1C1917] font-sans min-h-screen">
       <SEO
         title="About Enrich Beauty Parlour & Cosmetics | Sikar"
-        description="Learn about Enrich Salon Sikar. Founded by Anu Saini with targeted skincare, HD bridal makeup, and verified salon hygiene standards."
+        description="Learn about Enrich Ladies Beauty Parlor & Cosmetics in Chandpol, Sikar. Directed by Founder Anu Saini, offering bridal makeup, hair artistry, skincare, and authentic cosmetics."
+        url="/about"
       />
 
-      {/* Header Banner: Crisp and punchy */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-xs font-bold tracking-widest text-rose-700 uppercase bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
-          About Our Salon
-        </span>
-        <h1 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
-          Enrich Beauty Parlour &amp; Cosmetics
-        </h1>
-        <p className="text-stone-600 text-xs sm:text-sm leading-relaxed font-light">
-          Founded under the personal direction of Lead Cosmetologist <strong>Anu Saini</strong>, Enrich unites personalized skincare therapies with contemporary hair styling, curated cosmetics, and royal Rajasthani bridal artistry in Sikar.
-        </p>
-      </div>
-
-      {/* 3 Simple Pillars */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 text-center">
-        <div className="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-2xs space-y-2">
-          <div className="w-10 h-10 mx-auto rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
-            <Award className="w-5 h-5" />
-          </div>
-          <h2 className="text-base font-serif font-bold text-stone-900">Certified Cosmetologists</h2>
-          <p className="text-xs text-stone-600 leading-relaxed font-light">
-            All treatments are performed by trained, certified aesthetic specialists using premium products.
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 space-y-10 sm:space-y-14">
+        {/* 1. Clean Editorial Page Header */}
+        <header className="text-center max-w-2xl mx-auto space-y-3">
+          <span className="text-xs font-bold tracking-widest text-[#900C3F] uppercase block">
+            About Our Parlour
+          </span>
+          <h1 className="text-[30px] sm:text-4xl lg:text-5xl font-serif font-bold text-[#1C1917] tracking-tight leading-tight">
+            Enrich Beauty Parlour &amp; <span className="font-normal italic text-[#900C3F]">Cosmetics</span>
+          </h1>
+          <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
+            Founded in Chandpol, Sikar under the direction of Lead Cosmetologist <strong>Anu Saini</strong>, bringing together bridal artistry, hairstyling, skincare, and curated salon cosmetics.
           </p>
-        </div>
+        </header>
 
-        <div className="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-2xs space-y-2">
-          <div className="w-10 h-10 mx-auto rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
-            <Users className="w-5 h-5" />
+        {/* 2. Live Owner / Founder Section (Synced Directly With Admin Panel) */}
+        <section aria-label="Founder and Owner Story">
+          <FounderAboutSection fetchIfMissing={true} showAboutLink={false} />
+        </section>
+
+        {/* 3. Three Parlour Pillars */}
+        <section aria-label="Our Parlour Promise" className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          {PARLOUR_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="bg-white p-6 rounded-2xl border border-[#C6A76A]/30 shadow-2xs space-y-2.5 text-center md:text-left"
+              >
+                <div className="w-10 h-10 mx-auto md:mx-0 rounded-xl bg-[#900C3F]/10 text-[#900C3F] flex items-center justify-center">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h2 className="text-base sm:text-lg font-serif font-bold text-[#1C1917]">
+                  {pillar.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  {pillar.description}
+                </p>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* 4. Visit Enrich in Sikar + Embedded Google Map (Direct Parlour Address) */}
+        <section
+          aria-label="Parlour Location and Directions"
+          className="bg-white rounded-2xl border border-[#C6A76A]/30 overflow-hidden shadow-xs"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="lg:col-span-6 p-5 sm:p-8 lg:p-10 space-y-5 min-w-0">
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold tracking-widest text-[#900C3F] uppercase block">
+                  Visit Our Parlour
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1917] leading-tight">
+                  {SALON_CONFIG.business.name}
+                </h2>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-4.5 h-4.5 text-[#900C3F] shrink-0 mt-1" />
+                  <p className="text-stone-700 leading-relaxed break-words">
+                    {SALON_CONFIG.contact.address}
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock className="w-4.5 h-4.5 text-[#900C3F] shrink-0 mt-1" />
+                  <p className="text-stone-700">
+                    Open Daily: <strong>{SALON_CONFIG.hours.weekday}</strong>
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Car className="w-4.5 h-4.5 text-[#900C3F] shrink-0 mt-1" />
+                  <p className="text-stone-700">
+                    {SALON_CONFIG.location.parkingHint}
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Phone className="w-4.5 h-4.5 text-[#900C3F] shrink-0 mt-1" />
+                  <a
+                    href={SALON_CONFIG.contact.phoneTel}
+                    className="font-semibold text-[#1C1917] hover:text-[#900C3F]"
+                  >
+                    {SALON_CONFIG.contact.phoneFormatted}
+                  </a>
+                </div>
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row flex-wrap gap-3">
+                <a
+                  href="https://wa.me/919667900313?text=Hi%20Enrich%20Salon,%20I%20would%20like%20to%20book%20an%20appointment."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-xs transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 fill-current shrink-0" />
+                  <span>Book on WhatsApp</span>
+                </a>
+
+                <a
+                  href={SALON_CONFIG.location.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#900C3F] hover:bg-[#750932] text-white rounded-xl text-sm font-semibold transition-colors shadow-xs"
+                >
+                  <Compass className="w-4 h-4 shrink-0" />
+                  <span>Get Directions</span>
+                </a>
+
+                <a
+                  href={SALON_CONFIG.contact.phoneTel}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white hover:bg-stone-50 text-[#1C1917] border border-[#C6A76A]/50 rounded-xl text-sm font-semibold transition-colors shadow-2xs"
+                >
+                  <Phone className="w-4 h-4 text-[#900C3F] shrink-0" />
+                  <span>Call Parlour</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 bg-stone-100 border-t lg:border-t-0 lg:border-l border-stone-200/80 h-[260px] sm:h-[320px] lg:h-auto lg:min-h-[360px]">
+              <iframe
+                title="Enrich Ladies Beauty Parlor & Cosmetics — First Floor, Sharda Heights, Chandpol, Sikar Map"
+                src={SALON_CONFIG.location.mapEmbedUrl}
+                className="w-full h-full border-0"
+                allowFullScreen=""
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
           </div>
-          <h2 className="text-base font-serif font-bold text-stone-900">Personal Consultation</h2>
-          <p className="text-xs text-stone-600 leading-relaxed font-light">
-            1-on-1 skin and hair analysis before every service to achieve your ideal personalized look.
-          </p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-2xs space-y-2">
-          <div className="w-10 h-10 mx-auto rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <h2 className="text-base font-serif font-bold text-stone-900">Medical-Grade Hygiene</h2>
-          <p className="text-xs text-stone-600 leading-relaxed font-light">
-            Sterilized equipment, single-use disposables, and 100% genuine dermatologically tested cosmetics.
-          </p>
-        </div>
-      </div>
-
-      {/* Salon Location & Action Strip */}
-      <div className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 space-y-5 shadow-xs">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-rose-700 text-xs font-bold uppercase tracking-wider">
-            <MapPin className="w-4 h-4" />
-            <span>Visit Enrich in Sikar</span>
-          </div>
-          <h3 className="text-xl sm:text-2xl font-serif font-bold text-stone-900">
-            First Floor, Sharda Heights, Chandpol, Sikar
-          </h3>
-          <p className="text-xs sm:text-sm text-stone-600 font-light">
-            Near Ramlila Maidan / Parshuram Park, Rajasthan 332001. Open daily 9:30 AM – 7:30 PM.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <a
-            href="https://wa.me/919667900313?text=Hi%20Enrich%20Salon,%20I%20would%20like%20to%20book%20an%20appointment."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors"
-          >
-            <MessageCircle className="w-4 h-4 fill-current" />
-            <span>Book on WhatsApp</span>
-          </a>
-
-          <a
-            href={SALON_CONFIG.contact.phoneTel}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold border border-stone-200 transition-colors"
-          >
-            <Phone className="w-4 h-4 text-stone-700" />
-            <span>Call +91 96679 00313</span>
-          </a>
-
-          <a
-            href="https://maps.google.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold border border-stone-200 transition-colors"
-          >
-            <span>Google Maps</span>
-          </a>
-        </div>
+        </section>
       </div>
     </div>
   );
