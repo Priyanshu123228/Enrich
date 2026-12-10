@@ -8,9 +8,9 @@ export const STATIC_ROUTES_META = [
   {
     path: '/',
     canonicalPath: '/',
-    title: 'Enrich Ladies Beauty Parlor & Cosmetics | Best Salon in Sikar (4.9★)',
+    title: 'Enrich Ladies Beauty Parlor & Cosmetics | Beauty Salon in Sikar',
     description:
-      'Top-rated ladies salon in Sikar at Sharda Heights, Chandpol with 512+ 5-star Google reviews. HD bridal makeup, hydrafacial, keratin hair care & targeted skincare.',
+      'Ladies beauty parlour & cosmetics studio in Sikar at Sharda Heights, Chandpol. HD bridal makeup, hydrafacial, keratin hair care & targeted skincare.',
     keywords:
       'beauty parlour in sikar, best salon in sikar, bridal makeup in sikar, hydrafacial in sikar, keratin treatment in sikar, enrich ladies beauty parlor',
     changefreq: 'daily',

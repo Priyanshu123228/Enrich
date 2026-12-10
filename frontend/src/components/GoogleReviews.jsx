@@ -180,8 +180,8 @@ export default function GoogleReviews({ className = '' }) {
   const defaultWriteReviewUrl = SALON_CONFIG.location?.writeReviewUrl || SALON_CONFIG.contact.writeReviewUrl;
 
   const businessName = googleData?.businessName || SALON_CONFIG.business?.name || 'Enrich Ladies Beauty Parlor';
-  const rating = googleData?.rating != null ? Number(googleData.rating).toFixed(1) : '4.9';
-  const userRatingCount = googleData?.userRatingCount != null ? Number(googleData.userRatingCount) : 512;
+  const rating = googleData?.rating != null ? Number(googleData.rating).toFixed(1) : null;
+  const userRatingCount = googleData?.userRatingCount != null ? Number(googleData.userRatingCount) : null;
   const googleMapsUri = googleData?.googleMapsUri || defaultMapsUrl;
 
   const isLiveGoogleData = Array.isArray(googleData?.reviews) && googleData.reviews.length > 0;
@@ -204,23 +204,33 @@ export default function GoogleReviews({ className = '' }) {
             Trusted by Clients in Sikar
           </h2>
           <p className="text-sm text-stone-600 max-w-xl">
-            Rated <strong>{rating} ★</strong> across <strong>{userRatingCount}</strong> Google reviews for {businessName}.
+            {rating != null && userRatingCount != null ? (
+              <>
+                Rated <strong>{rating} ★</strong> across <strong>{userRatingCount}</strong> Google reviews for {businessName}.
+              </>
+            ) : (
+              <>Verified client experiences and feedback for {businessName}.</>
+            )}
           </p>
         </div>
 
-        {/* Summary Badge + Desktop Pager */}
+        {/* Summary Badge (only when live rating data is present) + Desktop Pager */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center space-x-3 bg-white px-4 py-2.5 rounded-2xl border border-[#C6A76A]/35 shadow-2xs">
-            <div className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1917] leading-none">
-              {rating}
+          {rating != null && (
+            <div className="flex items-center space-x-3 bg-white px-4 py-2.5 rounded-2xl border border-[#C6A76A]/35 shadow-2xs">
+              <div className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1917] leading-none">
+                {rating}
+              </div>
+              <div className="space-y-0.5 text-left">
+                <StarRating rating={rating} size="w-3.5 h-3.5" />
+                {userRatingCount != null && (
+                  <p className="text-xs text-stone-600 font-medium">
+                    {userRatingCount} Google reviews
+                  </p>
+                )}
+              </div>
             </div>
-            <div className="space-y-0.5 text-left">
-              <StarRating rating={rating} size="w-3.5 h-3.5" />
-              <p className="text-xs text-stone-600 font-medium">
-                {userRatingCount} Google reviews
-              </p>
-            </div>
-          </div>
+          )}
 
           {totalDesktopPages > 1 && (
             <div className="hidden md:flex items-center gap-2">

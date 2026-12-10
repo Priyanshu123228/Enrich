@@ -241,14 +241,14 @@ export default function AdminReviews() {
                   <span className="text-[10px] uppercase font-bold text-stone-400 block">Google Rating</span>
                   <div className="flex items-center justify-center gap-1.5 text-amber-400 font-bold text-2xl font-serif">
                     <Star className="w-5 h-5 fill-amber-400" />
-                    <span>{googleData?.rating != null ? Number(googleData.rating).toFixed(1) : '4.9'}</span>
+                    <span>{googleData?.rating != null ? Number(googleData.rating).toFixed(1) : '—'}</span>
                   </div>
                 </div>
 
                 <div className="bg-stone-800/90 border border-stone-700/80 px-5 py-3 rounded-2xl text-center">
                   <span className="text-[10px] uppercase font-bold text-stone-400 block">Total Reviews</span>
                   <span className="font-bold text-2xl font-serif text-white block">
-                    {googleData?.userRatingCount || 512}+
+                    {googleData?.userRatingCount != null ? googleData.userRatingCount : '—'}
                   </span>
                 </div>
 
@@ -378,7 +378,7 @@ export default function AdminReviews() {
                 </div>
                 <h3 className="font-serif font-bold text-base text-stone-900">Google Places API Active</h3>
                 <p className="text-xs text-stone-500 leading-relaxed">
-                  Your business profile is connected with 512+ reviews and a 4.9★ rating.
+                  Your Google Business Profile is connected.
                 </p>
               </div>
             )}

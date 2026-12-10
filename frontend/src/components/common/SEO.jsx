@@ -5,8 +5,8 @@ const DEFAULT_URL = 'https://www.enrichbeautysikar.in';
 const BRAND_SUFFIX = ' | Enrich Ladies Beauty Parlor Sikar';
 
 export default function SEO({
-  title = 'Enrich Ladies Beauty Parlor & Cosmetics | Best Salon in Sikar (4.9★)',
-  description = 'Premier beauty parlour & cosmetics studio in Sikar at Sharda Heights, Chandpol. HD bridal makeup, hydrafacial, and hair styling with 512+ Google reviews.',
+  title = 'Enrich Ladies Beauty Parlor & Cosmetics | Best Salon in Sikar',
+  description = 'Beauty parlour & cosmetics studio in Sikar at Sharda Heights, Chandpol. HD bridal makeup, hydrafacial, and hair styling.',
   keywords = 'beauty parlour in sikar, best salon in sikar, bridal makeup in sikar, best bridal makeup artist in sikar, bridal hairstyle in sikar, wedding makeup near me in sikar, hair color in sikar, keratin treatment in sikar, anti ageing facial sikar, skin brightening treatment in sikar, party makeup near me in sikar, hydrafacial in sikar, body waxing, hair extensions, permanent makeup, eyelashes, manicure, pedicure, spa services, enrich ladies beauty parlor',
   image = DEFAULT_IMAGE,
   url = DEFAULT_URL,
@@ -104,13 +104,6 @@ export default function SEO({
           closes: '19:30'
         }
       ],
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '4.9',
-        reviewCount: '512',
-        bestRating: '5',
-        worstRating: '1'
-      },
       sameAs: [
         'https://www.instagram.com/enrich_beauty25/',
         'https://www.threads.com/@enrich_beauty25',

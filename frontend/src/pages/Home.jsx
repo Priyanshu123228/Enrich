@@ -355,8 +355,8 @@ export default function Home() {
   return (
     <div className="bg-[#F8F4ED] text-[#1C1917] font-sans">
       <SEO
-        title="Enrich Ladies Beauty Parlor & Cosmetics | Best Salon in Sikar (4.9★)"
-        description="Rated 4.9★ on Google in Sikar (512 reviews). Specializing in HD bridal makeup, hydrafacial, hairstyling, nail art, and personalized skincare at Sharda Heights."
+        title="Enrich Ladies Beauty Parlor & Cosmetics | Beauty Salon in Sikar"
+        description="Beauty parlour & cosmetics studio in Sikar at Sharda Heights, Chandpol. Specializing in HD bridal makeup, hydrafacial, hairstyling, nail art, and personalized skincare."
         url="/"
       />
 

@@ -27,7 +27,7 @@ const FALLBACK_SOCIAL_LINKS = [
   {
     platform: 'google',
     displayName: 'Google Profile',
-    handle: '4.9 ★ Reviews',
+    handle: 'Google Business Profile',
     url: SALON_CONFIG.contact.googleMapsUrl
   },
   {

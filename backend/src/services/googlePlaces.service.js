@@ -99,10 +99,10 @@ const normalizePlacesResponse = (raw, placeId) => {
     DEFAULT_BUSINESS_NAME;
 
   // 2. Rating & Count (dynamically from Google)
-  const rating = raw.rating != null ? Number(raw.rating) : 4.9;
+  const rating = raw.rating != null ? Number(raw.rating) : null;
   const userRatingCount = raw.userRatingCount != null 
     ? Number(raw.userRatingCount) 
-    : (raw.user_ratings_total != null ? Number(raw.user_ratings_total) : 512);
+    : (raw.user_ratings_total != null ? Number(raw.user_ratings_total) : null);
 
   // 3. Google Maps Link
   const googleMapsUri =
@@ -203,8 +203,8 @@ export const googlePlacesService = {
         message: 'Google Places API is not configured. Please set GOOGLE_MAPS_API_KEY in environment variables.',
         placeId: placeId || '',
         businessName: DEFAULT_BUSINESS_NAME,
-        rating: 4.9,
-        userRatingCount: 512,
+        rating: null,
+        userRatingCount: null,
         googleMapsUri: DEFAULT_MAPS_URL,
         reviews: FALLBACK_GOOGLE_REVIEWS,
         attribution: {
@@ -301,8 +301,8 @@ export const googlePlacesService = {
         message: `Google Places API request failed with status ${errStatus}.`,
         placeId: cleanPlaceId,
         businessName: DEFAULT_BUSINESS_NAME,
-        rating: 4.9,
-        userRatingCount: 512,
+        rating: null,
+        userRatingCount: null,
         googleMapsUri: DEFAULT_MAPS_URL,
         reviews: FALLBACK_GOOGLE_REVIEWS,
         attribution: {
@@ -323,8 +323,8 @@ export const googlePlacesService = {
         message: err.message || 'Error connecting to Google Places API',
         placeId: placeId || '',
         businessName: DEFAULT_BUSINESS_NAME,
-        rating: 4.9,
-        userRatingCount: 512,
+        rating: null,
+        userRatingCount: null,
         googleMapsUri: DEFAULT_MAPS_URL,
         reviews: FALLBACK_GOOGLE_REVIEWS,
         attribution: {

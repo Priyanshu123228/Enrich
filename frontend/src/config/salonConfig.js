@@ -30,7 +30,6 @@ export const SALON_CONFIG = {
     tagline: 'Hair, Makeup, Skin & Cosmetics Services in Sikar, Rajasthan',
     badge: 'First Floor, Sharda Heights, near Ramlila Maidan / Parshuram Park, Chandpol, Sikar',
     description: "Discover personalized beauty, bridal, and cosmetic services at Enrich Beauty Parlour & Cosmetics, Sikar. From expert hairstyling and professional makeup to bridal transformations, nail care, and skincare treatments, we're here to help you look and feel your best. Book your appointment and visit us in Sikar, Rajasthan.",
-    establishedYear: 2018,
   },
 
   // Currency

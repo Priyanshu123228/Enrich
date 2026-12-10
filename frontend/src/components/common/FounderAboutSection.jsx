@@ -103,7 +103,7 @@ export default function FounderAboutSection({
             ) : (
               <>
                 <p>
-                  Established in Sikar in {SALON_CONFIG.business.establishedYear}, Enrich Ladies Beauty Parlor &amp; Cosmetics brings personalized bridal makeup, hair aesthetics, and targeted skincare together under one roof.
+                  Enrich Ladies Beauty Parlor &amp; Cosmetics in Sikar brings personalized bridal makeup, hair aesthetics, and targeted skincare together under one roof.
                 </p>
                 <p>
                   Guided by Lead Cosmetologist Anu Saini, every session is tailored to your skin type, hair health, and occasion — delivered using sanitized tools, clean disposables, and authentic salon cosmetics.

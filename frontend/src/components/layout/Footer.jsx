@@ -6,7 +6,6 @@ import {
   Mail,
   MapPin,
   Clock,
-  Star,
   ExternalLink,
   ChevronDown
 } from 'lucide-react';
@@ -99,16 +98,6 @@ export default function Footer() {
             <p className="text-sm text-stone-600 leading-relaxed">
               Premier beauty parlour &amp; cosmetics studio in Sikar, Rajasthan specializing in bridal makeup, hair artistry, and personalized skincare.
             </p>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white text-[#1C1917] border border-[#C6A76A]/35">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                4.9 ★ (512 Reviews)
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white text-[#1C1917] border border-[#C6A76A]/35">
-                Est. 2018 • Sikar
-              </span>
-            </div>
 
             {/* Social Icons Row */}
             <div className="flex flex-wrap gap-2 pt-1">

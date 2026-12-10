@@ -1,22 +1,19 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import {
+  AlertCircle,
+  Car,
+  CheckCircle2,
+  Clock,
+  Compass,
+  Loader2,
+  Mail,
   MapPin,
   Phone,
-  Mail,
-  Clock,
-  Send,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  MessageSquare,
-  Sparkles,
-  ShieldCheck,
-  Lock,
-  ExternalLink,
   PhoneCall,
-  HeartHandshake,
-  Check
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Users
 } from 'lucide-react';
 import { inquiryService } from '../services/inquiry.service';
 import { SALON_CONFIG } from '../config/salonConfig';
@@ -25,13 +22,27 @@ import { useToast } from '../context/ToastContext';
 import { trackContactAction } from '../utils/analytics';
 import SEO from '../components/common/SEO';
 
-function WhatsAppIcon({ className = "w-5 h-5" }) {
+function WhatsAppIcon({ className = 'w-5 h-5' }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.971.53 1.77.813 2.796.813h.005c3.179 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.773-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.693.075-2.09-.493-1.637-.665-2.73-2.317-2.813-2.427-.082-.11-1.002-1.332-1.002-2.54 0-1.209.636-1.803.86-2.048.225-.246.491-.307.655-.307.164 0 .328.003.47.01.15.008.351-.057.55.421.205.492.697 1.701.758 1.824.061.123.102.266.02.43-.082.163-.123.266-.246.409-.123.143-.258.32-.369.43-.123.122-.251.255-.108.5.144.246.638 1.053 1.37 1.705.942.84 1.737 1.1 1.983 1.223.246.123.389.102.533-.061.143-.164.614-.716.778-.962.164-.246.327-.205.55-.123.224.082 1.413.666 1.659.789.245.123.409.184.47.287.062.102.062.593-.082.998zM12 2C6.477 2 2 6.477 2 12c0 1.891.526 3.66 1.438 5.168L2 22l4.98-1.306A9.957 9.957 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/>
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.698c.971.53 1.77.813 2.796.813h.005c3.179 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.773-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.693.075-2.09-.493-1.637-.665-2.73-2.317-2.813-2.427-.082-.11-1.002-1.332-1.002-2.54 0-1.209.636-1.803.86-2.048.225-.246.491-.307.655-.307.164 0 .328.003.47.01.15.008.351-.057.55.421.205.492.697 1.701.758 1.824.061.123.102.266.02.43-.082.163-.123.266-.246.409-.123.143-.258.32-.369.43-.123.122-.251.255-.108.5.144.246.638 1.053 1.37 1.705.942.84 1.737 1.1 1.983 1.223.246.123.389.102.533-.061.143-.164.614-.716.778-.962.164-.246.327-.205.55-.123.224.082 1.413.666 1.659.789.245.123.409.184.47.287.062.102.062.593-.082.998zM12 2C6.477 2 2 6.477 2 12c0 1.891.526 3.66 1.438 5.168L2 22l4.98-1.306A9.957 9.957 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z" />
     </svg>
   );
 }
+
+const QUICK_TOPICS = [
+  'Bridal Makeup Packages',
+  'Facial & Skin Care',
+  'Hair Styling & Spa',
+  'Cosmetics & Care Guide'
+];
+
+const COMFORT_HIGHLIGHTS = [
+  { icon: Users, label: 'All-Female Team', detail: 'Comfortable ladies-only studio' },
+  { icon: Sparkles, label: 'Private AC Suite', detail: 'Dedicated bridal dressing room' },
+  { icon: ShieldCheck, label: 'Sanitized Kits', detail: 'Fresh single-use disposables' },
+  { icon: Clock, label: 'Open Daily', detail: SALON_CONFIG.hours.weekday }
+];
 
 export default function Contact() {
   const { user, isAuthenticated } = useAuth();
@@ -41,55 +52,43 @@ export default function Contact() {
   const [formErrors, setFormErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState('');
   const [submittedData, setSubmittedData] = useState(null);
-  const [formStartTime, setFormStartTime] = useState(Date.now());
+  const [formStartTime, setFormStartTime] = useState(() => Date.now());
 
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
+    name: null,
+    email: null,
+    phone: null,
     message: '',
     hp_website: '' // Anti-bot honeypot
   });
 
-  useEffect(() => {
-    setFormStartTime(Date.now());
-    if (isAuthenticated && user) {
-      setFormData((prev) => ({
-        ...prev,
-        name: user.name || '',
-        email: user.email || '',
-        phone: user.phone || ''
-      }));
-    }
-  }, [isAuthenticated, user]);
+  const resolvedName = formData.name ?? (isAuthenticated && user?.name ? user.name : '');
+  const resolvedEmail = formData.email ?? (isAuthenticated && user?.email ? user.email : '');
+  const resolvedPhone = formData.phone ?? (isAuthenticated && user?.phone ? user.phone : '');
 
   const validateForm = () => {
     const errors = {};
 
-    // Name Validation
-    if (!formData.name.trim()) {
-      errors.name = 'Kripya apna naam likhein (Please enter your name)';
+    if (!resolvedName.trim()) {
+      errors.name = 'Please enter your name.';
     }
 
-    // Phone Validation (Primary for local town customers)
-    const cleanPhone = formData.phone.replace(/\D/g, '');
+    const cleanPhone = resolvedPhone.replace(/\D/g, '');
     if (!cleanPhone) {
-      errors.phone = 'Kripya apna 10-digit mobile number likhein';
+      errors.phone = 'Please enter your 10-digit mobile number.';
     } else if (cleanPhone.length < 10) {
-      errors.phone = 'Mobile number 10 digits ka hona chahiye';
+      errors.phone = 'Mobile number must be at least 10 digits.';
     }
 
-    // Email is OPTIONAL for small town customers
-    if (formData.email.trim()) {
+    if (resolvedEmail.trim()) {
       const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-      if (!emailRegex.test(formData.email.trim())) {
-        errors.email = 'Kripya sahi email address likhein';
+      if (!emailRegex.test(resolvedEmail.trim())) {
+        errors.email = 'Please enter a valid email address.';
       }
     }
 
-    // Message Validation
     if (!formData.message.trim()) {
-      errors.message = 'Kripya batayein aapko kya jankari chahiye (Please write your message)';
+      errors.message = 'Please write your message or question.';
     }
 
     setFormErrors(errors);
@@ -112,7 +111,6 @@ export default function Contact() {
       return;
     }
 
-    // Anti-bot time check
     const timeSpentMs = Date.now() - formStartTime;
     if (timeSpentMs < 1000 && !formData.hp_website) {
       await new Promise((r) => setTimeout(r, 600));
@@ -126,15 +124,14 @@ export default function Contact() {
     setIsSubmitting(true);
 
     try {
-      // If customer left email empty, generate a fallback so backend schema succeeds
-      const customerEmail = formData.email.trim()
-        ? formData.email.trim().toLowerCase()
-        : `guest_${formData.phone.replace(/\D/g, '') || Date.now()}@enrichparlour.local`;
+      const customerEmail = resolvedEmail.trim()
+        ? resolvedEmail.trim().toLowerCase()
+        : `guest_${resolvedPhone.replace(/\D/g, '') || Date.now()}@enrichparlour.local`;
 
       const payload = {
-        name: formData.name.trim(),
+        name: resolvedName.trim(),
         email: customerEmail,
-        phone: formData.phone.trim(),
+        phone: resolvedPhone.trim(),
         message: formData.message.trim(),
         hp_website: formData.hp_website
       };
@@ -142,17 +139,25 @@ export default function Contact() {
       const res = await inquiryService.createInquiry(payload);
 
       if (res && res.success !== false) {
-        setSubmittedData({ ...formData });
+        setSubmittedData({
+          name: resolvedName.trim(),
+          email: resolvedEmail.trim(),
+          phone: resolvedPhone.trim(),
+          message: formData.message.trim()
+        });
         setFormSubmitted(true);
-        toast.success('Aapka message mil gaya hai! Hum jaldi hi aapse sampark karenge.');
+        toast.success('Inquiry received! Our team will reach out shortly.');
         trackContactAction('contact_form_success');
       } else {
-        const err = res?.message || 'Message bhejne mein dikkat aayi. Kripya direct call ya WhatsApp karein.';
+        const err = res?.message || 'Could not send message. Please call or WhatsApp us directly.';
         setErrorMessage(err);
         toast.error(err);
       }
     } catch (err) {
-      const errTxt = err?.response?.data?.message || err?.message || 'Failed to submit. Kripya direct WhatsApp ya call karein.';
+      const errTxt =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Could not send message. Please reach out via WhatsApp or phone.';
       setErrorMessage(errTxt);
       toast.error(errTxt);
     } finally {
@@ -162,82 +167,68 @@ export default function Contact() {
 
   const openWhatsAppWithTopic = (topic) => {
     trackContactAction('whatsapp');
-    const msg = `Namaste Enrich Salon! Mujhe ${topic} ke baare mein poochna hai.`;
+    const msg = `Hi Enrich Salon! I would like to inquire about ${topic}.`;
     const url = `https://wa.me/919667900313?text=${encodeURIComponent(msg)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 py-8 sm:py-14">
+    <div className="min-h-screen bg-[#F8F4ED] text-[#1C1917] font-sans">
       <SEO
         title="Contact & Visit Us | Enrich Ladies Beauty Parlor Sikar"
-        description="1-Tap Contact with Enrich Ladies Beauty Parlor at Sharda Heights, Chandpol, Sikar. Call: +91 96679 00313 or Chat on WhatsApp. No forms required!"
+        description="Visit Enrich Ladies Beauty Parlor & Cosmetics at First Floor, Sharda Heights, near Ramlila Maidan, Chandpol, Sikar. Call +91 96679 00313 or message on WhatsApp."
         url="/contact"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
-        
-        {/* =========================================================================
-            1. TOP HEADER: 1-Tap First, Forms Second Announcement
-            ========================================================================= */}
-        <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest text-emerald-800 uppercase bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-200">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            <span>⚡ 1-Tap Turant Sampark (Direct Contact)</span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16 space-y-10 sm:space-y-14">
+        {/* 1. Editorial Page Header */}
+        <header className="text-center space-y-3 max-w-2xl mx-auto">
+          <span className="text-xs font-bold tracking-widest text-[#900C3F] uppercase block">
+            Contact &amp; Visit Us
           </span>
-          <h1 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
-            Contact &amp; Visit Enrich Beauty Parlour, Sikar
+          <h1 className="text-[30px] sm:text-4xl lg:text-5xl font-serif font-bold text-[#1C1917] tracking-tight leading-tight">
+            Connect With <span className="font-normal italic text-[#900C3F]">Enrich Sikar</span>
           </h1>
-          <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-light">
-            Baat karein ya sidhe aayein — First Floor, Sharda Heights, Chandpol. Kisi lambe form ko bharne ki zaroorat nahi hai; niche 1-tap WhatsApp ya call se turant sampark karein.
+          <p className="text-xs sm:text-base text-stone-600 leading-relaxed">
+            Reach our desk directly on WhatsApp or phone, visit us at Sharda Heights in Chandpol, or leave an inquiry below.
           </p>
-        </div>
+        </header>
 
-        {/* =========================================================================
-            2. THE 3 DOMINANT 1-TAP CONTACT CARDS (WhatsApp, Call, Maps)
-            ========================================================================= */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          
-          {/* Card 1: WhatsApp Chat (Highlighted Emerald) */}
-          <div className="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-emerald-950/15 flex flex-col justify-between space-y-5 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-
-            <div className="space-y-3 relative z-10">
-              <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shadow-inner">
-                  <WhatsAppIcon className="w-6 h-6" />
+        {/* 2. Three Primary Contact Cards (WhatsApp, Call, Direct Directions) */}
+        <section aria-label="Direct Contact Options" className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          {/* Card 1: WhatsApp Concierge */}
+          <div className="bg-white rounded-2xl border border-[#C6A76A]/35 p-6 shadow-xs flex flex-col justify-between space-y-5">
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="w-11 h-11 rounded-xl bg-emerald-600/10 text-emerald-700 flex items-center justify-center shrink-0">
+                  <WhatsAppIcon className="w-5 h-5" />
                 </div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 backdrop-blur-md text-emerald-100">
-                  <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
-                  Online Desk
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                  Quick Reply
                 </span>
               </div>
 
               <div>
-                <h2 className="text-lg font-serif font-bold text-white">
+                <h2 className="text-lg font-serif font-bold text-[#1C1917]">
                   Chat on WhatsApp
                 </h2>
-                <p className="text-xs text-emerald-100 font-light mt-0.5">
-                  Sabse aasan tareeka! Look share karein, timing poochein aur WhatsApp chat par booking confirm karein.
+                <p className="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+                  Share reference looks, ask about bridal trials, or confirm your visit directly in chat.
                 </p>
               </div>
 
-              {/* Quick Topic Chips */}
-              <div className="space-y-1.5 pt-1">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
-                  Tap Karke Sidhe Poochein:
-                </p>
+              <div className="space-y-2 pt-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 block">
+                  Quick Inquiry Topics
+                </span>
                 <div className="flex flex-wrap gap-1.5">
-                  {[
-                    'Bridal Makeup Packages',
-                    'Facial & Skin Care',
-                    'Hair Smoothening / Spa',
-                    'Parlour Ka Rasta'
-                  ].map((topic) => (
+                  {QUICK_TOPICS.map((topic) => (
                     <button
                       key={topic}
+                      type="button"
                       onClick={() => openWhatsAppWithTopic(topic)}
-                      className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white text-white hover:text-emerald-900 backdrop-blur-xs transition-colors cursor-pointer text-left"
+                      className="min-h-[34px] text-xs font-medium px-2.5 py-1 rounded-lg bg-[#F8F4ED] hover:bg-emerald-50 text-[#1C1917] hover:text-emerald-800 border border-[#C6A76A]/35 hover:border-emerald-300 transition-colors cursor-pointer text-left"
                     >
                       + {topic}
                     </button>
@@ -247,91 +238,91 @@ export default function Contact() {
             </div>
 
             <a
-              href="https://wa.me/919667900313?text=Namaste%20Enrich%20Salon!%20Mujhe%20appointment%20aur%20services%20ke%20bare%20mein%20puchna%20hai."
+              href="https://wa.me/919667900313?text=Hi%20Enrich%20Salon,%20I%20would%20like%20to%20book%20an%20appointment."
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-800 font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer relative z-10"
+              onClick={() => trackContactAction('whatsapp')}
+              className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs transition-colors"
             >
-              <WhatsAppIcon className="w-4 h-4 fill-current text-emerald-600" />
+              <WhatsAppIcon className="w-4 h-4 fill-current shrink-0" />
               <span>Start WhatsApp Chat</span>
             </a>
           </div>
 
-          {/* Card 2: Direct Phone Call (Luxury Dark Stone) */}
-          <div className="bg-stone-900 text-white rounded-3xl p-6 sm:p-7 shadow-lg shadow-stone-950/20 flex flex-col justify-between space-y-5 relative overflow-hidden group">
-            <div className="absolute bottom-0 right-0 w-32 h-32 bg-rose-500/10 rounded-full blur-2xl pointer-events-none" />
-
-            <div className="space-y-3 relative z-10">
-              <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-stone-800 border border-stone-700 flex items-center justify-center text-rose-300">
-                  <PhoneCall className="w-6 h-6" />
+          {/* Card 2: Direct Call & Email */}
+          <div className="bg-white rounded-2xl border border-[#C6A76A]/35 p-6 shadow-xs flex flex-col justify-between space-y-5">
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="w-11 h-11 rounded-xl bg-[#900C3F]/10 text-[#900C3F] flex items-center justify-center shrink-0">
+                  <PhoneCall className="w-5 h-5" />
                 </div>
-                <span className="text-[11px] font-bold text-stone-400">
-                  9:30 AM – 7:30 PM
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F8F4ED] text-[#900C3F] border border-[#C6A76A]/40">
+                  Open All 7 Days
                 </span>
               </div>
 
               <div>
-                <h2 className="text-lg font-serif font-bold text-white">
-                  Direct Phone Call
+                <h2 className="text-lg font-serif font-bold text-[#1C1917]">
+                  Call Parlour Desk
                 </h2>
-                <p className="text-xs text-stone-400 font-light mt-0.5">
-                  Owner didi se direct phone par baat karein aur appointment confirm karein.
+                <p className="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+                  Speak directly with our salon team between {SALON_CONFIG.hours.weekday}.
                 </p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-stone-800/80 border border-stone-700/80 space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
-                  Official Salon Helpline
-                </span>
-                <p className="text-base sm:text-lg font-bold text-white font-mono">
-                  +91 96679 00313
-                </p>
-                <p className="text-[11px] text-stone-400">
-                  Daily Open (All 7 Days: 9:30 AM – 7:30 PM)
-                </p>
+              <div className="p-3.5 rounded-xl bg-[#F8F4ED] border border-[#C6A76A]/30 space-y-2 text-xs sm:text-sm">
+                <div className="flex items-center gap-2 text-[#1C1917] font-semibold">
+                  <Phone className="w-4 h-4 text-[#900C3F] shrink-0" />
+                  <span>{SALON_CONFIG.contact.phoneFormatted}</span>
+                </div>
+                <a
+                  href={SALON_CONFIG.contact.emailMailto}
+                  className="flex items-center gap-2 text-stone-600 hover:text-[#900C3F] break-all transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-[#900C3F] shrink-0" />
+                  <span>{SALON_CONFIG.contact.email}</span>
+                </a>
               </div>
             </div>
 
             <a
-              href="tel:+919667900313"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs shadow-md shadow-rose-950/20 transition-all active:scale-95 cursor-pointer relative z-10"
+              href={SALON_CONFIG.contact.phoneTel}
+              onClick={() => trackContactAction('phone')}
+              className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#900C3F] hover:bg-[#750932] text-white font-bold text-sm shadow-xs transition-colors"
             >
-              <Phone className="w-4 h-4 text-white" />
-              <span>Call: 96679 00313</span>
+              <Phone className="w-4 h-4 shrink-0" />
+              <span>Call {SALON_CONFIG.contact.phone}</span>
             </a>
           </div>
 
-          {/* Card 3: Google Maps Landmark & Directions */}
-          <div className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 shadow-xs flex flex-col justify-between space-y-5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200/60 flex items-center justify-center">
-                  <MapPin className="w-6 h-6" />
+          {/* Card 3: Direct Address & Google Maps */}
+          <div className="bg-white rounded-2xl border border-[#C6A76A]/35 p-6 shadow-xs flex flex-col justify-between space-y-5">
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="w-11 h-11 rounded-xl bg-[#900C3F]/10 text-[#900C3F] flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5" />
                 </div>
-                <span className="text-[11px] font-bold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-100">
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F8F4ED] text-[#1C1917] border border-[#C6A76A]/40">
                   Chandpol, Sikar
                 </span>
               </div>
 
               <div>
-                <h2 className="text-lg font-serif font-bold text-stone-900">
-                  Parlour Ka Rasta (Visit Us)
+                <h2 className="text-lg font-serif font-bold text-[#1C1917]">
+                  Visit Our Parlour
                 </h2>
-                <p className="text-xs text-stone-600 font-light mt-0.5">
-                  Main market mein asani se milne wala landmark.
+                <p className="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+                  First Floor, Sharda Heights — easily reachable near Ramlila Maidan.
                 </p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200/70 space-y-1 text-xs text-stone-700">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">
-                  Exact Address & Landmark
-                </span>
-                <p className="font-semibold text-stone-900 text-xs leading-relaxed">
-                  First Floor, Sharda Heights, Near Ramlila Maidan / Parshuram Park, Chandpol, Sikar
+              <div className="p-3.5 rounded-xl bg-[#F8F4ED] border border-[#C6A76A]/30 space-y-1.5 text-xs sm:text-sm text-stone-700">
+                <p className="font-semibold text-[#1C1917] leading-relaxed">
+                  {SALON_CONFIG.contact.address}
                 </p>
-                <p className="text-[11px] text-stone-500 pt-0.5">
-                  📍 Pehchan: State Bank ke theek paas 1st floor par.
+                <p className="text-xs text-stone-600 flex items-start gap-1.5 pt-0.5">
+                  <Car className="w-3.5 h-3.5 text-[#900C3F] shrink-0 mt-0.5" />
+                  <span>{SALON_CONFIG.location.parkingHint}</span>
                 </p>
               </div>
             </div>
@@ -340,250 +331,253 @@ export default function Contact() {
               href={SALON_CONFIG.location?.googleMapsUrl || SALON_CONFIG.contact.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold text-xs border border-stone-300 transition-all active:scale-95 cursor-pointer"
+              className="min-h-[48px] w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-stone-50 text-[#1C1917] font-semibold text-sm border border-[#C6A76A]/50 shadow-2xs transition-colors"
             >
-              <MapPin className="w-4 h-4 text-rose-700" />
-              <span>Google Maps Me Rasta Dekhein</span>
+              <Compass className="w-4 h-4 text-[#900C3F] shrink-0" />
+              <span>Get Directions</span>
             </a>
           </div>
+        </section>
 
-        </div>
-
-        {/* =========================================================================
-            3. LOCAL CUSTOMER TRUST & PRIVACY GUARANTEE BADGES
-            ========================================================================= */}
-        <div className="bg-white rounded-3xl border border-stone-200/90 p-5 sm:p-6 shadow-xs">
-          <div className="text-center max-w-md mx-auto space-y-1 mb-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-rose-800">
-              Hamari Guarantee • Hamara Vaada
-            </span>
-            <h3 className="font-serif font-bold text-base sm:text-lg text-stone-900">
-              Khas Mahilaon Aur Betiyon Ki Suvidha
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center">
-            <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200/60 space-y-1">
-              <span className="text-xl">🌸</span>
-              <p className="text-xs font-bold text-stone-900">100% Female Staff</p>
-              <p className="text-[10px] text-stone-500">Sirf mahila staff dwara service</p>
+        {/* 3. Map Location & Written Inquiry Form Split */}
+        <section aria-label="Salon Map and Inquiry Form" className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+          {/* Left Column: Direct Address Map + Salon Comfort Standards */}
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#C6A76A]/30 overflow-hidden shadow-xs">
+            <div className="h-[260px] sm:h-[300px] bg-stone-100 border-b border-stone-200/80">
+              <iframe
+                title="Enrich Ladies Beauty Parlor & Cosmetics — First Floor, Sharda Heights, Chandpol, Sikar Map"
+                src={SALON_CONFIG.location.mapEmbedUrl}
+                className="w-full h-full border-0"
+                allowFullScreen=""
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             </div>
 
-            <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200/60 space-y-1">
-              <span className="text-xl">🚪</span>
-              <p className="text-xs font-bold text-stone-900">Private AC Bridal Suite</p>
-              <p className="text-[10px] text-stone-500">Alag private room puri privacy ke sath</p>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200/60 space-y-1">
-              <span className="text-xl">💄</span>
-              <p className="text-xs font-bold text-stone-900">Original Branded Products</p>
-              <p className="text-[10px] text-stone-500">L'Oreal, MAC, Kryolan, O3+ genuine</p>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200/60 space-y-1">
-              <span className="text-xl">🧼</span>
-              <p className="text-xs font-bold text-stone-900">Fresh Sanitized Kits</p>
-              <p className="text-[10px] text-stone-500">Disposable bed sheets & safe tools</p>
-            </div>
-          </div>
-        </div>
-
-        {/* =========================================================================
-            4. SECONDARY: OPTIONAL ONLINE MESSAGE FORM (Forms Second)
-            ========================================================================= */}
-        <div className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 space-y-6 shadow-xs max-w-3xl mx-auto">
-          
-          <div className="border-b border-stone-100 pb-4 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
-                Optional Written Request
-              </span>
-              <h2 className="text-lg sm:text-xl font-serif font-bold text-stone-900">
-                Ya Phir Online Message Chhodein
-              </h2>
-              <p className="text-xs text-stone-500 font-light mt-0.5">
-                Agar aap call ya WhatsApp nahi karna chahte, toh yahan apna naam aur phone number chhod dein. Hum aapko call kar lenge.
-              </p>
-            </div>
-
-            <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 shrink-0">
-              Email Zaroori Nahi Hai
-            </span>
-          </div>
-
-          {formSubmitted ? (
-            <div className="py-8 text-center space-y-4">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto shadow-inner">
-                <CheckCircle2 className="w-8 h-8" />
+            <div className="p-5 sm:p-6 space-y-4">
+              <div>
+                <span className="text-[11px] font-bold tracking-widest uppercase text-[#900C3F] block">
+                  Salon Standards
+                </span>
+                <h2 className="text-lg font-serif font-bold text-[#1C1917] mt-0.5">
+                  Designed for Your Comfort
+                </h2>
               </div>
-              <div className="space-y-1">
-                <h3 className="text-lg font-serif font-bold text-stone-900">
-                  Dhanyawad {submittedData?.name || ''}!
-                </h3>
-                <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto">
-                  Aapka message Enrich Salon ko mil gaya hai. Hamari team aapke number <strong>{submittedData?.phone}</strong> par jaldi hi sampark karegi.
+
+              <div className="grid grid-cols-2 gap-3">
+                {COMFORT_HIGHLIGHTS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.label}
+                      className="p-3 rounded-xl bg-[#F8F4ED] border border-[#C6A76A]/25 space-y-1"
+                    >
+                      <Icon className="w-4 h-4 text-[#900C3F]" />
+                      <p className="text-xs font-bold text-[#1C1917]">{item.label}</p>
+                      <p className="text-[11px] text-stone-600 leading-snug">{item.detail}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Written Inquiry Form */}
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#C6A76A]/30 p-6 sm:p-8 space-y-6 shadow-xs">
+            <div className="border-b border-stone-200/70 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="text-xs font-bold tracking-widest uppercase text-[#900C3F] block">
+                  Written Inquiry
+                </span>
+                <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1917] mt-0.5">
+                  Send Us a Message
+                </h2>
+                <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                  Prefer a callback? Leave your phone number and message below.
                 </p>
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href={`https://wa.me/919667900313?text=${encodeURIComponent(
-                    `Namaste! Maine website par message choda tha (${submittedData?.name || ''}). Please check karein.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs inline-flex items-center gap-2"
-                >
-                  <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
-                  <span>WhatsApp Par Bhi Alert Bhejein</span>
-                </a>
-
-                <button
-                  onClick={() => {
-                    setFormSubmitted(false);
-                    setFormData({ name: '', email: '', phone: '', message: '', hp_website: '' });
-                  }}
-                  className="px-5 py-2.5 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 font-bold text-xs"
-                >
-                  Naya Message Likhien
-                </button>
-              </div>
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F8F4ED] text-stone-700 border border-[#C6A76A]/40 shrink-0 self-start sm:self-center">
+                Email Optional
+              </span>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              
-              {/* Anti-Bot Honeypot */}
-              <div style={{ display: 'none', position: 'absolute', left: '-9999px' }} aria-hidden="true">
-                <label htmlFor="hp_website">Leave this field blank</label>
-                <input
-                  type="text"
-                  id="hp_website"
-                  name="hp_website"
-                  value={formData.hp_website}
-                  onChange={handleChange}
-                  tabIndex={-1}
-                  autoComplete="off"
-                />
-              </div>
 
-              {errorMessage && (
-                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-700" />
-                  <span>{errorMessage}</span>
+            {formSubmitted ? (
+              <div className="py-8 text-center space-y-4">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-8 h-8" />
                 </div>
-              )}
+                <div className="space-y-1.5">
+                  <h3 className="text-lg sm:text-xl font-serif font-bold text-[#1C1917]">
+                    Thank You{submittedData?.name ? `, ${submittedData.name}` : ''}!
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto leading-relaxed">
+                    Your inquiry has been received by our salon desk. We will contact you on{' '}
+                    <strong>{submittedData?.phone}</strong> shortly.
+                  </p>
+                </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Name */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-stone-800 block">
-                    Aapka Naam (Your Full Name) <span className="text-rose-700">*</span>
-                  </label>
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                  <a
+                    href={`https://wa.me/919667900313?text=${encodeURIComponent(
+                      `Hi Enrich Salon! I just submitted an inquiry (${submittedData?.name || ''}). Please check.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-xs inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 fill-current shrink-0" />
+                    <span>Message on WhatsApp Too</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormSubmitted(false);
+                      setFormStartTime(Date.now());
+                      setFormData({ name: '', email: '', phone: '', message: '', hp_website: '' });
+                    }}
+                    className="min-h-[44px] px-5 py-2.5 rounded-xl border border-[#C6A76A]/50 text-[#1C1917] hover:bg-stone-50 font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
+                  >
+                    Send Another Inquiry
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                {/* Anti-Bot Honeypot */}
+                <div style={{ display: 'none', position: 'absolute', left: '-9999px' }} aria-hidden="true">
+                  <label htmlFor="hp_website">Leave this field blank</label>
                   <input
                     type="text"
-                    name="name"
-                    placeholder="Jaise: Sunita Sharma"
-                    value={formData.name}
+                    id="hp_website"
+                    name="hp_website"
+                    value={formData.hp_website}
                     onChange={handleChange}
-                    className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm text-stone-900 bg-stone-50/50 focus:bg-white focus:outline-none transition-all ${
-                      formErrors.name ? 'border-rose-400 focus:ring-1 focus:ring-rose-400' : 'border-stone-200 focus:border-rose-700'
-                    }`}
+                    tabIndex={-1}
+                    autoComplete="off"
                   />
-                  {formErrors.name && (
-                    <p className="text-[11px] font-medium text-rose-700">{formErrors.name}</p>
-                  )}
                 </div>
 
-                {/* Mobile Phone (Required) */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-stone-800 block">
-                    Mobile Number (Phone Number) <span className="text-rose-700">*</span>
+                {errorMessage && (
+                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-[#900C3F]" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact-name" className="text-xs font-bold text-[#1C1917] block">
+                      Full Name <span className="text-[#900C3F]">*</span>
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      name="name"
+                      placeholder="Your name"
+                      value={resolvedName}
+                      onChange={handleChange}
+                      className={`min-h-[44px] w-full px-4 py-2.5 rounded-xl border text-sm text-[#1C1917] bg-[#F8F4ED]/60 focus:bg-white focus:outline-none transition-all ${
+                        formErrors.name
+                          ? 'border-rose-400 focus:ring-1 focus:ring-rose-400'
+                          : 'border-stone-200 focus:border-[#900C3F]'
+                      }`}
+                    />
+                    {formErrors.name && (
+                      <p className="text-xs font-medium text-[#900C3F]">{formErrors.name}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="contact-phone" className="text-xs font-bold text-[#1C1917] block">
+                      Mobile Number <span className="text-[#900C3F]">*</span>
+                    </label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      name="phone"
+                      placeholder="e.g. 98765 43210"
+                      value={resolvedPhone}
+                      onChange={handleChange}
+                      className={`min-h-[44px] w-full px-4 py-2.5 rounded-xl border text-sm text-[#1C1917] bg-[#F8F4ED]/60 focus:bg-white focus:outline-none transition-all ${
+                        formErrors.phone
+                          ? 'border-rose-400 focus:ring-1 focus:ring-rose-400'
+                          : 'border-stone-200 focus:border-[#900C3F]'
+                      }`}
+                    />
+                    {formErrors.phone && (
+                      <p className="text-xs font-medium text-[#900C3F]">{formErrors.phone}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="contact-email" className="text-xs font-bold text-[#1C1917] flex items-center justify-between">
+                    <span>Email Address</span>
+                    <span className="text-xs text-stone-500 font-normal">Optional</span>
                   </label>
                   <input
-                    type="tel"
-                    name="phone"
-                    placeholder="Jaise: 9876543210"
-                    value={formData.phone}
+                    id="contact-email"
+                    type="email"
+                    name="email"
+                    placeholder="name@example.com"
+                    value={resolvedEmail}
                     onChange={handleChange}
-                    className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm text-stone-900 bg-stone-50/50 focus:bg-white focus:outline-none transition-all ${
-                      formErrors.phone ? 'border-rose-400 focus:ring-1 focus:ring-rose-400' : 'border-stone-200 focus:border-rose-700'
+                    className={`min-h-[44px] w-full px-4 py-2.5 rounded-xl border text-sm text-[#1C1917] bg-[#F8F4ED]/60 focus:bg-white focus:outline-none transition-all ${
+                      formErrors.email
+                        ? 'border-rose-400 focus:ring-1 focus:ring-rose-400'
+                        : 'border-stone-200 focus:border-[#900C3F]'
                     }`}
                   />
-                  {formErrors.phone && (
-                    <p className="text-[11px] font-medium text-rose-700">{formErrors.phone}</p>
+                  {formErrors.email && (
+                    <p className="text-xs font-medium text-[#900C3F]">{formErrors.email}</p>
                   )}
                 </div>
-              </div>
 
-              {/* Email (Explicitly Optional for small towns) */}
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-stone-800 flex items-center justify-between">
-                  <span>Email Address</span>
-                  <span className="text-[10px] text-stone-400 font-normal">(Optional - Agar ho toh likhein)</span>
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="name@example.com (agar ho toh bharein)"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm text-stone-900 bg-stone-50/50 focus:bg-white focus:outline-none transition-all ${
-                    formErrors.email ? 'border-rose-400 focus:ring-1 focus:ring-rose-400' : 'border-stone-200 focus:border-rose-700'
-                  }`}
-                />
-                {formErrors.email && (
-                  <p className="text-[11px] font-medium text-rose-700">{formErrors.email}</p>
-                )}
-              </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="contact-message" className="text-xs font-bold text-[#1C1917] block">
+                    Your Message <span className="text-[#900C3F]">*</span>
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={4}
+                    placeholder="Ask about bridal bookings, facials, hairstyling, or cosmetics..."
+                    value={formData.message}
+                    onChange={handleChange}
+                    className={`w-full px-4 py-3 rounded-xl border text-sm text-[#1C1917] bg-[#F8F4ED]/60 focus:bg-white focus:outline-none transition-all resize-none ${
+                      formErrors.message
+                        ? 'border-rose-400 focus:ring-1 focus:ring-rose-400'
+                        : 'border-stone-200 focus:border-[#900C3F]'
+                    }`}
+                  />
+                  {formErrors.message && (
+                    <p className="text-xs font-medium text-[#900C3F]">{formErrors.message}</p>
+                  )}
+                </div>
 
-              {/* Message */}
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-stone-800 block">
-                  Aapko kya poochna hai? (Your Message) <span className="text-rose-700">*</span>
-                </label>
-                <textarea
-                  name="message"
-                  rows={3}
-                  placeholder="Jaise: Mujhe bridal makeup packages ke bare mein janna hai..."
-                  value={formData.message}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-2.5 rounded-xl border text-xs sm:text-sm text-stone-900 bg-stone-50/50 focus:bg-white focus:outline-none transition-all resize-none ${
-                    formErrors.message ? 'border-rose-400 focus:ring-1 focus:ring-rose-400' : 'border-stone-200 focus:border-rose-700'
-                  }`}
-                />
-                {formErrors.message && (
-                  <p className="text-[11px] font-medium text-rose-700">{formErrors.message}</p>
-                )}
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-3 px-6 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 active:scale-98 cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Message Bheja Ja Raha Hai...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    <span>Message Bhejein (Submit Inquiry)</span>
-                  </>
-                )}
-              </button>
-
-              <p className="text-[11px] text-stone-400 text-center font-light">
-                💡 Tip: Turant jawab ke liye upar diye WhatsApp button se baat karein.
-              </p>
-            </form>
-          )}
-
-        </div>
-
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="min-h-[48px] w-full py-3 px-6 rounded-xl bg-[#900C3F] hover:bg-[#750932] text-white font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending Inquiry...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      <span>Send Message</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );
