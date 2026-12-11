@@ -1,7 +1,7 @@
-import { getHinglishSubtitle } from '../utils/hinglishSubtitles';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { serviceService } from '../services/service.service';
+import { customerService } from '../services/customer.service';
 import SEO from '../components/common/SEO';
 import { findServiceFallback, slugifyServiceName } from '../config/salonConfig';
 import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../utils/imageUrl';
@@ -104,7 +104,6 @@ export default function ServiceDetail() {
   }
 
   const serviceSlug = service.slug || slugifyServiceName(service.name) || id;
-  const hinglishText = getHinglishSubtitle(service);
   const images = service.images && service.images.length > 0
     ? service.images
     : [{ url: service.image || DEFAULT_SALON_PLACEHOLDER }];
@@ -285,7 +284,7 @@ export default function ServiceDetail() {
             <div className="space-y-1">
               <h4 className="text-sm font-semibold font-serif">Clean & Hygienic Salon Standards</h4>
               <p className="text-xs text-stone-400 leading-relaxed font-light">
-                Fresh disposable towels, sanitized tools, and clean linens are used for every client to ensure 100% safety and hygiene.
+                Fresh disposable towels, sanitized tools, and clean linens are used for every client.
               </p>
             </div>
           </div>
@@ -313,14 +312,6 @@ export default function ServiceDetail() {
               <h1 className="text-2xl font-serif font-bold text-stone-900">
                 {service.name}
               </h1>
-
-              {hinglishText && (
-                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs font-medium flex items-start gap-2">
-                  <Sparkles className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                  <span>{hinglishText}</span>
-                </div>
-              )}
-
             </div>
 
             {/* Duration & Service Appointment Details */}

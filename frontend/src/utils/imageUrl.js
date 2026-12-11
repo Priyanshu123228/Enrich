@@ -108,8 +108,17 @@ export const resolveImageUrl = (input, fallback = DEFAULT_SALON_PLACEHOLDER) => 
     if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) {
       return import.meta.env.VITE_API_BASE_URL;
     }
-    if (typeof window !== 'undefined' && window.location?.hostname && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-      return `${window.location.protocol}//${window.location.hostname}:5000/api/v1`;
+    if (typeof window !== 'undefined') {
+      const host = window.location?.hostname || '';
+      const isLocalOrLan =
+        host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host.startsWith('192.168.') ||
+        host.startsWith('10.');
+      if (isLocalOrLan) {
+        return `${window.location.protocol}//${host}:5000/api/v1`;
+      }
+      return 'https://enrich-ffzg.onrender.com/api/v1';
     }
     return 'http://localhost:5000/api/v1';
   })();

@@ -8,7 +8,6 @@ import {
   Scissors,
   Sparkles,
   Tag,
-  Gift,
   Star,
   Camera,
   Share2,
@@ -21,7 +20,7 @@ import {
 import { useState } from 'react';
 
 export default function AdminLayout() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 

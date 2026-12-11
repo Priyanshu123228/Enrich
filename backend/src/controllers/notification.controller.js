@@ -1,10 +1,21 @@
 import { PushSubscription } from '../models/PushSubscription.js';
 import { Appointment } from '../models/Appointment.js';
 import { emailService } from '../services/email.service.js';
-import { getSalonNow, timeToMinutes } from '../services/slot.service.js';
 import { ApiError } from '../utils/apiError.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+
+const timeToMinutes = (timeStr = '00:00') => {
+  const [h, m] = String(timeStr).split(':').map(Number);
+  return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+};
+
+const getSalonNow = () => {
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  const todayStr = istNow.toISOString().split('T')[0];
+  const minutesFromMidnight = istNow.getUTCHours() * 60 + istNow.getUTCMinutes();
+  return { todayStr, minutesFromMidnight };
+};
 
 /**
  * @desc    Subscribe client device to Web Push Notifications
@@ -86,14 +97,12 @@ export const checkAndSend2HourReminders = async () => {
   try {
     const { todayStr, minutesFromMidnight } = getSalonNow();
 
-    // Find all confirmed/pending appointments for today where reminder has not been sent yet
     const appointments = await Appointment.find({
       date: todayStr,
       status: { $in: ['confirmed', 'pending'] },
       reminderSent: { $ne: true }
     })
-      .populate('service', 'name duration price')
-      .populate('staff', 'name phone')
+      .populate('service', 'name duration')
       .populate('customer', 'name email phone');
 
     const dispatched = [];
@@ -102,50 +111,30 @@ export const checkAndSend2HourReminders = async () => {
       const slotMins = timeToMinutes(app.startTime);
       const diffMins = slotMins - minutesFromMidnight;
 
-      // Check if slot is approximately 2 hours away (between 90 and 150 minutes from now)
       if (diffMins >= 90 && diffMins <= 150) {
+        const claimed = await Appointment.findOneAndUpdate(
+          { _id: app._id, reminderSent: { $ne: true } },
+          { $set: { reminderSent: true, reminderSentAt: new Date() } },
+          { new: true }
+        );
+        if (!claimed) continue;
+
         const clientName = app.customer?.name || 'Valued Client';
         const clientPhone = app.customer?.phone || '';
         const serviceName = app.service?.name || 'Salon Treatment';
-        const stylistName = app.staff?.name || 'Salon Specialist';
 
-        console.log(
-          `\n======================================================\n` +
-          `🔔 [2-HOUR APPOINTMENT REMINDER DISPATCH]\n` +
-          `Booking ID: ${app.bookingId}\n` +
-          `Client: ${clientName} (${clientPhone})\n` +
-          `Treatment: ${serviceName}\n` +
-          `Stylist: ${stylistName}\n` +
-          `Scheduled Time: ${app.startTime} (in ${diffMins} minutes)\n` +
-          `======================================================\n`
-        );
-
-        // 1. Dispatch Email Reminder
         try {
-          if (app.customer?.email && !app.customer.email.includes('@guest.')) {
+          if (app.customer?.email && !app.customer.email.includes('@guest.') && !app.customer.email.includes('@enrichparlour.local')) {
             await emailService.sendAppointmentReminderEmail(app);
           }
         } catch (e) {
           console.warn(`[Reminder] Email dispatch note: ${e.message}`);
         }
 
-        // 2. Dispatch SMS / Phone notification
-        try {
-          if (clientPhone) {
-            console.log(`📱 [SMS 2-Hour Reminder] Sent to +91 ${clientPhone}: "Reminder: Your ${serviceName} at Enrich Salon Sikar is scheduled at ${app.startTime}."`);
-          }
-        } catch (e) {
-          console.warn(`[Reminder] SMS dispatch note: ${e.message}`);
-        }
-
-        // Mark as sent
-        app.reminderSent = true;
-        app.reminderSentAt = new Date();
-        await app.save();
-
         dispatched.push({
           bookingId: app.bookingId,
           client: clientName,
+          phone: clientPhone,
           time: app.startTime,
           diffMinutes: diffMins
         });

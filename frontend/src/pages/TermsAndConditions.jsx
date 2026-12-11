@@ -64,10 +64,10 @@ export default function TermsAndConditions() {
 
           <section className="space-y-3">
             <h2 className="text-lg sm:text-xl font-serif font-bold text-stone-900">
-              3. Pricing & Payments
+              3. Consultations &amp; In-Salon Services
             </h2>
             <p>
-              All service pricing and cosmetic quotes are confirmed directly at our salon counter or during consultation. We accept UPI, Cash, Credit/Debit cards, and secure online payments via Razorpay.
+              All service details and cosmetic recommendations are confirmed directly at our salon desk or during consultation before your appointment begins.
             </p>
           </section>
 

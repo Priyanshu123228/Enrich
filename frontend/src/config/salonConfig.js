@@ -42,7 +42,7 @@ export const SALON_CONFIG = {
   contact: {
     phone: '96679 00313',
     phoneFormatted: '+91 96679 00313',
-    phoneTel: 'tel:9667900313',
+    phoneTel: 'tel:+919667900313',
     email: 'enrichparlour1212@gmail.com',
     emailMailto: 'mailto:enrichparlour1212@gmail.com',
     whatsapp: 'https://wa.me/919667900313',
@@ -91,15 +91,15 @@ export const SALON_CONFIG = {
     },
     {
       value: 'Clean',
-      label: 'Hospital Sanitation',
-      title: 'Hospital Sanitation',
-      description: 'Medical-grade autoclaving for all metal implements and single-use sanitary kits.',
+      label: 'Sanitized Care',
+      title: 'Sanitized Parlour Tools',
+      description: 'Clean sterilized implements and fresh single-use sanitary kits for every client.',
     },
     {
       value: 'Direct',
-      label: 'Online Reservations',
-      title: 'Online Reservations',
-      description: 'Real-time schedule availability with instant booking and SMS/email confirmation.',
+      label: 'WhatsApp Booking',
+      title: 'Direct Chat Booking',
+      description: 'Quick appointment inquiries with instant confirmation on WhatsApp or call.',
     },
     {
       value: 'Sikar, RJ',
@@ -118,8 +118,8 @@ export const SALON_CONFIG = {
     },
     {
       icon: 'CheckCircle',
-      title: 'Medical-Grade Sanitation',
-      description: 'Hospital-grade autoclaving for all metal implements and single-use sanitary kits for every client.',
+      title: 'Clean & Hygienic Care',
+      description: 'Sanitized beauty implements and fresh single-use disposables for every client.',
     },
     {
       icon: 'Sparkles',
@@ -490,51 +490,6 @@ export const SALON_CONFIG = {
       features: ['Ayurvedic & Essential Oils', 'Head & Back Relief', 'Private Cozy Cabin']
     }
   ],
-
-  // Default Stylists Fallback
-  defaultStylists: [
-    {
-      _id: 'st_priya',
-      name: 'Priya Sharma',
-      specialization: ['Master Colorist', 'Hair Aesthetics'],
-      experience: 7,
-      avatar: { url: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80' },
-      bio: 'Specialist in precision cuts, balayage color dynamics, and keratin protein therapies.',
-      isActive: true,
-      status: 'active',
-    },
-    {
-      _id: 'st_pooja',
-      name: 'Pooja Verma',
-      specialization: ['Skin Esthetician', 'Hydrafacial'],
-      experience: 6,
-      avatar: { url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80' },
-      bio: 'Certified cosmetic therapist focusing on deep dermal hydration, acne therapy, and anti-aging treatments.',
-      isActive: true,
-      status: 'active',
-    },
-    {
-      _id: 'st_ananya',
-      name: 'Ananya Saini',
-      specialization: ['Bridal Artistry', 'HD Makeup'],
-      experience: 8,
-      avatar: { url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80' },
-      bio: 'Celebrated makeup artist specializing in royal Rajasthan bridal looks and contemporary occasion styling.',
-      isActive: true,
-      status: 'active',
-    },
-    {
-      _id: 'st_neha',
-      name: 'Neha Joshi',
-      specialization: ['Nail Artist', 'Gel Extensions'],
-      experience: 5,
-      avatar: { url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80' },
-      bio: 'Creative nail technician offering luxury extensions, ombre art, and relaxing hand spa treatments.',
-      isActive: true,
-      status: 'active',
-    },
-  ],
-
 
   // Default Reviews Fallback
   defaultReviews: [],

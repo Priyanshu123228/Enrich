@@ -1,5 +1,4 @@
 import { resolveImageUrl, getOptimizedImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
-import { getHinglishSubtitle } from '../../utils/hinglishSubtitles';
 import { MessageCircle, Clock } from 'lucide-react';
 
 /**
@@ -17,9 +16,8 @@ export default function ServiceCard({ service }) {
     '';
   const imageUrl = getOptimizedImageUrl(resolveImageUrl(rawImage, DEFAULT_SALON_PLACEHOLDER), { width: 520 });
 
-  const hinglishSubtitle = getHinglishSubtitle(service);
   const durationMins = service.duration || 45;
-  const conciseSummary = hinglishSubtitle || service.description || '';
+  const conciseSummary = service.description || '';
 
   const whatsappText = [
     `Namaste Enrich Salon! I would like to book "${service.name}".`,

@@ -302,7 +302,10 @@ export const googleAuth = asyncHandler(async (req, res) => {
       throw new ApiError(403, 'Your Google email address has not been verified by Google');
     }
 
-    if (process.env.GOOGLE_CLIENT_ID && payload.aud !== process.env.GOOGLE_CLIENT_ID) {
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      throw new ApiError(500, 'Google OAuth is not configured on the server');
+    }
+    if (payload.aud !== process.env.GOOGLE_CLIENT_ID) {
       console.warn('Google token audience mismatch:', payload.aud);
       throw new ApiError(401, 'Google credential was issued for a different client ID');
     }
@@ -326,6 +329,9 @@ export const googleAuth = asyncHandler(async (req, res) => {
   let isNewUser = false;
 
   if (user) {
+    if (!user.isActive || user.status === 'suspended') {
+      throw new ApiError(403, 'Account is suspended or inactive');
+    }
     if (!user.googleId) {
       user.googleId = googleId;
     }
@@ -333,8 +339,6 @@ export const googleAuth = asyncHandler(async (req, res) => {
       user.avatar = { url: picture, public_id: '' };
     }
     user.isEmailVerified = true;
-    user.status = 'active';
-    user.isActive = true;
     if (!user.authProvider || user.authProvider === 'local') {
       user.authProvider = 'google';
     }

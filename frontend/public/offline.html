@@ -265,7 +265,7 @@
 
       <div class="salon-footer">
         <strong>Enrich Ladies Beauty Parlor &amp; Cosmetics</strong><br />
-        Station Road, Opposite City Center Mall, Sikar, Rajasthan 332001
+        First Floor, Sharda Heights, near Ramlila Maidan, Chandpol, Sikar, Rajasthan 332001
       </div>
     </div>
 
@@ -287,13 +287,13 @@
             } catch(e) {}
           }
 
+          const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
           if (booking && (booking.bookingId || booking.service)) {
-            const serviceName = booking.service?.name || booking.serviceName || 'Salon Treatment';
-            const stylistName = booking.staff?.name || booking.stylistName || 'Salon Specialist';
-            const dateStr = booking.date || 'Scheduled Date';
-            const timeStr = booking.startTime ? (booking.startTime + (booking.endTime ? ' - ' + booking.endTime : '')) : 'Scheduled Time';
-            const refId = booking.bookingId || 'LX-CONFIRMED';
-            const paymentText = booking.paymentStatus === 'paid' ? 'Paid Online' : 'Pay at Reception Counter';
+            const serviceName = esc(booking.service?.name || booking.serviceName || 'Salon Treatment');
+            const dateStr = esc(booking.date || 'Scheduled Date');
+            const timeStr = esc(booking.startTime ? (booking.startTime + (booking.endTime ? ' - ' + booking.endTime : '')) : 'Scheduled Time');
+            const refId = esc(booking.bookingId || 'EN-CONFIRMED');
 
             container.innerHTML = `
               <div class="booking-card">
@@ -303,19 +303,11 @@
                   <span class="booking-ref">${refId}</span>
                 </div>
                 <div class="booking-row">
-                  <span>Date & Time:</span>
+                  <span>Date &amp; Time:</span>
                   <strong>${dateStr} at ${timeStr}</strong>
                 </div>
-                <div class="booking-row">
-                  <span>Stylist:</span>
-                  <span>${stylistName}</span>
-                </div>
-                <div class="booking-row">
-                  <span>Payment:</span>
-                  <span>${paymentText}</span>
-                </div>
                 <div class="offline-hint">
-                  ✓ Present this code at reception counter even when offline.
+                  ✓ Present this reference when visiting the parlour even while offline.
                 </div>
               </div>
             `;

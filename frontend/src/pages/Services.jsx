@@ -3,8 +3,7 @@ import { useState, useEffect } from 'react';
 import { serviceService } from '../services/service.service';
 import ServiceCard from '../components/services/ServiceCard';
 import { SALON_CONFIG } from '../config/salonConfig';
-import { CATEGORY_HINGLISH_GUIDE } from '../utils/hinglishSubtitles';
-import { Search, SlidersHorizontal, AlertCircle, Database, Phone, MessageCircle } from 'lucide-react';
+import { Search, Phone, MessageCircle } from 'lucide-react';
 
 export default function Services() {
   const [services, setServices] = useState(() => SALON_CONFIG.defaultServices || []);
@@ -20,8 +19,6 @@ export default function Services() {
   ]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
   // Fetch Categories
   const fetchCategories = async () => {
@@ -38,7 +35,6 @@ export default function Services() {
 
   // Fetch Services with query parameters
   const fetchServices = async () => {
-    setErrorMsg('');
     const params = {
       category: selectedCategory === 'All' ? undefined : selectedCategory,
       search: searchQuery.trim() || undefined
@@ -61,7 +57,7 @@ export default function Services() {
 
       const combined = [...apiServices, ...fallbackFiltered];
       setServices(combined);
-    } catch (err) {
+    } catch {
       // Graceful offline fallback
       const fallback = (SALON_CONFIG.defaultServices || []).filter(s => {
         const matchesCat = !params.category || s.category.toLowerCase() === params.category.toLowerCase();
@@ -71,8 +67,6 @@ export default function Services() {
         return matchesCat && matchesQuery;
       });
       setServices(fallback);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -98,30 +92,30 @@ export default function Services() {
 
       {/* Simplified, Short Header with 1-Tap Direct Help */}
       <div className="text-center max-w-xl mx-auto space-y-2 pt-2">
-        <h1 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
-          Beauty & Salon Services
+        <h1 className="text-2xl sm:text-4xl font-serif font-bold text-[#1C1917] tracking-tight">
+          Beauty &amp; Salon Services
         </h1>
-        <p className="text-xs sm:text-sm text-stone-600 font-light">
-          Har treatment ki aasan Hindi samjh aur typical duration ke sath. Kisi bhi service par <strong>Book on WhatsApp</strong> tap karein — salon aapka appointment time chat mein confirm karta hai.
+        <p className="text-xs sm:text-sm text-stone-600">
+          Explore our treatments and typical durations. Tap <strong>Book Now</strong> on any service to confirm your visit directly on WhatsApp.
         </p>
 
         {/* 1-Tap Quick Action Row */}
         <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
           <a
-            href={`https://wa.me/919667900313?text=${encodeURIComponent('Namaste Enrich Salon! Mujhe services ke duration, details aur available appointment timings ke bare mein puchna hai.\nPreferred Date: [Enter Date]')}`}
+            href={`https://wa.me/919667900313?text=${encodeURIComponent('Hi Enrich Salon! I would like to inquire about treatment details and appointment availability.\nPreferred Date: [Enter Date]')}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-1.5 py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
           >
             <MessageCircle className="w-3.5 h-3.5 fill-current" />
-            <span>Ask Packages &amp; Timings on WhatsApp</span>
+            <span>Inquire on WhatsApp</span>
           </a>
 
           <a
             href="tel:+919667900313"
-            className="inline-flex items-center gap-1.5 py-1.5 px-3.5 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-1.5 py-2 px-4 rounded-xl bg-[#900C3F] hover:bg-[#750932] text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
           >
-            <Phone className="w-3.5 h-3.5 text-rose-300" />
+            <Phone className="w-3.5 h-3.5" />
             <span>Call: 96679 00313</span>
           </a>
         </div>
@@ -148,11 +142,12 @@ export default function Services() {
           {categories.map((cat) => (
             <button
               key={cat.name}
+              type="button"
               onClick={() => setSelectedCategory(cat.name)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer ${
                 selectedCategory === cat.name
-                  ? 'bg-rose-700 text-white shadow-xs font-bold'
-                  : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200'
+                  ? 'bg-[#900C3F] text-white shadow-xs font-bold'
+                  : 'bg-white text-[#1C1917] hover:bg-stone-50 border border-[#C6A76A]/40'
               }`}
             >
               <span>{cat.name}</span>
@@ -160,7 +155,7 @@ export default function Services() {
                 <span
                   className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                     selectedCategory === cat.name
-                      ? 'bg-rose-900 text-rose-100'
+                      ? 'bg-white/20 text-white'
                       : 'bg-stone-100 text-stone-600'
                   }`}
                 >
@@ -170,52 +165,25 @@ export default function Services() {
             </button>
           ))}
         </div>
-
-        {/* Hinglish Category Subtitle Banner */}
-        <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200/80 shadow-2xs">
-            ✨ {CATEGORY_HINGLISH_GUIDE[selectedCategory] || 'Sabhi Salon Services & Treatments'}
-          </span>
-        </div>
       </div>
 
-      {/* Error Alert */}
-      {errorMsg && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 text-rose-700 shrink-0" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {/* Services Grid (ServiceCard includes Hinglish Subtitles & WhatsApp Action) */}
-      {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <div
-              key={i}
-              className="bg-white rounded-2xl border border-stone-200 p-4 h-64 animate-pulse flex flex-col justify-between"
-            >
-              <div className="h-36 bg-stone-200 rounded-xl w-full" />
-              <div className="h-6 bg-stone-200 rounded-lg w-full" />
-            </div>
-          ))}
-        </div>
-      ) : services.length > 0 ? (
+      {/* Services Grid */}
+      {services.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
           {services.map((service) => (
             <ServiceCard key={service._id} service={service} />
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 bg-white rounded-3xl border border-stone-200/90 p-8 space-y-4 max-w-md mx-auto">
+        <div className="text-center py-12 bg-white rounded-3xl border border-[#C6A76A]/30 p-8 space-y-4 max-w-md mx-auto">
           <p className="text-xs sm:text-sm text-stone-600">
-            Koi specific service nahi mili. Direct WhatsApp par baat karke koi bhi parlour service book karein.
+            No matching service found. Chat with us directly on WhatsApp to ask about any treatment.
           </p>
           <a
-            href="https://wa.me/919667900313?text=Namaste%20Enrich%20Salon!%20Mujhe%20services%20book%20karna%20hai."
+            href="https://wa.me/919667900313?text=Hi%20Enrich%20Salon!%20I%20would%20like%20to%20inquire%20about%20booking%20a%20service."
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
+            className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
             <span>Chat on WhatsApp Directly</span>

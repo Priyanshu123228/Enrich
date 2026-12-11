@@ -14,9 +14,17 @@ const SALON_CONSTANTS = {
   phone: '96679 00313',
   phoneFormatted: '+91 96679 00313',
   email: 'enrichparlour1212@gmail.com',
-  websiteUrl: 'https://enrich-mu.vercel.app',
+  websiteUrl: 'https://www.enrichbeautysikar.in',
   currency: '₹'
 };
+
+const escapeHtml = (value = '') =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 /**
  * Reusable Luxury HTML Email Base Layout
@@ -325,19 +333,23 @@ export const getWelcomeEmailHtml = ({ name, email }) => {
 export const getAppointmentConfirmationHtml = ({
   customerName,
   serviceName,
-  staffName,
   date,
   timeWindow,
   duration,
-  bookingId,
-  price,
-  paymentStatus
+  bookingId
 }) => {
+  const safeName = escapeHtml(customerName);
+  const safeService = escapeHtml(serviceName);
+  const safeDate = escapeHtml(date);
+  const safeTime = escapeHtml(timeWindow);
+  const safeDuration = escapeHtml(duration);
+  const safeBookingId = escapeHtml(bookingId);
+
   const content = `
     <div class="eyebrow-badge">Reservation Confirmed</div>
     <h2 class="heading">Your Salon Session is Confirmed!</h2>
     <p class="intro-text">
-      Dear ${customerName}, your appointment has been scheduled and assigned to our master styling and beauty team.
+      Dear ${safeName}, your appointment has been scheduled with our beauty studio team.
     </p>
 
     <!-- Appointment Key Details Card -->
@@ -345,35 +357,19 @@ export const getAppointmentConfirmationHtml = ({
       <table width="100%" cellpadding="0" cellspacing="0">
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Booking Reference:</td>
-          <td style="padding: 8px 0; font-weight: 800; text-align: right; font-family: monospace; color: #BE123C; font-size: 14px; border-bottom: 1px dashed #E7DFD5;">#${bookingId}</td>
+          <td style="padding: 8px 0; font-weight: 800; text-align: right; font-family: monospace; color: #BE123C; font-size: 14px; border-bottom: 1px dashed #E7DFD5;">#${safeBookingId}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Treatment / Service:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${serviceName}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Master Specialist:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${staffName}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${safeService}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Appointment Date:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${date}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${safeDate}</td>
         </tr>
         <tr>
-          <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Time Window:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; color: #BE123C; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${timeWindow} (${duration} mins)</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Total Investment:</td>
-          <td style="padding: 8px 0; font-weight: 800; text-align: right; font-size: 15px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${SALON_CONSTANTS.currency}${price}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0 2px; color: #78716C; font-size: 13px; font-weight: 500;">Payment Status:</td>
-          <td style="padding: 8px 0 2px; text-align: right;">
-            <span class="badge ${paymentStatus === 'paid' ? 'badge-green' : 'badge-amber'}">
-              ${paymentStatus === 'paid' ? 'Paid Online' : 'Pay at Salon'}
-            </span>
-          </td>
+          <td style="padding: 8px 0 2px; color: #78716C; font-size: 13px; font-weight: 500;">Time Window:</td>
+          <td style="padding: 8px 0 2px; font-weight: 700; text-align: right; color: #BE123C; font-size: 13px;">${safeTime} (${safeDuration} mins)</td>
         </tr>
       </table>
     </div>
@@ -424,39 +420,40 @@ export const getAppointmentConfirmationHtml = ({
 export const getAppointmentCancellationHtml = ({
   customerName,
   serviceName,
-  staffName,
   date,
   bookingId,
   reason
 }) => {
+  const safeName = escapeHtml(customerName);
+  const safeService = escapeHtml(serviceName);
+  const safeDate = escapeHtml(date);
+  const safeBookingId = escapeHtml(bookingId);
+  const safeReason = escapeHtml(reason || 'Client request');
+
   const content = `
     <div class="eyebrow-badge" style="background-color: #FEF2F2; color: #991B1B; border-color: #FEE2E2;">Reservation Notice</div>
     <h2 class="heading" style="color: #991B1B;">Appointment Cancellation Notice</h2>
     <p class="intro-text">
-      Dear ${customerName}, this email confirms that your salon booking <strong>#${bookingId}</strong> has been cancelled.
+      Dear ${safeName}, this email confirms that your salon booking <strong>#${safeBookingId}</strong> has been cancelled.
     </p>
 
     <div class="info-card" style="border-left: 4px solid #E11D48;">
       <table width="100%" cellpadding="0" cellspacing="0">
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Booking Reference:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-family: monospace; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">#${bookingId}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-family: monospace; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">#${safeBookingId}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Cancelled Service:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${serviceName}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${safeService}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Scheduled Date:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${date}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Specialist:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${staffName}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${safeDate}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0 2px; color: #78716C; font-size: 13px; font-weight: 500;">Reason:</td>
-          <td style="padding: 8px 0 2px; color: #BE123C; font-weight: 600; text-align: right; font-size: 13px;">${reason || 'Client request'}</td>
+          <td style="padding: 8px 0 2px; color: #BE123C; font-weight: 600; text-align: right; font-size: 13px;">${safeReason}</td>
         </tr>
       </table>
     </div>
@@ -471,8 +468,8 @@ export const getAppointmentCancellationHtml = ({
   `;
 
   return renderBaseLayout({
-    title: `Cancelled: Booking #${bookingId}`,
-    preheader: `Your appointment for ${serviceName} has been cancelled.`,
+    title: `Cancelled: Booking #${safeBookingId}`,
+    preheader: `Your appointment for ${safeService} has been cancelled.`,
     content
   });
 };
@@ -483,44 +480,46 @@ export const getAppointmentCancellationHtml = ({
 export const getAppointmentRescheduledHtml = ({
   customerName,
   serviceName,
-  staffName,
   oldDate,
   newDate,
   newTime,
   bookingId
 }) => {
+  const safeName = escapeHtml(customerName);
+  const safeService = escapeHtml(serviceName);
+  const safeOldDate = escapeHtml(oldDate);
+  const safeNewDate = escapeHtml(newDate);
+  const safeNewTime = escapeHtml(newTime);
+  const safeBookingId = escapeHtml(bookingId);
+
   const content = `
     <div class="eyebrow-badge" style="background-color: #F0FDF4; color: #166534; border-color: #DCFCE7;">Schedule Updated</div>
     <h2 class="heading">Your Appointment Has Been Rescheduled</h2>
     <p class="intro-text">
-      Dear ${customerName}, your appointment for <strong>${serviceName}</strong> has been successfully updated with a new session window.
+      Dear ${safeName}, your appointment for <strong>${safeService}</strong> has been successfully updated with a new session window.
     </p>
 
     <div class="info-card" style="border-left: 4px solid #10B981;">
       <table width="100%" cellpadding="0" cellspacing="0">
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Booking Reference:</td>
-          <td style="padding: 8px 0; font-weight: 800; text-align: right; font-family: monospace; color: #BE123C; font-size: 14px; border-bottom: 1px dashed #E7DFD5;">#${bookingId}</td>
+          <td style="padding: 8px 0; font-weight: 800; text-align: right; font-family: monospace; color: #BE123C; font-size: 14px; border-bottom: 1px dashed #E7DFD5;">#${safeBookingId}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Treatment:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${serviceName}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Specialist:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${staffName}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${safeService}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Previous Date:</td>
-          <td style="padding: 8px 0; color: #A8A29E; text-decoration: line-through; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${oldDate}</td>
+          <td style="padding: 8px 0; color: #A8A29E; text-decoration: line-through; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${safeOldDate}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">NEW Date:</td>
-          <td style="padding: 8px 0; font-weight: 800; color: #15803D; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${newDate}</td>
+          <td style="padding: 8px 0; font-weight: 800; color: #15803D; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">${safeNewDate}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0 2px; color: #78716C; font-size: 13px; font-weight: 500;">NEW Time Window:</td>
-          <td style="padding: 8px 0 2px; font-weight: 800; color: #15803D; text-align: right; font-size: 13px;">${newTime}</td>
+          <td style="padding: 8px 0 2px; font-weight: 800; color: #15803D; text-align: right; font-size: 13px;">${safeNewTime}</td>
         </tr>
       </table>
     </div>
@@ -553,121 +552,52 @@ export const getAppointmentRescheduledHtml = ({
   `;
 
   return renderBaseLayout({
-    title: `Rescheduled: ${serviceName} on ${newDate}`,
-    preheader: `Your appointment has been updated to ${newDate} at ${newTime}.`,
+    title: `Rescheduled: ${safeService} on ${safeNewDate}`,
+    preheader: `Your appointment has been updated to ${safeNewDate} at ${safeNewTime}.`,
     content
   });
 };
 
 /**
- * 5. Payment Confirmation / Receipt Template (Luxury Upgraded)
- */
-export const getPaymentReceiptHtml = ({
-  customerName,
-  serviceName,
-  bookingId,
-  paymentId,
-  orderId,
-  amount,
-  paymentMethod,
-  date
-}) => {
-  const content = `
-    <div class="eyebrow-badge" style="background-color: #F0FDF4; color: #166534; border-color: #DCFCE7;">Payment Receipt</div>
-    <h2 class="heading">Payment Confirmed</h2>
-    <p class="intro-text">
-      Dear ${customerName}, your payment for <strong>${serviceName}</strong> has been received and verified.
-    </p>
-
-    <div class="info-card">
-      <div style="text-align: center; padding-bottom: 14px; border-bottom: 1px dashed #E7DFD5; margin-bottom: 14px;">
-        <span class="badge badge-green">Verified Transaction</span>
-        <div style="font-size: 32px; font-weight: 700; color: #1C1917; margin-top: 10px; font-family: 'Playfair Display', Georgia, serif;">
-          ${SALON_CONSTANTS.currency}${amount}
-        </div>
-      </div>
-
-      <table width="100%" cellpadding="0" cellspacing="0">
-        <tr>
-          <td style="padding: 7px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Payment ID:</td>
-          <td style="padding: 7px 0; font-weight: 700; text-align: right; font-family: monospace; font-size: 12px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${paymentId}</td>
-        </tr>
-        ${orderId ? `
-        <tr>
-          <td style="padding: 7px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Order Ref:</td>
-          <td style="padding: 7px 0; font-weight: 600; text-align: right; font-family: monospace; font-size: 12px; color: #78716C; border-bottom: 1px dashed #E7DFD5;">${orderId}</td>
-        </tr>
-        ` : ''}
-        <tr>
-          <td style="padding: 7px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Booking Ref:</td>
-          <td style="padding: 7px 0; font-weight: 700; text-align: right; font-family: monospace; color: #BE123C; border-bottom: 1px dashed #E7DFD5;">#${bookingId}</td>
-        </tr>
-        <tr>
-          <td style="padding: 7px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Service:</td>
-          <td style="padding: 7px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${serviceName}</td>
-        </tr>
-        <tr>
-          <td style="padding: 7px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Gateway Method:</td>
-          <td style="padding: 7px 0; font-weight: 600; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${paymentMethod}</td>
-        </tr>
-        <tr>
-          <td style="padding: 7px 0 2px; color: #78716C; font-size: 13px; font-weight: 500;">Payment Date:</td>
-          <td style="padding: 7px 0 2px; text-align: right; color: #57534E; font-size: 13px;">${date}</td>
-        </tr>
-      </table>
-    </div>
-
-    <div class="btn-container">
-      <a href="${SALON_CONSTANTS.websiteUrl}/dashboard" class="btn">View Invoices in Portal</a>
-    </div>
-  `;
-
-  return renderBaseLayout({
-    title: `Payment Receipt: ${SALON_CONSTANTS.currency}${amount} for Booking #${bookingId}`,
-    preheader: `Receipt confirmed for your session at ${SALON_CONSTANTS.name}.`,
-    content
-  });
-};
-
-/**
- * 6. Appointment Reminder Template (Luxury Upgraded)
+ * 5. Appointment Reminder Template (Luxury Upgraded)
  */
 export const getAppointmentReminderHtml = ({
   customerName,
   serviceName,
-  staffName,
   date,
   timeWindow,
   bookingId
 }) => {
+  const safeName = escapeHtml(customerName);
+  const safeService = escapeHtml(serviceName);
+  const safeDate = escapeHtml(date);
+  const safeTime = escapeHtml(timeWindow);
+  const safeBookingId = escapeHtml(bookingId);
+
   const content = `
     <div class="eyebrow-badge" style="background-color: #FEF3C7; color: #92400E; border-color: #FDE68A;">Visit Reminder</div>
     <h2 class="heading">Reminder: Your Upcoming Appointment</h2>
     <p class="intro-text">
-      Dear ${customerName}, your upcoming beauty appointment at <strong>${SALON_CONSTANTS.name}</strong> is scheduled for tomorrow!
+      Dear ${safeName}, your upcoming beauty appointment at <strong>${SALON_CONSTANTS.name}</strong> is coming up soon!
     </p>
 
     <div class="info-card" style="border-left: 4px solid #F59E0B;">
       <table width="100%" cellpadding="0" cellspacing="0">
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Booking Ref:</td>
-          <td style="padding: 8px 0; font-weight: 800; text-align: right; font-family: monospace; color: #BE123C; border-bottom: 1px dashed #E7DFD5;">#${bookingId}</td>
+          <td style="padding: 8px 0; font-weight: 800; text-align: right; font-family: monospace; color: #BE123C; border-bottom: 1px dashed #E7DFD5;">#${safeBookingId}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Treatment:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${serviceName}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Specialist:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${staffName}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${safeService}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Date:</td>
-          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${date}</td>
+          <td style="padding: 8px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${safeDate}</td>
         </tr>
         <tr>
           <td style="padding: 8px 0 2px; color: #78716C; font-size: 13px; font-weight: 500;">Time Window:</td>
-          <td style="padding: 8px 0 2px; font-weight: 800; text-align: right; color: #BE123C; font-size: 13px;">${timeWindow}</td>
+          <td style="padding: 8px 0 2px; font-weight: 800; text-align: right; color: #BE123C; font-size: 13px;">${safeTime}</td>
         </tr>
       </table>
     </div>
@@ -700,8 +630,8 @@ export const getAppointmentReminderHtml = ({
   `;
 
   return renderBaseLayout({
-    title: `Reminder: Appointment Tomorrow (${date})`,
-    preheader: `Reminder: ${serviceName} with ${staffName} scheduled for ${date}.`,
+    title: `Upcoming Appointment Reminder (${safeDate})`,
+    preheader: `Reminder: ${safeService} scheduled for ${safeDate} at ${safeTime}.`,
     content
   });
 };
@@ -744,6 +674,13 @@ export const getPasswordResetLinkEmailHtml = ({ name, resetUrl, expiryMinutes = 
  * 9. New Customer Inquiry Notification (Sent to Admin / Concierge)
  */
 export const getInquiryAdminNotificationHtml = ({ name, email, phone, message, date }) => {
+  const safeName = escapeHtml(name || 'Client');
+  const safeFirstName = escapeHtml((name || 'Client').split(' ')[0]);
+  const safeEmail = escapeHtml(email || '');
+  const safePhone = escapeHtml(phone || '');
+  const safeMessage = escapeHtml(message || '');
+  const safeDate = escapeHtml(date || new Date().toLocaleString());
+
   const content = `
     <div class="eyebrow-badge">Concierge Alert</div>
     <h2 class="heading">New Customer Inquiry</h2>
@@ -753,44 +690,44 @@ export const getInquiryAdminNotificationHtml = ({ name, email, phone, message, d
       <table width="100%" cellpadding="0" cellspacing="0">
         <tr>
           <td style="padding: 7px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Customer Name:</td>
-          <td style="padding: 7px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${name}</td>
+          <td style="padding: 7px 0; font-weight: 700; text-align: right; font-size: 13px; color: #1C1917; border-bottom: 1px dashed #E7DFD5;">${safeName}</td>
         </tr>
         <tr>
           <td style="padding: 7px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Email Address:</td>
           <td style="padding: 7px 0; font-weight: 600; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">
-            <a href="mailto:${email}" style="color: #BE123C; text-decoration: none;">${email}</a>
+            <a href="mailto:${safeEmail}" style="color: #BE123C; text-decoration: none;">${safeEmail}</a>
           </td>
         </tr>
-        ${phone ? `
+        ${safePhone ? `
         <tr>
           <td style="padding: 7px 0; color: #78716C; font-size: 13px; font-weight: 500; border-bottom: 1px dashed #E7DFD5;">Phone Number:</td>
           <td style="padding: 7px 0; font-weight: 600; text-align: right; font-size: 13px; border-bottom: 1px dashed #E7DFD5;">
-            <a href="tel:${phone}" style="color: #BE123C; text-decoration: none;">${phone}</a>
+            <a href="tel:${safePhone}" style="color: #BE123C; text-decoration: none;">${safePhone}</a>
           </td>
         </tr>
         ` : ''}
         <tr>
           <td style="padding: 7px 0 2px; color: #78716C; font-size: 13px; font-weight: 500;">Received At:</td>
-          <td style="padding: 7px 0 2px; text-align: right; color: #57534E; font-size: 13px;">${date || new Date().toLocaleString()}</td>
+          <td style="padding: 7px 0 2px; text-align: right; color: #57534E; font-size: 13px;">${safeDate}</td>
         </tr>
       </table>
     </div>
 
     <div style="background-color: #FAF7F2; border: 1px solid #EFE8DF; border-radius: 12px; padding: 18px; margin: 20px 0;">
       <h4 style="margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #78716C;">Client Message:</h4>
-      <p style="margin: 0; font-size: 14px; color: #292524; line-height: 1.6; white-space: pre-wrap;">${message}</p>
+      <p style="margin: 0; font-size: 14px; color: #292524; line-height: 1.6; white-space: pre-wrap;">${safeMessage}</p>
     </div>
 
     <div class="btn-container">
-      <a href="mailto:${email}?subject=Re:%20Inquiry%20at%20Enrich%20Beauty%20Parlour" class="btn">
-        Reply to ${name.split(' ')[0]}
+      <a href="mailto:${safeEmail}?subject=Re:%20Inquiry%20at%20Enrich%20Beauty%20Parlour" class="btn">
+        Reply to ${safeFirstName}
       </a>
     </div>
   `;
 
   return renderBaseLayout({
     title: 'New Customer Inquiry',
-    preheader: `New inquiry received from ${name}: "${message.substring(0, 50)}..."`,
+    preheader: `New inquiry received from ${safeName}`,
     content
   });
 };
@@ -799,16 +736,20 @@ export const getInquiryAdminNotificationHtml = ({ name, email, phone, message, d
  * 10. Inquiry Acknowledgment (Sent to Customer)
  */
 export const getInquiryAcknowledgmentHtml = ({ name, message }) => {
+  const safeFirstName = escapeHtml(name ? name.split(' ')[0] : 'Valued Client');
+  const rawMessage = String(message || '');
+  const safeSnippet = escapeHtml(rawMessage.length > 200 ? rawMessage.substring(0, 200) + '...' : rawMessage);
+
   const content = `
     <div class="eyebrow-badge">Inquiry Received</div>
     <h2 class="heading">We Have Received Your Message</h2>
     <p class="intro-text">
-      Dear ${name ? name.split(' ')[0] : 'Valued Client'}, thank you for reaching out to <strong>${SALON_CONSTANTS.name}</strong>. Our salon concierge team is reviewing your request.
+      Dear ${safeFirstName}, thank you for reaching out to <strong>${SALON_CONSTANTS.name}</strong>. Our salon concierge team is reviewing your request.
     </p>
 
     <div style="background-color: #FAF7F2; border-left: 3px solid #BE123C; padding: 16px 20px; margin: 20px 0; border-radius: 8px;">
       <p style="margin: 0; font-size: 13px; color: #57534E; font-style: italic; line-height: 1.6;">
-        "${message.length > 200 ? message.substring(0, 200) + '...' : message}"
+        "${safeSnippet}"
       </p>
     </div>
 
@@ -831,7 +772,7 @@ export const getInquiryAcknowledgmentHtml = ({ name, message }) => {
 
     <div class="btn-container">
       <a href="${SALON_CONSTANTS.websiteUrl}/services" class="btn">
-        Explore Treatments & Price List
+        Explore Our Services
       </a>
     </div>
   `;

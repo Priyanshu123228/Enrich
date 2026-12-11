@@ -31,7 +31,7 @@ const serviceSchema = new mongoose.Schema(
     },
     price: {
       type: Number,
-      required: [true, 'Price is required'],
+      default: 0,
       min: [0, 'Price must be a positive number']
     },
     discountPrice: {

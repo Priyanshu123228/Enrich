@@ -16,10 +16,9 @@ export const getPublicReviews = asyncHandler(async (req, res) => {
 
   const reviews = await Review.find(filter)
     .populate('customer', 'name avatar')
-    .populate('service', 'name category price images')
-    .populate('staff', 'name avatar specialization')
+    .populate('service', 'name category images')
     .sort({ createdAt: -1 })
-    .limit(Number(limit))
+    .limit(Math.min(100, Math.max(1, Number(limit) || 20)))
     .lean();
 
   return res.status(200).json(
@@ -34,8 +33,7 @@ export const getMyReviews = asyncHandler(async (req, res) => {
   const customerId = req.user._id;
 
   const reviews = await Review.find({ customer: customerId })
-    .populate('service', 'name category price images')
-    .populate('staff', 'name avatar')
+    .populate('service', 'name category images')
     .populate('appointment', 'bookingId date startTime')
     .sort({ createdAt: -1 })
     .lean();
@@ -56,8 +54,7 @@ export const getPendingReviewAppointments = asyncHandler(async (req, res) => {
     customer: customerId,
     status: 'completed'
   })
-    .populate('service', 'name category price images')
-    .populate('staff', 'name avatar')
+    .populate('service', 'name category images')
     .sort({ date: -1, startTime: -1 })
     .lean();
 
@@ -155,8 +152,7 @@ export const createReview = asyncHandler(async (req, res) => {
 
   const populatedReview = await Review.findById(review._id)
     .populate('customer', 'name avatar')
-    .populate('service', 'name category')
-    .populate('staff', 'name');
+    .populate('service', 'name category');
 
   return res.status(201).json(
     new ApiResponse(201, populatedReview, 'Thank you! Your verified review has been published.')
@@ -176,8 +172,7 @@ export const getAdminReviews = asyncHandler(async (req, res) => {
 
   const reviews = await Review.find(filter)
     .populate('customer', 'name email avatar phone')
-    .populate('service', 'name category price')
-    .populate('staff', 'name specialization')
+    .populate('service', 'name category')
     .populate('appointment', 'bookingId date startTime')
     .sort({ createdAt: -1 })
     .lean();
@@ -206,7 +201,7 @@ export const toggleReviewApproval = asyncHandler(async (req, res) => {
   const avg =
     serviceReviews.length > 0
       ? serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length
-      : 5.0;
+      : 0;
 
   await Service.findByIdAndUpdate(review.service, {
     ratingAverage: parseFloat(avg.toFixed(1)),
@@ -238,7 +233,7 @@ export const deleteReview = asyncHandler(async (req, res) => {
   const avg =
     serviceReviews.length > 0
       ? serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length
-      : 5.0;
+      : 0;
 
   await Service.findByIdAndUpdate(review.service, {
     ratingAverage: parseFloat(avg.toFixed(1)),

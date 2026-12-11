@@ -300,7 +300,6 @@ function isValidProduct(p) {
 }
 
 export default function Cosmetics() {
-  const { isAuthenticated } = useAuth();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -551,127 +550,100 @@ export default function Cosmetics() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
-              {products.map((product) => {
-                const savings = product.originalPrice > product.price ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
+              {products.map((product) => (
+                <div
+                  key={product._id || product.slug}
+                  className="group bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:border-stone-300 transition-all duration-300 flex flex-col justify-between"
+                >
+                  <div>
+                    {/* Image Container */}
+                    <div className="relative aspect-square overflow-hidden bg-stone-100">
+                      <img
+                        src={resolveImageUrl(product.thumbnail || (product.images && product.images[0]?.url))}
+                        onError={handleImageError}
+                        alt={product.name}
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                      />
+                      <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
 
-                return (
-                  <div
-                    key={product._id || product.slug}
-                    className="group bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-xs hover:shadow-lg hover:border-stone-300 transition-all duration-300 flex flex-col justify-between"
-                  >
-                    <div>
-                      {/* Image Container */}
-                      <div className="relative aspect-square overflow-hidden bg-stone-100">
-                        <img
-                          src={resolveImageUrl(product.thumbnail || (product.images && product.images[0]?.url))}
-                          onError={handleImageError}
-                          alt={product.name}
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-
-                        {/* Top Badges */}
-                        <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                          {product.badge && (
-                            <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-600 text-white shadow-xs">
-                              {product.badge}
-                            </span>
-                          )}
-                          {savings > 0 && !product.badge && (
-                            <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-600 text-white shadow-xs">
-                              {savings}% OFF
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Issue #10: Quick Details View with solid background, high contrast & accessible focus ring */}
-                        <div className="absolute bottom-3 inset-x-3 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 focus-within:translate-y-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setQuickViewProduct(product);
-                              setActiveImageIndex(0);
-                            }}
-                            className="w-full py-2.5 px-4 rounded-lg bg-white hover:bg-stone-50 text-stone-900 text-xs font-bold shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
-                          >
-                            <Eye className="w-3.5 h-3.5 text-rose-700" />
-                            <span>Quick Details View</span>
-                          </button>
-                        </div>
+                      {/* Top Badge */}
+                      <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+                        {product.badge && (
+                          <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-[#900C3F] text-white shadow-xs">
+                            {product.badge}
+                          </span>
+                        )}
                       </div>
 
-                      {/* Product Content Details - Issue #9: Compact, scannable presentation */}
-                      <div className="p-3 sm:p-5 space-y-2">
-                        {/* Issue #4: Standardized to text-xs font-semibold text-rose-700 */}
-                        <div className="flex items-center justify-between text-xs text-stone-500 font-medium">
-                          <span className="text-xs tracking-wide font-semibold text-rose-700">
-                            {product.brand || 'Enrich Cosmetic Studio'}
-                          </span>
-                          <span className="text-xs text-stone-400">{product.volume}</span>
-                        </div>
-
-                        {/* Issue #6: Semantic H2 tag following H1 banner with preserved styles */}
-                        <Link 
-                          to={`/cosmetics/${product.slug || product._id}`}
-                          className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 rounded"
+                      {/* Quick View (visible on mobile touch + desktop hover) */}
+                      <div className="absolute bottom-2.5 inset-x-2.5 sm:bottom-3 sm:inset-x-3 flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-all duration-300 sm:translate-y-2 sm:group-hover:translate-y-0 focus-within:translate-y-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuickViewProduct(product);
+                            setActiveImageIndex(0);
+                          }}
+                          className="min-h-[40px] w-full py-2 px-3 rounded-lg bg-white/95 hover:bg-white text-stone-900 text-xs font-bold shadow-md flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#900C3F] focus-visible:ring-offset-2"
                         >
-                          <h2 className="font-serif font-bold text-base text-stone-900 mt-1 line-clamp-1 group-hover:text-rose-700 transition-colors">
-                            {product.name}
-                          </h2>
-                        </Link>
-
-                        {/* Star Rating & Review Count */}
-                        <div className="flex items-center gap-1.5 mt-2">
-                          <div className="flex items-center text-amber-500" aria-label={`Rating: ${product.rating || 4.8} out of 5`}>
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-3 h-3 ${i < Math.floor(product.rating || 5) ? 'fill-amber-400 text-amber-400' : 'text-stone-300'}`}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-xs font-bold text-stone-700">{product.rating || 4.8}</span>
-                          <span className="text-xs text-stone-400">({product.numReviews || 18})</span>
-                        </div>
-
-                        {/* Product Salon Verification */}
-                        <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
-                          <span className="text-xs font-semibold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200/60">
-                            Salon Verified
-                          </span>
-                          <span className="text-xs text-stone-500 font-medium">
-                            {product.brand || 'Dermatologist Tested'}
-                          </span>
-                        </div>
+                          <Eye className="w-3.5 h-3.5 text-[#900C3F]" />
+                          <span>Quick View</span>
+                        </button>
                       </div>
                     </div>
 
-                    {/* Issue #1: Standardized button styles (Primary, Secondary, rounded-lg) */}
-                    <div className="p-5 pt-0 flex flex-col gap-2">
-                      {/* Primary Action Button */}
-                      <a
-                        href={getWhatsAppUrl(product)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition-colors active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-                      >
-                        <MessageCircle className="w-4 h-4" />
-                        <span>Book on WhatsApp</span>
-                      </a>
+                    {/* Product Content Details */}
+                    <div className="p-3 sm:p-5 space-y-2">
+                      <div className="flex items-center justify-between text-xs text-stone-500 font-medium">
+                        <span className="text-xs tracking-wide font-semibold text-[#900C3F]">
+                          {product.brand || 'Enrich Cosmetics'}
+                        </span>
+                        <span className="text-xs text-stone-400">{product.volume}</span>
+                      </div>
 
-                      {/* Secondary Action Button */}
                       <Link
                         to={`/cosmetics/${product.slug || product._id}`}
-                        className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg text-xs font-semibold text-stone-800 bg-white hover:bg-stone-50 border border-stone-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
+                        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#900C3F] rounded"
                       >
-                        <span>Product Details</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-stone-500" />
+                        <h2 className="font-serif font-bold text-base text-stone-900 mt-1 line-clamp-1 group-hover:text-[#900C3F] transition-colors">
+                          {product.name}
+                        </h2>
                       </Link>
+
+                      {/* Product Salon Tag */}
+                      <div className="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#900C3F] bg-[#F8F4ED] px-2.5 py-1 rounded-md border border-[#C6A76A]/40">
+                          Salon Curated
+                        </span>
+                        <span className="text-xs text-stone-500 font-medium">
+                          {product.category}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                );
-              })}
+
+                  {/* Standardized Action Buttons */}
+                  <div className="p-3 sm:p-5 pt-0 flex flex-col gap-2">
+                    <a
+                      href={getWhatsAppUrl(product)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition-colors active:scale-98"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Book on WhatsApp</span>
+                    </a>
+
+                    <Link
+                      to={`/cosmetics/${product.slug || product._id}`}
+                      className="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-lg text-xs font-semibold text-stone-800 bg-white hover:bg-stone-50 border border-stone-300 transition-colors"
+                    >
+                      <span>Product Details</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-stone-500" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -730,27 +702,15 @@ export default function Cosmetics() {
                   <h2 className="text-xl font-bold font-serif text-stone-900 mt-1">
                     {quickViewProduct.name}
                   </h2>
-                  <div className="flex items-center gap-2 mt-2">
-                    <div className="flex items-center text-amber-500" aria-label={`Rating: ${quickViewProduct.rating || 4.8} out of 5`}>
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-3.5 h-3.5 ${i < Math.floor(quickViewProduct.rating || 5) ? 'fill-amber-400 text-amber-400' : 'text-stone-300'}`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-xs font-bold text-stone-700">{quickViewProduct.rating || 4.8}</span>
-                    <span className="text-xs text-stone-400">({quickViewProduct.numReviews || 18} reviews)</span>
-                  </div>
                 </div>
 
-                {/* Product Availability & Authenticity */}
+                {/* Product Availability */}
                 <div className="flex items-center justify-between p-3.5 bg-stone-50 rounded-xl border border-stone-200/80">
                   <span className="text-xs font-bold text-stone-800 uppercase tracking-wider">
                     {quickViewProduct.brand || 'Salon Grade Formula'}
                   </span>
                   <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full">
-                    In Stock ({quickViewProduct.stock || 20} available)
+                    {quickViewProduct.isAvailable === false ? 'Out of Stock' : 'Available at Parlour'}
                   </span>
                 </div>
 

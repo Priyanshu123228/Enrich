@@ -4,15 +4,14 @@ import { adminService } from '../../services/admin.service';
 import {
   Users,
   Calendar,
-  DollarSign,
   TrendingUp,
   CheckCircle2,
-  XCircle,
-  Clock,
+  AlertCircle,
   ArrowUpRight,
   Loader2,
   CalendarCheck,
-  Scissors
+  Scissors,
+  Sparkles
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -47,9 +46,10 @@ export default function AdminDashboard() {
     );
   }
 
-  const { overview, topServices, monthlyRevenue, recentBookings } = analytics || {};
+  const { overview, topServices, monthlyBookings, recentBookings } = analytics || {};
 
-  const maxRevenue = Math.max(...(monthlyRevenue?.map((m) => m.revenue) || [1000]), 1000);
+  const chartData = monthlyBookings || [];
+  const maxBookings = Math.max(...(chartData.map((m) => m.bookings || 0)), 1);
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -64,7 +64,7 @@ export default function AdminDashboard() {
             Salon Performance Dashboard
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-0.5">
-            Tracking of appointments, revenue, clients, and service bookings.
+            Overview of salon bookings, clients, and active service menu.
           </p>
         </div>
 
@@ -86,26 +86,33 @@ export default function AdminDashboard() {
         </div>
       </div>
 
+      {errorMsg && (
+        <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       {/* 4 Core KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         
-        {/* Total Revenue */}
+        {/* Active Services */}
         <div className="bg-white p-4 sm:p-6 rounded-xl border border-stone-200 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-stone-400">
-              Total Revenue
+              Active Services
             </span>
             <div className="w-9 h-9 rounded-lg bg-stone-100 text-stone-800 flex items-center justify-center">
-              <DollarSign className="w-5 h-5" />
+              <Sparkles className="w-5 h-5" />
             </div>
           </div>
           <div>
             <span className="text-3xl font-serif font-bold text-stone-900">
-              Rs {overview?.totalRevenue || 0}
+              {overview?.totalServices || 0}
             </span>
             <p className="text-[11px] text-emerald-700 font-semibold flex items-center mt-1">
               <TrendingUp className="w-3 h-3 mr-1" />
-              +Rs {overview?.todayRevenue || 0} earned today
+              Live on service menu
             </p>
           </div>
         </div>
@@ -145,7 +152,7 @@ export default function AdminDashboard() {
               {overview?.totalCustomers || 0}
             </span>
             <p className="text-[11px] text-stone-500 font-medium mt-1">
-              Across <strong className="text-stone-800">{overview?.totalStaff || 0}</strong> stylists
+              Enrich Beauty Parlour &amp; Cosmetics
             </p>
           </div>
         </div>
@@ -175,44 +182,50 @@ export default function AdminDashboard() {
       {/* Middle Grid: Revenue Trend Chart & Top Services Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        {/* Left: Monthly Revenue Trend Bar Chart */}
+        {/* Left: Monthly Booking Activity */}
         <div className="lg:col-span-7 bg-white p-4 sm:p-8 rounded-xl border border-stone-200 shadow-xs space-y-6">
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-lg font-serif font-bold text-stone-900">
-                Monthly Revenue Trend
+                Monthly Appointments
               </h3>
-              <p className="text-xs text-stone-500">Gross earnings trajectory over recent months</p>
+              <p className="text-xs text-stone-500">Appointment activity over recent months</p>
             </div>
             <span className="px-2.5 py-1 rounded text-[11px] font-semibold bg-stone-100 text-stone-700 border border-stone-200">
-              Monthly Record
+              6-Month Log
             </span>
           </div>
 
           {/* Visual Bar Chart */}
-          <div className="pt-4 flex items-end justify-between gap-3 h-52 border-b border-stone-100 pb-3">
-            {monthlyRevenue?.map((m) => {
-              const heightPercent = Math.max(15, Math.round((m.revenue / maxRevenue) * 100));
-              return (
-                <div key={m.month} className="flex-1 flex flex-col items-center gap-2 group">
-                  <span className="text-[10px] font-semibold text-stone-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                    ${m.revenue}
-                  </span>
-                  <div
-                    style={{ height: `${heightPercent}%` }}
-                    className="w-full max-w-[42px] rounded-t-md bg-stone-800 group-hover:bg-stone-900 transition-colors shadow-xs"
-                  />
-                  <span className="text-[11px] font-semibold text-stone-700 mt-1">
-                    {m.month}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          {chartData.length > 0 ? (
+            <div className="pt-4 flex items-end justify-between gap-3 h-52 border-b border-stone-100 pb-3">
+              {chartData.map((m) => {
+                const heightPercent = Math.max(12, Math.round(((m.bookings || 0) / maxBookings) * 100));
+                return (
+                  <div key={m.month} className="flex-1 flex flex-col items-center gap-2 group">
+                    <span className="text-[10px] font-semibold text-stone-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                      {m.bookings || 0}
+                    </span>
+                    <div
+                      style={{ height: `${heightPercent}%` }}
+                      className="w-full max-w-[42px] rounded-t-md bg-stone-800 group-hover:bg-stone-900 transition-colors shadow-xs"
+                    />
+                    <span className="text-[11px] font-semibold text-stone-700 mt-1">
+                      {m.month}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="h-44 flex items-center justify-center text-xs text-stone-400 italic border-b border-stone-100">
+              Booking trend will appear as appointments are recorded.
+            </div>
+          )}
 
           <div className="flex justify-between text-xs text-stone-500 pt-1">
-            <span>Aggregated Gross Sales</span>
-            <span className="font-bold text-stone-900 font-serif">Lifetime: Rs {overview?.totalRevenue || 0}</span>
+            <span>Total Recorded Bookings</span>
+            <span className="font-bold text-stone-900 font-serif">{overview?.totalAppointments || 0} total</span>
           </div>
         </div>
 
@@ -223,7 +236,7 @@ export default function AdminDashboard() {
               <h3 className="text-lg font-serif font-bold text-stone-900">
                 Top Services
               </h3>
-              <p className="text-xs text-stone-500">Ranked by booking volume and sales</p>
+              <p className="text-xs text-stone-500">Ranked by booking volume</p>
             </div>
           </div>
 
@@ -242,8 +255,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="font-bold text-stone-900">Rs {service.totalRevenue}</span>
-                    <span className="text-[10px] text-stone-400 block">{service.bookingsCount} booked</span>
+                    <span className="font-bold text-stone-900">{service.bookingsCount} booked</span>
                   </div>
                 </div>
               ))}
@@ -289,7 +301,7 @@ export default function AdminDashboard() {
                   <div className="text-xs">
                     <p className="font-semibold text-stone-800">{b.service?.name}</p>
                     <p className="text-[11px] text-stone-500">
-                      {b.customer?.name || 'Client'} • Stylist: {b.staff?.name}
+                      {b.customer?.name || 'Client'}
                     </p>
                     <p className="text-[11px] text-stone-400">
                       {b.date} at {b.startTime}
@@ -307,7 +319,6 @@ export default function AdminDashboard() {
                     <th className="py-2.5 px-3">Reference</th>
                     <th className="py-2.5 px-3">Client</th>
                     <th className="py-2.5 px-3">Treatment</th>
-                    <th className="py-2.5 px-3">Stylist</th>
                     <th className="py-2.5 px-3">Date &amp; Time</th>
                     <th className="py-2.5 px-3 text-right">Status</th>
                   </tr>
@@ -318,7 +329,6 @@ export default function AdminDashboard() {
                       <td className="py-3 px-3 font-mono font-bold text-stone-900 whitespace-nowrap">{b.bookingId}</td>
                       <td className="py-3 px-3 font-semibold text-stone-900 whitespace-nowrap">{b.customer?.name || 'Client'}</td>
                       <td className="py-3 px-3 whitespace-nowrap">{b.service?.name}</td>
-                      <td className="py-3 px-3 whitespace-nowrap">{b.staff?.name}</td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         {b.date} ({b.startTime})
                       </td>

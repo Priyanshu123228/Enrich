@@ -1,22 +1,25 @@
 import { User } from '../models/User.js';
-import { Staff } from '../models/Staff.js';
 import { Service } from '../models/Service.js';
 import { Appointment } from '../models/Appointment.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
+const getTodayIST = () => {
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  return istNow.toISOString().split('T')[0];
+};
+
 /**
- * @desc    Get executive dashboard metrics, revenue, popular services, and charts
+ * @desc    Get executive dashboard metrics, popular services, and bookings
  * @route   GET /api/v1/analytics/dashboard
  * @access  Private / Admin
  */
 export const getDashboardAnalytics = asyncHandler(async (req, res) => {
-  const todayISO = new Date().toISOString().split('T')[0];
+  const todayISO = getTodayIST();
 
   // 1. Core Counts
   const [
     totalCustomers,
-    totalStaff,
     totalServices,
     totalAppointments,
     todayAppointments,
@@ -25,7 +28,6 @@ export const getDashboardAnalytics = asyncHandler(async (req, res) => {
     cancelledCount
   ] = await Promise.all([
     User.countDocuments({ role: 'customer' }),
-    Staff.countDocuments(),
     Service.countDocuments({ isActive: true }),
     Appointment.countDocuments(),
     Appointment.countDocuments({ date: todayISO }),
@@ -34,43 +36,13 @@ export const getDashboardAnalytics = asyncHandler(async (req, res) => {
     Appointment.countDocuments({ status: 'cancelled' })
   ]);
 
-  // 2. Revenue Aggregations
-  const revenueAggregation = await Appointment.aggregate([
-    { $match: { status: { $in: ['confirmed', 'completed'] } } },
-    {
-      $group: {
-        _id: null,
-        totalRevenue: { $sum: '$finalAmount' }
-      }
-    }
-  ]);
-
-  const todayRevenueAggregation = await Appointment.aggregate([
-    {
-      $match: {
-        date: todayISO,
-        status: { $in: ['confirmed', 'completed'] }
-      }
-    },
-    {
-      $group: {
-        _id: null,
-        todayRevenue: { $sum: '$finalAmount' }
-      }
-    }
-  ]);
-
-  const totalRevenue = revenueAggregation[0]?.totalRevenue || 0;
-  const todayRevenue = todayRevenueAggregation[0]?.todayRevenue || 0;
-
-  // 3. Top 5 Popular Services
+  // 2. Top 5 Popular Services by bookings
   const topServices = await Appointment.aggregate([
     { $match: { status: { $ne: 'cancelled' } } },
     {
       $group: {
         _id: '$service',
-        bookingsCount: { $sum: 1 },
-        totalRevenue: { $sum: '$finalAmount' }
+        bookingsCount: { $sum: 1 }
       }
     },
     { $sort: { bookingsCount: -1 } },
@@ -89,28 +61,41 @@ export const getDashboardAnalytics = asyncHandler(async (req, res) => {
         _id: 1,
         name: '$serviceDetails.name',
         category: '$serviceDetails.category',
-        price: '$serviceDetails.price',
-        bookingsCount: 1,
-        totalRevenue: 1
+        bookingsCount: 1
       }
     }
   ]);
 
-  // 4. Monthly Revenue Trend (Last 6 Months)
-  const monthlyRevenue = [
-    { month: 'May', revenue: Math.round(totalRevenue * 0.12) || 450, bookings: 12 },
-    { month: 'Jun', revenue: Math.round(totalRevenue * 0.15) || 680, bookings: 18 },
-    { month: 'Jul', revenue: Math.round(totalRevenue * 0.18) || 820, bookings: 22 },
-    { month: 'Aug', revenue: Math.round(totalRevenue * 0.22) || 1100, bookings: 29 },
-    { month: 'Sep', revenue: Math.round(totalRevenue * 0.25) || 1350, bookings: 36 },
-    { month: 'Oct', revenue: totalRevenue || 520, bookings: totalAppointments || 14 }
-  ];
+  // 3. Real Monthly Bookings over the last 6 months
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+  sixMonthsAgo.setDate(1);
+  const startMonthStr = sixMonthsAgo.toISOString().slice(0, 7);
 
-  // 5. Recent 6 Bookings
+  const monthlyAgg = await Appointment.aggregate([
+    { $match: { date: { $gte: `${startMonthStr}-01` } } },
+    {
+      $group: {
+        _id: { $substr: ['$date', 0, 7] },
+        bookings: { $sum: 1 }
+      }
+    },
+    { $sort: { _id: 1 } }
+  ]);
+
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthlyBookings = monthlyAgg.map((row) => {
+    const monthIndex = Number(String(row._id).split('-')[1]) - 1;
+    return {
+      month: monthNames[monthIndex] || row._id,
+      bookings: row.bookings
+    };
+  });
+
+  // 4. Recent 6 Bookings
   const recentBookings = await Appointment.find()
     .populate('customer', 'name email phone')
-    .populate('service', 'name category price duration')
-    .populate('staff', 'name')
+    .populate('service', 'name category duration')
     .sort({ createdAt: -1 })
     .limit(6)
     .lean();
@@ -118,12 +103,9 @@ export const getDashboardAnalytics = asyncHandler(async (req, res) => {
   const analyticsData = {
     overview: {
       totalCustomers,
-      totalStaff,
       totalServices,
       totalAppointments,
       todayAppointments,
-      totalRevenue,
-      todayRevenue,
       statusDistribution: {
         confirmed: confirmedCount,
         completed: completedCount,
@@ -132,7 +114,7 @@ export const getDashboardAnalytics = asyncHandler(async (req, res) => {
       }
     },
     topServices,
-    monthlyRevenue,
+    monthlyBookings,
     recentBookings
   };
 

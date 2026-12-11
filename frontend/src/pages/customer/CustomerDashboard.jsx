@@ -3,10 +3,7 @@ import { resolveImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER, DEFAULT_A
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { appointmentService } from '../../services/appointment.service';
-import { getTodayDateString, isTimePassed } from '../../utils/dateUtils';
 import { customerService } from '../../services/customer.service';
-import { paymentService } from '../../services/payment.service';
-import { loadRazorpayScript } from '../../utils/loadRazorpay';
 import {
   User,
   Calendar,
@@ -18,13 +15,11 @@ import {
   AlertCircle,
   Loader2,
   X,
-  CreditCard,
   RefreshCw,
   FileText,
   KeyRound,
   Shield,
   MessageSquare,
-  DollarSign,
   ChevronRight,
   LogOut,
   Trash2,
@@ -62,12 +57,6 @@ export default function CustomerDashboard() {
 
   // Modals
   const [detailModalApp, setDetailModalApp] = useState(null);
-
-  // Reschedule Modal
-  const [rescheduleModalApp, setRescheduleModalApp] = useState(null);
-  const [rescheduleDate, setRescheduleDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [rescheduleTime, setRescheduleTime] = useState('11:00');
-  const [isSavingReschedule, setIsSavingReschedule] = useState(false);
 
   // Review Modal
   const [reviewModalApp, setReviewModalApp] = useState(null);
@@ -129,138 +118,6 @@ export default function CustomerDashboard() {
     }
   };
 
-  const handlePayNow = async (app) => {
-    setFeedback({ type: '', message: '' });
-    try {
-      // 1. Create Razorpay Order on backend
-      const orderRes = await paymentService.createOrder({
-        appointmentId: app._id
-      });
-
-      if (!orderRes?.data?.orderId) {
-        throw new Error('Unable to create Razorpay payment order');
-      }
-
-      const isLoaded = await loadRazorpayScript();
-      if (!isLoaded) {
-        throw new Error('Razorpay SDK failed to load. Please verify your internet connection.');
-      }
-
-      const options = {
-        key: orderRes.data.keyId,
-        amount: orderRes.data.amount,
-        currency: orderRes.data.currency,
-        name: 'Enrich Beauty Parlour & Cosmetics',
-        description: `Settling Payment for ${app.service?.name} (#${app.bookingId})`,
-        image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=200&q=80',
-        order_id: orderRes.data.orderId,
-        prefill: {
-          name: user?.name || orderRes.data.customer?.name || '',
-          email: user?.email || orderRes.data.customer?.email || '',
-          contact: user?.phone || orderRes.data.customer?.phone || ''
-        },
-        theme: {
-          color: '#1c1917'
-        },
-        handler: async (response) => {
-          try {
-            // 2. Cryptographic signature verification on backend
-            await paymentService.verifyPayment({
-              appointmentId: app._id,
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-              paymentMethod: 'razorpay'
-            });
-
-            setFeedback({
-              type: 'success',
-              message: `Payment verified successfully. Razorpay Txn: ${response.razorpay_payment_id}`
-            });
-            await fetchDashboardData();
-          } catch (verErr) {
-            setFeedback({
-              type: 'error',
-              message: verErr.message || 'Payment verification failed on server.'
-            });
-          }
-        },
-        modal: {
-          ondismiss: async () => {
-            await paymentService.reportFailure({
-              appointmentId: app._id,
-              razorpay_order_id: orderRes.data.orderId,
-              error_description: 'Payment popup closed by customer'
-            });
-            setFeedback({
-              type: 'error',
-              message: 'Payment was cancelled before completion.'
-            });
-          }
-        }
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', async (response) => {
-        await paymentService.reportFailure({
-          appointmentId: app._id,
-          razorpay_order_id: response.error?.metadata?.order_id || orderRes.data.orderId,
-          error_code: response.error?.code,
-          error_description: response.error?.description,
-          error_reason: response.error?.reason
-        });
-        setFeedback({
-          type: 'error',
-          message: `Payment failed: ${response.error?.description || 'Transaction unsuccessful'}`
-        });
-      });
-
-      rzp.open();
-    } catch (err) {
-      if (err.status === 401 || err.message?.toLowerCase().includes('token') || err.message?.toLowerCase().includes('unauthorized')) {
-        setFeedback({
-          type: 'error',
-          message: 'Your login session has expired. Please log in again.'
-        });
-      } else {
-        setFeedback({
-          type: 'error',
-          message: err.message || 'Failed to initiate Razorpay checkout'
-        });
-      }
-    }
-  };
-
-  const openRescheduleModal = async (app) => {
-    setRescheduleModalApp(app);
-    setRescheduleDate(app.date || getTodayDateString());
-    setRescheduleTime(app.startTime || '11:00');
-  };
-
-  const handleRescheduleSubmit = async (e) => {
-    e.preventDefault();
-    if (!rescheduleDate || !rescheduleTime) return;
-    if (isTimePassed(rescheduleDate, rescheduleTime)) {
-      setFeedback({ type: 'error', message: 'Please choose a future appointment time.' });
-      return;
-    }
-
-    setIsSavingReschedule(true);
-    try {
-      await appointmentService.rescheduleAppointment(rescheduleModalApp._id, {
-        newDate: rescheduleDate,
-        newStartTime: rescheduleTime
-      });
-      setFeedback({ type: 'success', message: 'Appointment rescheduled successfully.' });
-      setRescheduleModalApp(null);
-      await fetchDashboardData();
-    } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Failed to reschedule' });
-    } finally {
-      setIsSavingReschedule(false);
-    }
-  };
-
   const openReviewModal = (app) => {
     setReviewModalApp(app);
     setReviewRating(5);
@@ -276,7 +133,6 @@ export default function CustomerDashboard() {
       await customerService.createReview({
         appointmentId: reviewModalApp._id,
         serviceId: reviewModalApp.service?._id,
-        staffId: reviewModalApp.staff?._id,
         rating: reviewRating,
         comment: reviewComment
       });
@@ -464,16 +320,6 @@ export default function CustomerDashboard() {
                             #{app.bookingId}
                           </span>
                           <div className="flex items-center gap-1.5">
-                            {/* Payment Status Badge */}
-                            <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
-                                app.paymentStatus === 'paid'
-                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                  : 'bg-amber-50 text-amber-800 border-amber-200'
-                              }`}
-                            >
-                              {app.paymentStatus === 'paid' ? 'Paid' : 'Payment: Pending'}
-                            </span>
                             {/* Appointment Status Badge */}
                             <span
                               className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
@@ -508,15 +354,9 @@ export default function CustomerDashboard() {
                             <span className="font-semibold text-stone-900">{app.date}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-stone-500">Time Window:</span>
+                            <span className="text-stone-500">Duration:</span>
                             <span className="font-bold text-stone-900">
-                              {app.startTime} - {app.endTime} ({app.duration}m)
-                            </span>
-                          </div>
-                          <div className="flex justify-between border-t border-stone-200 pt-1.5">
-                            <span className="text-stone-500">Billing:</span>
-                            <span className="font-semibold text-stone-900 text-xs">
-                              {app.paymentStatus === 'paid' ? 'Paid Online' : 'Payable at Salon'}
+                              {app.duration ? `${app.duration}m` : 'In-Salon Visit'}
                             </span>
                           </div>
                         </div>
@@ -532,22 +372,14 @@ export default function CustomerDashboard() {
                         </button>
 
                         <div className="flex items-center flex-wrap gap-2">
-                          {/* Pay if payment is pending */}
-                          {app.paymentStatus !== 'paid' && app.status !== 'cancelled' && (
-                            <button
-                              onClick={() => handlePayNow(app)}
-                              className="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-                            >
-                              <CreditCard className="w-3.5 h-3.5" />
-                              Pay Now
-                            </button>
-                          )}
-                          <button
-                            onClick={() => openRescheduleModal(app)}
-                            className="px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold cursor-pointer"
+                          <a
+                            href={`https://wa.me/919667900313?text=${encodeURIComponent(`Hi Enrich Salon! I would like to reschedule my booking #${app.bookingId} (${app.service?.name || 'Appointment'}).`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold"
                           >
-                            Reschedule
-                          </button>
+                            Reschedule on WhatsApp
+                          </a>
                           <button
                             onClick={() => handleCancelAppointment(app._id, app.bookingId)}
                             className="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold cursor-pointer"
@@ -610,10 +442,6 @@ export default function CustomerDashboard() {
                       </div>
 
                       <div className="flex items-center flex-wrap space-x-3 w-full md:w-auto justify-end pt-3 md:pt-0 border-t md:border-t-0 border-stone-100 text-xs">
-                        <span className="font-semibold text-xs text-stone-600 mr-2 capitalize">
-                          {app.paymentStatus === 'paid' ? 'Paid Online' : 'Pay at Salon'}
-                        </span>
-
                         <button
                           onClick={() => setDetailModalApp(app)}
                           className="px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold cursor-pointer"
@@ -947,55 +775,9 @@ export default function CustomerDashboard() {
                 <span className="text-stone-500">Appointment Status:</span>
                 <span className="font-bold capitalize text-stone-900">{detailModalApp.status}</span>
               </div>
-              <div className="flex justify-between items-center border-t border-stone-100 pt-2">
-                <span className="text-stone-500">Payment Status:</span>
-                <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
-                    detailModalApp.paymentStatus === 'paid'
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-amber-50 text-amber-800 border-amber-200'
-                  }`}
-                >
-                  {detailModalApp.paymentStatus === 'paid'
-                    ? 'Paid Online (Razorpay)'
-                    : 'Payment Pending at Reception'}
-                </span>
-              </div>
-
-              {detailModalApp.razorpayPaymentId && (
-                <div className="flex justify-between font-mono text-[11px] text-stone-500">
-                  <span>Razorpay Payment ID:</span>
-                  <span className="font-bold text-stone-800">{detailModalApp.razorpayPaymentId}</span>
-                </div>
-              )}
-
-              {detailModalApp.razorpayOrderId && (
-                <div className="flex justify-between font-mono text-[11px] text-stone-500">
-                  <span>Razorpay Order ID:</span>
-                  <span className="text-stone-600">{detailModalApp.razorpayOrderId}</span>
-                </div>
-              )}
-
-              <div className="flex justify-between border-t border-stone-200 pt-3 text-sm">
-                <span className="font-bold text-stone-900">Billing:</span>
-                <span className="font-bold text-stone-900 text-xs">{detailModalApp.paymentStatus === 'paid' ? 'Paid Online' : 'Payable at Salon'}</span>
-              </div>
             </div>
 
             <div className="pt-2 flex flex-col gap-2">
-              {detailModalApp.paymentStatus !== 'paid' && detailModalApp.status !== 'cancelled' && (
-                <button
-                  onClick={() => {
-                    const target = detailModalApp;
-                    setDetailModalApp(null);
-                    handlePayNow(target);
-                  }}
-                  className="w-full py-2.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                >
-                  <CreditCard className="w-3.5 h-3.5" />
-                  Pay Now with Razorpay
-                </button>
-              )}
               <button
                 onClick={() => setDetailModalApp(null)}
                 className="w-full py-2.5 rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 font-semibold text-xs transition-colors cursor-pointer"
@@ -1003,65 +785,6 @@ export default function CustomerDashboard() {
                 Close
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 2: RESCHEDULE */}
-      {rescheduleModalApp && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-xl border border-stone-200 space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-stone-100">
-              <h3 className="text-lg font-serif font-bold text-stone-900">
-                Reschedule Session
-              </h3>
-              <button onClick={() => setRescheduleModalApp(null)} className="text-stone-400 hover:text-stone-700">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleRescheduleSubmit} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-semibold uppercase text-stone-700 mb-1">Pick New Date</label>
-                <input
-                  type="date"
-                  min={getTodayDateString()}
-                  value={rescheduleDate}
-                  onChange={(e) => setRescheduleDate(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-xs focus:outline-stone-500"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold uppercase text-stone-700 mb-1">Preferred Time (9:30 AM – 7:30 PM)</label>
-                <input
-                  type="time"
-                  min="09:30"
-                  max="19:30"
-                  value={rescheduleTime}
-                  onChange={(e) => setRescheduleTime(e.target.value)}
-                  required
-                  className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-xs focus:outline-stone-500"
-                />
-              </div>
-
-              <div className="pt-4 flex justify-end space-x-3 border-t border-stone-100">
-                <button
-                  type="button"
-                  onClick={() => setRescheduleModalApp(null)}
-                  className="px-4 py-2 rounded-lg border border-stone-300 text-stone-700"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={!rescheduleDate || !rescheduleTime || isSavingReschedule}
-                  className="px-6 py-2 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-semibold disabled:opacity-50 transition-colors"
-                >
-                  {isSavingReschedule ? 'Rescheduling...' : 'Confirm Reschedule'}
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}

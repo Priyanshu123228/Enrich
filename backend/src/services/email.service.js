@@ -4,7 +4,6 @@ import {
   getAppointmentConfirmationHtml,
   getAppointmentCancellationHtml,
   getAppointmentRescheduledHtml,
-  getPaymentReceiptHtml,
   getAppointmentReminderHtml,
   getPasswordResetLinkEmailHtml,
   getInquiryAdminNotificationHtml,
@@ -262,7 +261,6 @@ export const emailService = {
   sendAppointmentConfirmationEmail: async (appointment) => {
     const customer = appointment?.customer;
     const service = appointment?.service;
-    const staff = appointment?.staff;
 
     const to = customer?.email;
     if (!to) {
@@ -282,13 +280,10 @@ export const emailService = {
     const html = getAppointmentConfirmationHtml({
       customerName: customer?.name || 'Valued Client',
       serviceName: service?.name || 'Salon Treatment',
-      staffName: staff?.name || 'Assigned Stylist',
       date: appointment.date,
       timeWindow: `${appointment.startTime} - ${appointment.endTime}`,
       duration: appointment.duration || service?.duration || 45,
-      bookingId: appointment.bookingId,
-      price: appointment.finalAmount || appointment.price,
-      paymentStatus: appointment.paymentStatus || 'pending'
+      bookingId: appointment.bookingId
     });
 
     return await sendMailSafe({
@@ -305,7 +300,6 @@ export const emailService = {
   sendAppointmentCancellationEmail: async (appointment, reason = '') => {
     const customer = appointment?.customer;
     const service = appointment?.service;
-    const staff = appointment?.staff;
 
     const to = customer?.email;
     if (!to) return { success: false, reason: 'No customer email' };
@@ -322,7 +316,6 @@ export const emailService = {
     const html = getAppointmentCancellationHtml({
       customerName: customer?.name || 'Valued Client',
       serviceName: service?.name || 'Salon Treatment',
-      staffName: staff?.name || 'Stylist',
       date: appointment.date,
       bookingId: appointment.bookingId,
       reason: reason || appointment.cancellationReason || 'Cancelled upon client request'
@@ -342,7 +335,6 @@ export const emailService = {
   sendAppointmentRescheduledEmail: async (appointment, oldDetails = {}) => {
     const customer = appointment?.customer;
     const service = appointment?.service;
-    const staff = appointment?.staff;
 
     const to = customer?.email;
     if (!to) return { success: false, reason: 'No customer email' };
@@ -359,7 +351,6 @@ export const emailService = {
     const html = getAppointmentRescheduledHtml({
       customerName: customer?.name || 'Valued Client',
       serviceName: service?.name || 'Salon Treatment',
-      staffName: staff?.name || 'Stylist',
       oldDate: oldDetails.date || appointment.date,
       newDate: appointment.date,
       newTime: `${appointment.startTime} - ${appointment.endTime}`,
@@ -375,45 +366,11 @@ export const emailService = {
   },
 
   /**
-   * 7. Payment Confirmation / Receipt Email
-   */
-  sendPaymentConfirmationEmail: async (appointment, payment = {}) => {
-    const customer = appointment?.customer;
-    const service = appointment?.service;
-
-    const to = customer?.email;
-    if (!to) return { success: false, reason: 'No customer email' };
-
-    const html = getPaymentReceiptHtml({
-      customerName: customer?.name || 'Valued Client',
-      serviceName: service?.name || 'Salon Treatment',
-      bookingId: appointment.bookingId,
-      paymentId: payment.razorpayPaymentId || appointment.razorpayPaymentId || 'N/A',
-      orderId: payment.razorpayOrderId || appointment.razorpayOrderId || '',
-      amount: appointment.finalAmount || appointment.price,
-      paymentMethod: 'Razorpay Online Gateway',
-      date: new Date().toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric'
-      })
-    });
-
-    return await sendMailSafe({
-      to,
-      subject: `Payment Receipt: ₹${appointment.finalAmount || appointment.price} for #${appointment.bookingId}`,
-      html,
-      emailType: 'Payment Receipt Email'
-    });
-  },
-
-  /**
-   * 8. Appointment Reminder Email
+   * 7. Appointment Reminder Email
    */
   sendAppointmentReminderEmail: async (appointment) => {
     const customer = appointment?.customer;
     const service = appointment?.service;
-    const staff = appointment?.staff;
 
     const to = customer?.email;
     if (!to) return { success: false, reason: 'No customer email' };
@@ -421,7 +378,6 @@ export const emailService = {
     const html = getAppointmentReminderHtml({
       customerName: customer?.name || 'Valued Client',
       serviceName: service?.name || 'Salon Treatment',
-      staffName: staff?.name || 'Stylist',
       date: appointment.date,
       timeWindow: `${appointment.startTime} - ${appointment.endTime}`,
       bookingId: appointment.bookingId
@@ -429,7 +385,7 @@ export const emailService = {
 
     return await sendMailSafe({
       to,
-      subject: `Reminder: Your Appointment Tomorrow (${appointment.date})`,
+      subject: `Upcoming Appointment Reminder (${appointment.date})`,
       html,
       emailType: 'Appointment Reminder Email'
     });

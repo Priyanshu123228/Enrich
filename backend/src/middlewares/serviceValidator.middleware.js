@@ -17,8 +17,8 @@ export const validateCreateService = (req, res, next) => {
   if (!category || !ALLOWED_CATEGORIES.includes(category)) {
     errors.push(`Valid category is required. Allowed: ${ALLOWED_CATEGORIES.join(', ')}`);
   }
-  if (price === undefined || isNaN(price) || Number(price) < 0) {
-    errors.push('Valid positive price is required');
+  if (price !== undefined && (isNaN(price) || Number(price) < 0)) {
+    errors.push('Price must be a valid non-negative number');
   }
   if (duration === undefined || isNaN(duration) || Number(duration) < 5) {
     errors.push('Valid duration is required (minimum 5 minutes)');

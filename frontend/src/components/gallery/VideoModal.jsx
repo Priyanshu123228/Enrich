@@ -411,7 +411,15 @@ export default function VideoModal({
           });
       }
     }
-  }, [currentIndex, isMuted]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentIndex]);
+
+  // Keep mute state synchronized without restarting playback position
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = isMuted;
+    }
+  }, [isMuted]);
 
   if (!currentVideo) return null;
 

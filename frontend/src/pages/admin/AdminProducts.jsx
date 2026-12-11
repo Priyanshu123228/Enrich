@@ -187,9 +187,9 @@ export default function AdminProducts() {
       setSaving(true);
       const payload = {
         ...formData,
-        price: Number(formData.price),
-        originalPrice: formData.originalPrice ? Number(formData.originalPrice) : Number(formData.price),
-        stock: Number(formData.stock),
+        price: 0,
+        originalPrice: 0,
+        stock: Number(formData.stock || 0),
         keyBenefits: formData.keyBenefits.split('\n').map(s => s.trim()).filter(Boolean),
         ingredients: formData.ingredients.split(',').map(s => s.trim()).filter(Boolean),
         images: [{ url: formData.thumbnail || 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=80' }]
@@ -384,9 +384,8 @@ export default function AdminProducts() {
                 <tr>
                   <th className="py-3.5 px-5">Product & Image</th>
                   <th className="py-3.5 px-4">Category</th>
-                  <th className="py-3.5 px-4">Price</th>
                   <th className="py-3.5 px-4">Stock</th>
-                  <th className="py-3.5 px-4">Rating</th>
+                  <th className="py-3.5 px-4">Reviews</th>
                   <th className="py-3.5 px-4">Status</th>
                   <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
@@ -422,14 +421,6 @@ export default function AdminProducts() {
                         </span>
                       </td>
 
-                      {/* Price */}
-                      <td className="py-4 px-4">
-                        <div className="font-bold text-sm text-stone-900 font-serif">₹{product.price.toLocaleString()}</div>
-                        {product.originalPrice > product.price && (
-                          <div className="text-[11px] text-stone-400 line-through">₹{product.originalPrice.toLocaleString()}</div>
-                        )}
-                      </td>
-
                       {/* Stock */}
                       <td className="py-4 px-4">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
@@ -439,13 +430,17 @@ export default function AdminProducts() {
                         </span>
                       </td>
 
-                      {/* Rating */}
+                      {/* Reviews */}
                       <td className="py-4 px-4">
-                        <div className="flex items-center gap-1 text-amber-500 font-bold">
-                          <Star className="w-3.5 h-3.5 fill-amber-400" />
-                          <span>{product.rating || 4.8}</span>
-                          <span className="text-stone-400 text-[11px]">({product.numReviews || 0})</span>
-                        </div>
+                        {product.numReviews > 0 ? (
+                          <div className="flex items-center gap-1 text-amber-500 font-bold">
+                            <Star className="w-3.5 h-3.5 fill-amber-400" />
+                            <span>{product.rating || '—'}</span>
+                            <span className="text-stone-400 text-[11px]">({product.numReviews})</span>
+                          </div>
+                        ) : (
+                          <span className="text-stone-400">—</span>
+                        )}
                       </td>
 
                       {/* Status Badges */}
@@ -707,41 +702,16 @@ export default function AdminProducts() {
                 </div>
               </div>
 
-              {/* Price, Original Price & Stock */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-bold text-stone-700 uppercase tracking-wider text-[10px] mb-1">Sale Price (₹) *</label>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    placeholder="1899"
-                    className="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-rose-500/30 font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-stone-700 uppercase tracking-wider text-[10px] mb-1">Original Price (₹)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={formData.originalPrice}
-                    onChange={(e) => setFormData({ ...formData, originalPrice: e.target.value })}
-                    placeholder="2499"
-                    className="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-rose-500/30"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-stone-700 uppercase tracking-wider text-[10px] mb-1">Stock Quantity</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={formData.stock}
-                    onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
-                    className="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-rose-500/30 font-bold"
-                  />
-                </div>
+              {/* Stock Quantity */}
+              <div>
+                <label className="block font-bold text-stone-700 uppercase tracking-wider text-[10px] mb-1">Stock Quantity</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={formData.stock}
+                  onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
+                  className="w-full p-2.5 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-rose-500/30 font-bold"
+                />
               </div>
 
               {/* Description */}

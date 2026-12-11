@@ -1,30 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { 
-  Sparkles, 
-  Lock, 
-  Star, 
-  ShieldCheck, 
-  Leaf, 
-  Award, 
-  Check, 
-  MessageCircle, 
-  ArrowLeft, 
-  Heart, 
-  Share2, 
-  RefreshCw, 
-  Package, 
-  Truck, 
-  HelpCircle, 
-  Clock, 
+import { useParams, Link } from 'react-router-dom';
+import {
+  Sparkles,
+  Check,
+  MessageCircle,
+  RefreshCw,
   Phone,
   ChevronRight,
-  ArrowRight,
-  X,
-  UserCheck
+  Share2
 } from 'lucide-react';
 import { productService } from '../services/product.service';
-import { useAuth } from '../context/AuthContext';
 import { resolveImageUrl, handleImageError } from '../utils/imageUrl';
 
 const AUTHENTIC_CATALOG = [
@@ -296,9 +281,7 @@ const AUTHENTIC_CATALOG = [
 ];
 
 export default function ProductDetail() {
-  const { isAuthenticated } = useAuth();
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -306,7 +289,6 @@ export default function ProductDetail() {
   const [error, setError] = useState('');
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
 
   useEffect(() => {
     fetchProductDetails();
@@ -375,7 +357,6 @@ export default function ProductDetail() {
   }
 
   const images = (product.images && product.images.length > 0) ? product.images : [{ url: product.thumbnail }];
-  const savings = product.originalPrice > product.price ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0;
 
   return (
     <div className="bg-stone-50/60 min-h-screen pb-20">
@@ -454,34 +435,20 @@ export default function ProductDetail() {
               <h1 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 mt-2 leading-tight">
                 {product.name}
               </h1>
-
-              {/* Star Rating */}
-              <div className="flex items-center gap-3 mt-3">
-                <div className="flex items-center text-amber-500" aria-label={`Rating: ${product.rating || 4.8} out of 5`}>
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-4 h-4 ${i < Math.floor(product.rating || 5) ? 'fill-amber-400 text-amber-400' : 'text-stone-300'}`}
-                    />
-                  ))}
-                </div>
-                <span className="text-xs font-bold text-stone-900">{product.rating || 4.8} / 5.0</span>
-                <span className="text-xs text-stone-400">({product.numReviews || 18} verified reviews)</span>
-              </div>
             </div>
 
             {/* Product Status & Availability */}
             <div className="p-4 bg-stone-50 rounded-xl border border-stone-200/80 flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-rose-800 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200/60">
-                  Salon Verified Formulation
+                <span className="text-xs font-semibold text-[#900C3F] bg-[#F8F4ED] px-2.5 py-1 rounded-md border border-[#C6A76A]/40">
+                  Salon Curated Formula
                 </span>
                 <span className="text-xs text-stone-500 font-medium">
-                  {product.brand || 'Dermatologist Tested'}
+                  {product.brand || 'Enrich Cosmetics'}
                 </span>
               </div>
               <div className="text-xs font-bold text-emerald-700">
-                ✓ In Stock ({product.stock} units available)
+                ✓ {product.isAvailable === false ? 'Currently Unavailable' : 'Available at Enrich Parlour'}
               </div>
             </div>
 
@@ -609,60 +576,6 @@ export default function ProductDetail() {
           </div>
         )}
       </main>
-
-      {/* Interactive Sign-In Modal Dialog */}
-      {showAuthModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-stone-200 text-center space-y-6 animate-in zoom-in-95 duration-200">
-            {/* Close Button */}
-            <button
-              onClick={() => setShowAuthModal(false)}
-              className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-700 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
-              aria-label="Close dialog"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Icon & Heading */}
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-100 via-rose-50 to-amber-50 text-rose-700 flex items-center justify-center mx-auto shadow-xs border border-rose-200">
-              <Lock className="w-8 h-8 text-rose-700" />
-            </div>
-
-            <div className="space-y-2">
-              <span className="text-xs font-bold tracking-wide text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-100">
-                Exclusive Salon Retail Access
-              </span>
-              <h3 className="text-xl font-serif font-bold text-stone-900 mt-2">
-                Sign In to Unlock Salon Pricing
-              </h3>
-              <p className="text-xs text-stone-600 leading-relaxed max-w-xs mx-auto font-light">
-                Please sign in to view official formulation pricing, batch testing records, and direct WhatsApp checkout for <strong>{product.name}</strong>.
-              </p>
-            </div>
-
-            {/* Actions */}
-            <div className="space-y-3 pt-2">
-              <Link
-                to={`/login?redirect=/cosmetics/${id}`}
-                className="w-full inline-flex items-center justify-center px-6 py-3 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold text-xs tracking-wide shadow-xs transition-colors cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
-              >
-                Sign In to My Account
-              </Link>
-
-              <Link
-                to={`/signup?redirect=/cosmetics/${id}`}
-                className="w-full inline-flex items-center justify-center px-6 py-3 rounded-lg bg-white hover:bg-stone-50 text-stone-800 font-semibold text-xs border border-stone-300 shadow-2xs transition-colors cursor-pointer active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
-              >
-                Create New Account
-              </Link>
-            </div>
-
-            <p className="text-xs text-stone-400">
-              Instant access • 100% Authentic Salon Formulations
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -7,8 +7,7 @@ import {
   rescheduleAppointment,
   sendAppointmentReminder,
   getAllAppointments,
-  updateAppointmentStatus,
-  getStaffSchedule
+  updateAppointmentStatus
 } from '../controllers/appointment.controller.js';
 import { verifyJWT } from '../middlewares/auth.middleware.js';
 import { authorizeRoles } from '../middlewares/role.middleware.js';
@@ -42,14 +41,6 @@ router.put(
   rescheduleAppointment
 );
 router.post('/:id/reminder', verifyJWT, validateObjectId('id'), sendAppointmentReminder);
-
-// Staff / Admin Schedule View
-router.get(
-  '/staff/schedule',
-  verifyJWT,
-  authorizeRoles('staff', 'admin'),
-  getStaffSchedule
-);
 
 // Admin Master Management Routes
 router.get(

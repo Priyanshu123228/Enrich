@@ -1,24 +1,18 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, useLocation, Link } from 'react-router-dom';
 import { serviceService } from '../../services/service.service';
 import { resolveImageUrl, getOptimizedImageUrl, handleImageError, DEFAULT_SALON_PLACEHOLDER } from '../../utils/imageUrl';
-import { getHinglishSubtitle, CATEGORY_HINGLISH_GUIDE } from '../../utils/hinglishSubtitles';
-import { MessageCircle, Search, Phone, MapPin, Clock, Check } from 'lucide-react';
+import { MessageCircle, Search, Phone, MapPin, Clock } from 'lucide-react';
 import SEO from '../../components/common/SEO';
 import { SALON_CONFIG, slugifyServiceName } from '../../config/salonConfig';
 
-/**
- * Simplified 1-Step Booking on WhatsApp
- * 
- * Local customer-first design for Sikar:
- * 1. 1-Tap WhatsApp & Call at top
- * 2. Hinglish subtitles & typical duration explaining every treatment clearly
- * 3. Tap any service -> redirects immediately to WhatsApp with pre-filled message!
- * 4. Salon confirms appointment directly in chat
- */
 export default function BookingWizard() {
   const [searchParams] = useSearchParams();
-  const preSelectedServiceId = searchParams.get('serviceId') || searchParams.get('service');
+  const location = useLocation();
+  const preSelectedServiceId =
+    searchParams.get('serviceId') ||
+    searchParams.get('service') ||
+    location.state?.preSelectedServiceId;
   const promoCode = searchParams.get('promo');
 
   const initialCategory = preSelectedServiceId?.toLowerCase() === 'bridal' ? 'Bridal' : 'All';
@@ -28,16 +22,12 @@ export default function BookingWizard() {
     return initialCategory === 'Bridal' ? all.filter((s) => s.category === 'Bridal') : all;
   });
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
 
-  const categories = ['All', 'Hair', 'Skin', 'Makeup', 'Nails', 'Bridal'];
+  const categories = ['All', 'Bridal', 'Makeup', 'Hair', 'Skin', 'Nails', 'Spa', 'Waxing'];
 
-  // Load live services list & merge with fallback catalog
   useEffect(() => {
     let isMounted = true;
     const fetchServices = async () => {
-      setErrorMsg('');
       const params = {
         category: selectedCategory === 'All' ? undefined : selectedCategory,
         search: searchQuery.trim() || undefined
@@ -54,7 +44,7 @@ export default function BookingWizard() {
         if (isMounted) {
           setServices([...apiServices, ...fallbackFiltered]);
         }
-      } catch (err) {
+      } catch {
         if (isMounted) {
           const fallback = (SALON_CONFIG.defaultServices || []).filter((s) => {
             const matchesCat = !params.category || s.category.toLowerCase() === params.category.toLowerCase();
@@ -63,8 +53,6 @@ export default function BookingWizard() {
           });
           setServices(fallback);
         }
-      } finally {
-        if (isMounted) setIsLoading(false);
       }
     };
 
@@ -116,17 +104,17 @@ export default function BookingWizard() {
         <h1 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900 tracking-tight">
           Book Your Appointment
         </h1>
-        <p className="text-xs sm:text-sm text-stone-600 font-light max-w-xl mx-auto">
-          Kisi lambe form ki zaroorat nahi! Niche diye kisi bhi service par tap karke sidhe WhatsApp par book karein — salon aapka appointment chat mein confirm karta hai.
+        <p className="text-xs sm:text-sm text-stone-600 max-w-xl mx-auto">
+          Tap any treatment below to message us directly on WhatsApp — our salon desk confirms your appointment in chat.
         </p>
 
         {/* 1-Tap Quick Action Bar */}
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
           <a
-            href="https://wa.me/919667900313?text=Namaste%20Enrich%20Salon!%20Mujhe%20appointment%20book%20karna%20hai."
+            href="https://wa.me/919667900313?text=Hi%20Enrich%20Salon!%20I%20would%20like%20to%20book%20an%20appointment."
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
             <span>Chat on WhatsApp</span>
@@ -134,9 +122,9 @@ export default function BookingWizard() {
 
           <a
             href="tel:+919667900313"
-            className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs shadow-xs transition-all active:scale-95"
+            className="min-h-[44px] inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-[#900C3F] hover:bg-[#750932] text-white font-bold text-xs shadow-xs transition-all active:scale-95"
           >
-            <Phone className="w-4 h-4 text-rose-300" />
+            <Phone className="w-4 h-4" />
             <span>Call: 96679 00313</span>
           </a>
         </div>
@@ -152,16 +140,18 @@ export default function BookingWizard() {
             <h2 className="text-base sm:text-lg font-bold text-stone-900 font-serif">
               {preSelectedService.name}
             </h2>
-            <p className="text-xs text-rose-800 font-medium">
-              ✨ {getHinglishSubtitle(preSelectedService)}
-            </p>
+            {preSelectedService.description && (
+              <p className="text-xs text-stone-600 line-clamp-1">
+                {preSelectedService.description}
+              </p>
+            )}
           </div>
 
           <a
-            href={getWhatsAppUrl(preSelectedService.name)}
+            href={getWhatsAppUrl(preSelectedService.name, preSelectedService.category || '')}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
+            className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 cursor-pointer shrink-0"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
             <span>Book "{preSelectedService.name}" on WhatsApp</span>
@@ -190,40 +180,22 @@ export default function BookingWizard() {
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-rose-700 text-white shadow-xs font-bold'
-                  : 'bg-white text-stone-700 hover:bg-stone-100 border border-stone-200'
+                  ? 'bg-[#900C3F] text-white shadow-xs font-bold'
+                  : 'bg-white text-[#1C1917] hover:bg-stone-50 border border-[#C6A76A]/40'
               }`}
             >
               {cat}
             </button>
           ))}
         </div>
-
-        {/* Hinglish Category Subtitle Banner */}
-        <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200/80">
-            ✨ {CATEGORY_HINGLISH_GUIDE[selectedCategory] || 'Sabhi Salon Services'}
-          </span>
-        </div>
       </div>
 
       {/* Services Grid: 2-column mobile, tap to book on WhatsApp */}
-      {isLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div
-              key={i}
-              className="bg-white rounded-2xl border border-stone-200 p-3 h-48 animate-pulse flex flex-col justify-between"
-            >
-              <div className="h-28 bg-stone-200 rounded-xl w-full" />
-              <div className="h-6 bg-stone-200 rounded-lg w-full" />
-            </div>
-          ))}
-        </div>
-      ) : services.length > 0 ? (
+      {services.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
           {services.map((service) => {
             const rawImage =
@@ -233,14 +205,13 @@ export default function BookingWizard() {
               '';
             const imageUrl = getOptimizedImageUrl(resolveImageUrl(rawImage, DEFAULT_SALON_PLACEHOLDER), { width: 520 });
             const waLink = getWhatsAppUrl(service.name, service.category || '');
-            const hinglishSub = getHinglishSubtitle(service);
             const detailPath = `/services/${service.slug || slugifyServiceName(service.name) || service._id}`;
             const durationMins = service.duration || 45;
 
             return (
               <div
                 key={service._id}
-                className="bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                className="bg-white rounded-2xl border border-[#C6A76A]/30 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
               >
                 <Link
                   to={detailPath}
@@ -256,54 +227,46 @@ export default function BookingWizard() {
                     onError={(e) => handleImageError(e, DEFAULT_SALON_PLACEHOLDER)}
                   />
                   {service.category && (
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-stone-900/80 text-white backdrop-blur-xs">
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#1C1917]/80 text-[#F8F4ED] backdrop-blur-xs">
                       {service.category}
                     </span>
                   )}
-                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/95 text-stone-800 shadow-xs backdrop-blur-xs">
-                    <Clock className="w-3 h-3 text-rose-700" />
-                    <span>~{durationMins} mins</span>
-                  </span>
                 </Link>
 
-                <div className="p-3 flex-1 flex flex-col justify-between space-y-2">
+                <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between space-y-2.5">
                   <div className="space-y-1">
                     <Link
                       to={detailPath}
-                      className="block hover:text-rose-700 transition-colors"
+                      className="block hover:text-[#900C3F] transition-colors"
                     >
-                      <h3 className="text-xs sm:text-sm font-bold text-stone-900 line-clamp-1 leading-snug">
+                      <h3 className="text-xs sm:text-sm font-serif font-bold text-[#1C1917] line-clamp-1 leading-snug">
                         {service.name}
                       </h3>
                     </Link>
 
-                    {/* Hinglish Explainer */}
-                    {hinglishSub && (
-                      <p className="text-[10px] text-rose-800 font-medium leading-snug line-clamp-2 bg-rose-50/80 rounded-md p-1 border border-rose-100">
-                        ✨ {hinglishSub}
+                    {service.description && (
+                      <p className="text-xs text-stone-600 line-clamp-2 leading-snug">
+                        {service.description}
                       </p>
                     )}
 
-                    <p className="text-[10px] text-stone-600 font-medium flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-rose-600 shrink-0" />
-                      <span>Typical: {durationMins} mins • Salon Visit</span>
+                    <p className="text-xs text-stone-700 font-medium flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-[#900C3F] shrink-0" />
+                      <span>{durationMins} mins</span>
                     </p>
                   </div>
 
                   {/* 1-Tap Action: Book on WhatsApp */}
-                  <div className="space-y-1">
+                  <div>
                     <a
                       href={waLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-2xs transition-all active:scale-95 cursor-pointer"
+                      className="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-2xs transition-all active:scale-95 cursor-pointer"
                     >
                       <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
-                      <span className="truncate">Book on WhatsApp</span>
+                      <span className="truncate">Book Now</span>
                     </a>
-                    <p className="text-[10px] text-stone-500 text-center leading-tight">
-                      Salon confirms timing in chat
-                    </p>
                   </div>
                 </div>
               </div>
@@ -311,15 +274,15 @@ export default function BookingWizard() {
           })}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-stone-200 p-8 text-center space-y-3 max-w-md mx-auto">
-          <p className="text-xs text-stone-600">
-            Koi service nahi mili? Direct WhatsApp par baat karke koi bhi parlour service book karein.
+        <div className="bg-white rounded-2xl border border-[#C6A76A]/30 p-8 text-center space-y-3 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-stone-600">
+            No matching service found. Chat with us directly on WhatsApp to book any treatment.
           </p>
           <a
             href={getWhatsAppUrl('')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs"
           >
             <MessageCircle className="w-4 h-4 fill-current" />
             <span>Open WhatsApp Desk</span>

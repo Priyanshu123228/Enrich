@@ -21,10 +21,7 @@ const appointmentSchema = new mongoose.Schema(
       index: true
     },
     staff: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Staff',
-      required: [true, 'Staff ID is required'],
-      index: true
+      type: mongoose.Schema.Types.ObjectId
     },
     date: {
       type: String,
@@ -45,11 +42,11 @@ const appointmentSchema = new mongoose.Schema(
     },
     price: {
       type: Number,
-      required: true
+      default: 0
     },
     finalAmount: {
       type: Number,
-      required: true
+      default: 0
     },
     status: {
       type: String,
@@ -70,8 +67,7 @@ const appointmentSchema = new mongoose.Schema(
       index: true
     },
     payment: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Payment'
+      type: mongoose.Schema.Types.ObjectId
     },
     razorpayOrderId: {
       type: String

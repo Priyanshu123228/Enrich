@@ -69,10 +69,11 @@ export default function Navbar() {
 
   const handleNavClick = (path) => {
     setMobileMenuOpen(false);
-    if (!path || !path.includes('#')) {
+    const targetPath = typeof path === 'string' ? path : '';
+    if (!targetPath.includes('#')) {
       try {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      } catch (_) {
+      } catch {
         window.scrollTo(0, 0);
       }
     }
@@ -95,7 +96,7 @@ export default function Navbar() {
     { name: 'Cosmetics Inventory', path: '/admin/products', icon: Sparkles },
     { name: 'Customer Inquiries', path: '/admin/inquiries', icon: MessageSquare },
     { name: 'Customers Roster', path: '/admin/customers', icon: UserCheck },
-    { name: 'Services & Pricing', path: '/admin/services', icon: Scissors },
+    { name: 'Services Menu', path: '/admin/services', icon: Scissors },
     { name: 'Service Categories', path: '/admin/categories', icon: Tag },
     { name: 'Media Gallery', path: '/admin/gallery', icon: Camera },
     { name: 'Reviews Moderation', path: '/admin/reviews', icon: Star },

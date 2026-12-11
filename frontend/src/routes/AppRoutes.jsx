@@ -72,10 +72,7 @@ export default function AppRoutes() {
           <Route path="cosmetics/:id" element={<ProductDetail />} />
           <Route path="products" element={<Cosmetics />} />
           <Route path="products/:id" element={<ProductDetail />} />
-          <Route path="staff" element={<Navigate to="/about" replace />} />
-          <Route path="staff/:id" element={<Navigate to="/about" replace />} />
           <Route path="gallery" element={<Gallery />} />
-          <Route path="offers" element={<Navigate to="/services" replace />} />
           <Route path="about" element={<About />} />
           <Route path="contact" element={<Contact />} />
           

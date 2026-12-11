@@ -394,7 +394,7 @@ export const syncMasterCatalog = asyncHandler(async (req, res) => {
     { name: 'Wedding and event preparation', category: 'Bridal', duration: 120, price: 3499, discountPrice: 2999, description: 'Full pre-wedding grooming package: D-tan, radiant facial, full waxing, and nail care.', features: ['Pre-Event Glow', 'Full Body Prep', 'Complete Family Grooming'], gender: 'female', isActive: true },
     { name: 'Wedding Makeup Near Me In Sikar', category: 'Bridal', duration: 120, price: 5999, discountPrice: 4999, description: 'Bespoke destination & local wedding glam with custom contouring and bridal draping.', features: ['Custom Contouring', 'Hydration Primer Base', 'Dupatta Draping'], gender: 'female', isActive: true },
     { name: 'Bridal services', category: 'Bridal', duration: 150, price: 7499, discountPrice: 6499, description: 'Complete luxury bridal care package: engagement, mehndi, sangeet, and final wedding day makeover.', features: ['Multi-Day Event Package', 'Personalized Consultation', 'Bridal Suite Access'], gender: 'female', isActive: true },
-    { name: 'Bridal Makeup near me', category: 'Bridal', duration: 150, price: 6499, discountPrice: 5499, description: 'Local bridal glam at Piprali Road, Sikar. Flawless coverage, waterproof eye makeup, and matching floral bun.', features: ['Studio Location Sikar', 'Waterproof Formula', 'Flower Styling'], gender: 'female', isActive: true },
+    { name: 'Bridal Makeup near me', category: 'Bridal', duration: 150, price: 6499, discountPrice: 5499, description: 'Local bridal glam at Sharda Heights, Chandpol, Sikar. Flawless coverage, waterproof eye makeup, and matching floral bun.', features: ['Studio Location Sikar', 'Waterproof Formula', 'Flower Styling'], gender: 'female', isActive: true },
     { name: 'Mobile salon service', category: 'Bridal', duration: 120, price: 2999, discountPrice: 2499, description: 'Doorstep bridal makeup, family hair styling, and event dressing at your home or wedding venue in Sikar.', features: ['At-Home Service', 'Full Professional Kit', 'Wedding Venue Visits'], gender: 'all', isActive: true },
     { name: 'Online beauty salon booking', category: 'Bridal', duration: 15, price: 99, discountPrice: 0, description: 'Instant VIP priority reservation with zero advance deposit, WhatsApp confirmation, and zero waiting time.', features: ['Zero Advance Deposit', 'Instant WhatsApp Confirmation', 'Priority VIP Slot'], gender: 'all', isActive: true },
     // MAKEUP
@@ -438,7 +438,7 @@ export const syncMasterCatalog = asyncHandler(async (req, res) => {
       { name: s.name },
       {
         $set: { ...s, slug, updatedAt: new Date() },
-        $setOnInsert: { createdAt: new Date(), ratingAverage: 4.9, ratingCount: 28, bufferTimeMinutes: 10 }
+        $setOnInsert: { createdAt: new Date(), bufferTimeMinutes: 10 }
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );

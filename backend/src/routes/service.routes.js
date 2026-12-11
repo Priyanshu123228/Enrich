@@ -6,10 +6,9 @@ import {
   updateService,
   deleteService,
   getServiceCategories,
-  seedDefaultServices,
   syncMasterCatalog
 } from '../controllers/service.controller.js';
-import { verifyJWT } from '../middlewares/auth.middleware.js';
+import { verifyJWT, optionalVerifyJWT } from '../middlewares/auth.middleware.js';
 import { authorizeRoles } from '../middlewares/role.middleware.js';
 import { validateObjectId } from '../middlewares/validateObjectId.middleware.js';
 import {
@@ -20,9 +19,8 @@ import {
 const router = Router();
 
 // Public Routes
-router.get('/', getServices);
+router.get('/', optionalVerifyJWT, getServices);
 router.get('/categories', getServiceCategories);
-router.post('/seed', seedDefaultServices);
 router.get('/:id', validateObjectId('id'), getServiceById);
 
 // Admin-Only: Sync master catalog to DB (safe upsert, no data loss)

@@ -68,8 +68,7 @@ export default function AdminAppointments() {
     return (
       app.bookingId?.toLowerCase().includes(query) ||
       app.customer?.name?.toLowerCase().includes(query) ||
-      app.service?.name?.toLowerCase().includes(query) ||
-      app.staff?.name?.toLowerCase().includes(query)
+      app.service?.name?.toLowerCase().includes(query)
     );
   });
 
@@ -86,7 +85,7 @@ export default function AdminAppointments() {
             Appointments & Schedule
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 mt-1">
-            Monitor reservations across stylists, update booking statuses, and manage schedule.
+            Monitor client bookings, update appointment statuses, and manage salon schedule.
           </p>
         </div>
 
@@ -136,7 +135,7 @@ export default function AdminAppointments() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search booking ID, client, or stylist..."
+            placeholder="Search booking ID, client, or service..."
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-stone-300 text-xs focus:outline-stone-500"
           />
         </div>
@@ -193,10 +192,7 @@ export default function AdminAppointments() {
                   <th className="py-3.5 px-6">Reference ID</th>
                   <th className="py-3.5 px-4">Client</th>
                   <th className="py-3.5 px-4">Service</th>
-                  <th className="py-3.5 px-4">Stylist</th>
                   <th className="py-3.5 px-4">Date &amp; Time</th>
-                  <th className="py-3.5 px-4">Amount</th>
-                  <th className="py-3.5 px-4">Payment</th>
                   <th className="py-3.5 px-6 text-right">Status Action</th>
                 </tr>
               </thead>
@@ -220,36 +216,11 @@ export default function AdminAppointments() {
                       <p className="text-[10px] text-stone-400">{app.service?.category} • {app.duration}m</p>
                     </td>
 
-                    {/* Stylist */}
-                    <td className="py-4 px-4">
-                      <span className="font-semibold text-stone-800">{app.staff?.name}</span>
-                    </td>
-
                     {/* Date & Time */}
                     <td className="py-4 px-4">
                       <span className="font-medium text-stone-900 block">{app.date}</span>
                       <span className="text-[11px] text-stone-700 font-mono">
                         {app.startTime} - {app.endTime}
-                      </span>
-                    </td>
-
-                    {/* Amount */}
-                    <td className="py-4 px-4 font-bold text-stone-900 font-serif text-sm">
-                      ${app.finalAmount}
-                    </td>
-
-                    {/* Payment Status */}
-                    <td className="py-4 px-4">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
-                          app.paymentStatus === 'paid'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : app.paymentStatus === 'refunded'
-                            ? 'bg-stone-100 text-stone-800 border-stone-300'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
-                        }`}
-                      >
-                        {app.paymentStatus === 'paid' ? 'Paid (Razorpay)' : app.paymentStatus || 'Pending'}
                       </span>
                     </td>
 

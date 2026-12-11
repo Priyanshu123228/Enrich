@@ -167,7 +167,7 @@ export default function AdminReviews() {
             }`}
           >
             <GoogleIcon className="w-4 h-4" />
-            <span>Google Reviews ({googleData?.userRatingCount || 512})</span>
+            <span>Google Reviews{googleData?.userRatingCount != null ? ` (${googleData.userRatingCount})` : ''}</span>
           </button>
 
           <button
